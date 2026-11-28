@@ -278,10 +278,11 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .lab-readings-table :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .chrom-wet, .chrom-front, .chrom-spot { transition: none; } }
 
-.equilibrium-fluid { background: #447ebf; background: color-mix(in oklab, #447ebf var(--blue-share, 100%), #f0c364); transition: background .35s ease; }
+.equilibrium-fluid { background-color: #447ebf; transition: background-color .35s ease; }
 .equilibrium-reading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 9px 0 4px; color: #345560; font-size: 12px; }
 .equilibrium-meter { height: 8px; overflow: hidden; background: #e9f0ee; border-radius: 5px; }
 .equilibrium-meter span { display: block; height: 100%; background: #447ebf; border-radius: inherit; transition: width .35s ease; }
+#equilibriumBarB { background: #f0c364; }
 #equilibriumBarB { background: #d9a631; }
 @media (prefers-reduced-motion: reduce) { .equilibrium-fluid, .equilibrium-meter span { transition: none; } }
 

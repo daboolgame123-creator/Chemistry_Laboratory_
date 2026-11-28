@@ -524,6 +524,9 @@ const equilibriumInitialAmount = 6;
 const equilibriumLimit = 12;
 const forwardConstant = 0.40;
 const reverseConstant = 0.20;
+const equilibriumConstant = forwardConstant / reverseConstant;
+const equilibriumRateTolerance = 0.005;
+const equilibriumDose = 2;
 const equilibriumAddButtons = $$("[data-equilibrium-add]");
 let equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
 
@@ -532,7 +535,8 @@ function renderEquilibrium() {
   const forward = forwardConstant * equilibrium.a;
   const reverse = reverseConstant * equilibrium.b;
   const difference = forward - reverse;
-  const state = Math.abs(difference) < .005 ? "قريب من الاتزان"
+  const quotient = equilibrium.a > 0 ? equilibrium.b / equilibrium.a : Infinity;
+  const state = Math.abs(difference) < equilibriumRateTolerance ? "قريب من الاتزان"
     : difference > 0 ? "يتكوّن المزيد من B" : "يتكوّن المزيد من A";
 
   $("#equilibriumTime").textContent = equilibrium.time + " s";
@@ -542,10 +546,18 @@ function renderEquilibrium() {
   $("#equilibriumAmountB").textContent = equilibrium.b.toFixed(2) + " mmol";
   $("#equilibriumForward").textContent = forward.toFixed(3) + " mmol/s";
   $("#equilibriumReverse").textContent = reverse.toFixed(3) + " mmol/s";
+  $("#equilibriumQuotient").textContent = Number.isFinite(quotient) ? quotient.toFixed(3) : "∞";
+  $("#equilibriumConstant").textContent = equilibriumConstant.toFixed(2);
+  const net = Number(difference.toFixed(3));
+  $("#equilibriumNet").textContent = (net > 0 ? "+" : "") + net.toFixed(3) + " mmol/s";
   $("#equilibriumBarA").style.width = equilibrium.a / equilibriumLimit * 100 + "%";
   $("#equilibriumBarB").style.width = equilibrium.b / equilibriumLimit * 100 + "%";
-  $("#equilibriumFluid").style.setProperty("--blue-share", equilibrium.a / total * 100 + "%");
-  equilibriumAddButtons.forEach(function(button){button.disabled = total >= equilibriumLimit - 1e-9;});
+  const blueShare = equilibrium.a / total;
+  const blue = [68, 126, 191];
+  const yellow = [240, 195, 100];
+  const rgb = blue.map((channel, i) => Math.round(channel * blueShare + yellow[i] * (1 - blueShare)));
+  $("#equilibriumFluid").style.backgroundColor = "rgb(" + rgb.join(", ") + ")";
+  equilibriumAddButtons.forEach(function(button){button.disabled = total + equilibriumDose > equilibriumLimit + 1e-9;});
 }
 
 function advanceEquilibrium(seconds) {
@@ -564,7 +576,10 @@ $$("[data-equilibrium-time]").forEach(function(button){
 });
 equilibriumAddButtons.forEach(function(button){
   button.addEventListener("click", function(){
-    equilibrium[button.dataset.equilibriumAdd] += 2;
+    const species = button.dataset.equilibriumAdd;
+    if ((species !== "a" && species !== "b") ||
+        equilibrium.a + equilibrium.b + equilibriumDose > equilibriumLimit + 1e-9) return;
+    equilibrium[species] += equilibriumDose;
     renderEquilibrium();
   });
 });
