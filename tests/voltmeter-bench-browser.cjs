@@ -1,0 +1,81 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {join}=require("node:path"),{readFileSync}=require("node:fs"),{pathToFileURL}=require("node:url");
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE});
+ try{
+  for(const width of [360,1280]){
+   const page=await browser.newPage({viewport:{width,height:820},isMobile:width===360,hasTouch:width===360,reducedMotion:"reduce",acceptDownloads:true});
+   const errors=[];page.on("pageerror",e=>errors.push(e.message));
+   const loc=q=>page.locator(q), act=q=>width===360?loc(q).tap():loc(q).click(), text=q=>loc(q).innerText();
+   await page.route(/^https?:/,r=>r.abort());
+   await page.goto(pathToFileURL(join(__dirname,"../index.html")).href);
+   for(const [year,course] of [[1,"الكيمياء اللاعضوية 2"],[2,"الديناميكا الحرارية 1"],[3,"الكيمياء الكهربائية"],[4,"التحليل الآلي 2"]]){
+    if(width===360)await act("#menuToggle");
+    await act('#sidebar .nav-link[data-view-target="courses"]');
+    await loc("#curriculumSelect").selectOption("baghdad-csw-2025-2026");
+    await act('#courseStageSelector [data-year-select="'+year+'"]');
+    await page.getByRole("button",{name:new RegExp(course)}).click();
+    await act("#courseLessons [data-open-meter-bench]");
+    await page.waitForFunction(()=>document.activeElement.id==="voltmeterBenchHeading");
+    assert.ok(await loc("#cellVoltage").isHidden());
+   }
+   const take=loc("#meterTakeReading");
+   assert.ok(await take.isDisabled());
+   await loc("#notebookNote").fill("عكس التوصيل دون تغيير الخليّة");
+   await act("#notebookForm button");
+   assert.match(await text("#notebookStatus"),/قبل الحفظ/);
+   assert.equal(await loc("#notebookNote").inputValue(),"عكس التوصيل دون تغيير الخليّة");
+   await loc("#meterRedLead").selectOption("right");
+   await loc("#meterBlackLead").selectOption("left");
+   assert.ok(await take.isDisabled());
+   await loc("#cellBridge").check();
+   await loc("#meterRedLead").selectOption("left");
+   assert.ok(await take.isDisabled());
+   assert.equal(await text("#meterMeasured"),"—");
+   await loc("#meterRedLead").selectOption("right");
+   await act("#meterTakeReading");
+   assert.equal(await text("#meterMeasured"),"+1.10 V");
+   const anode=await text("#cellAnode"),cathode=await text("#cellCathode"),standard=await text("#cellStandardVoltage");
+   const path=await loc("#meterRedWire").getAttribute("d");
+   await act("#meterReverseLeads");
+   assert.notEqual(await loc("#meterRedWire").getAttribute("d"),path);
+   assert.equal(await text("#meterMeasured"),"—");
+   await act("#meterTakeReading");
+   assert.equal(await text("#meterMeasured"),"-1.10 V");
+   assert.equal(await text("#cellAnode"),anode);
+   assert.equal(await text("#cellCathode"),cathode);
+   assert.equal(await text("#cellStandardVoltage"),standard);
+   assert.equal(await loc("#cellLeft").inputValue(),"Zn");
+   assert.equal(await loc("#cellRight").inputValue(),"Cu");
+   assert.equal(await loc("#meterReadings tr").count(),2);
+   await loc("#cellBridge").uncheck();
+   assert.ok(await take.isDisabled());
+   assert.equal(await text("#meterMeasured"),"—");
+   assert.equal(await loc("#meterReadings tr").count(),2);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
+   await act("#notebookForm button");
+   await page.waitForFunction(()=>document.querySelector("#notebookNote").value==="");
+   await loc("#cellBridge").check();
+   await loc("#cellRight").selectOption("Zn");
+   assert.equal(await loc("#meterReadings tr").count(),0);
+   await act("#meterTakeReading");
+   assert.equal(await text("#meterMeasured"),"0.00 V");
+   await act("#resetCell");
+   assert.ok(await take.isDisabled());
+   assert.equal(await loc("#meterReadings tr").count(),0);
+   await page.reload();
+   await act("#notebookEntries details:first-child summary");
+   await act("#notebookEntries details:first-child .notebook-report-button");
+   const [download]=await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
+   const report=readFileSync(await download.path(),"utf8");
+   assert.match(report,/الأحمر: الأيمن \(Cu\).*\+1\.10 V/);
+   assert.match(report,/الأحمر: الأيسر \(Zn\).*-1\.10 V/);
+   assert.match(report,/عكس التوصيل دون تغيير الخليّة/);
+   assert.deepEqual(errors,[]);
+   console.log(width+"px: four courses, independent leads, open vs zero, sign reversal, preserved electrodes and exported report");
+   await page.close();
+  }
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

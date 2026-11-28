@@ -152,6 +152,14 @@ document.addEventListener("click",function(event){
         heading.scrollIntoView({block:"start", behavior:"instant"});
       });
     }
+    if (target.hasAttribute("data-open-meter-bench")) {
+      $("#voltmeterBench").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#voltmeterBenchHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start",behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-optics-bench")) {
       $("#opticsBench").open = true;
       requestAnimationFrame(() => {
@@ -286,7 +294,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "optics-bench" ? " data-open-optics-bench" :
+  const activityAttribute = lesson.practice?.activity === "meter-bench" ? " data-open-meter-bench" :
+    lesson.practice?.activity === "optics-bench" ? " data-open-optics-bench" :
     lesson.practice?.activity === "chrom-measure" ? " data-open-chrom-measure" :
     lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
     lesson.practice?.activity === "formation" ? " data-open-formation" :
@@ -2217,6 +2226,74 @@ const opticsBench = (function(){
         {label:"المرجع",value:"مذيب افتراضي · "+conditions(state.reference)},
         {label:"امتصاصية العيّنة المقاسة",value:measureA(x.a)},
         {label:"نفاذية العيّنة نسبةً إلى المرجع",value:transmission(x.percent)}];
+    }
+  };
+})();
+
+
+// BEGIN explicit voltmeter math
+function manualLeadVoltage(left, right, bridge, red, black) {
+  if(!bridge || !["left","right"].includes(red) || !["left","right"].includes(black) || red===black ||
+      !Number.isFinite(left) || !Number.isFinite(right)) return null;
+  const potentials={left,right};
+  return potentials[red]-potentials[black];
+}
+// END explicit voltmeter math
+
+const voltmeterBench = (function(){
+  const bench=$("#voltmeterBench"),red=$("#meterRedLead"),black=$("#meterBlackLead");
+  const status=$("#meterStatus"), take=$("#meterTakeReading");
+  let last=null;
+  const records=new Map();
+  const values=()=>manualLeadVoltage(cellMetals[cellLeft.value]?.potential,cellMetals[cellRight.value]?.potential,cellBridge.checked,red.value,black.value);
+  const wire=(from,side)=>{const x=side==="left"?52:side==="right"?248:null;
+    return x===null?"":"M "+from+" 51 Q "+from+" 86 "+x+" 109";};
+  const endpoint=side=>side==="left"?"الأيسر ("+cellLeft.value+")":"الأيمن ("+cellRight.value+")";
+  function render(){
+    const voltage=values(), canReverse=!!red.value&&!!black.value&&red.value!==black.value;
+    take.disabled=voltage===null;
+    $("#meterReverseLeads").disabled=!canReverse;
+    $("#meterMeasured").textContent=last===null?"—":formatCellMeter(last);
+    $("#meterRedWire").setAttribute("d",wire(129,red.value));
+    $("#meterBlackWire").setAttribute("d",wire(171,black.value));
+    $("#meterLeftLabel").textContent=cellLeft.value;
+    $("#meterRightLabel").textContent=cellRight.value;
+    status.textContent=last!==null?"سُجّلت قراءة هذا التوصيل. يمكنك عكس الطرفين ثم القياس مرة أخرى.":
+      !cellBridge.checked?"صِل الجسر الملحي قبل القياس.":!red.value||!black.value?"أوصل طرفَي الفولتميتر.":
+      red.value===black.value?"اختر قطبين مختلفين لقياس فرق الجهد بين نصفي الخلية.":"التوصيل جاهز للقياس.";
+    $("#meterReadings").replaceChildren(...[...records.values()].map(({positive,negative,voltage})=>{
+      const row=document.createElement("tr");
+      for(const item of [positive,negative,formatCellMeter(voltage)]){
+        const cell=document.createElement("td");cell.textContent=item;row.append(cell);
+      }
+      return row;
+    }));
+  }
+  const invalidate=()=>{last=null;render();};
+  const clear=()=>{records.clear();invalidate();};
+  [red,black,cellBridge].forEach(control=>control.addEventListener("change",invalidate));
+  [cellLeft,cellRight].forEach(control=>control.addEventListener("change",clear));
+  $("#swapCell").addEventListener("click",clear);
+  $("#resetCell").addEventListener("click",()=>{red.value=black.value="";clear();});
+  $("#meterReverseLeads").addEventListener("click",()=>{
+    if(!red.value||!black.value||red.value===black.value)return;
+    const oldRed=red.value;red.value=black.value;black.value=oldRed;invalidate();
+  });
+  take.addEventListener("click",()=>{
+    const voltage=values();
+    if(voltage===null)return;
+    last=voltage;records.set(red.value,{positive:endpoint(red.value),negative:endpoint(black.value),voltage});render();
+  });
+  bench.addEventListener("toggle",()=>$("#galvanicExperiment").classList.toggle("voltmeter-measuring",bench.open));
+  render();
+  return {
+    active(){return bench.open;},
+    notebookReadings(){
+      if(!bench.open||!records.size)return null;
+      return [{label:"نصف الخلية الأيسر",value:cellLeft.value},{label:"نصف الخلية الأيمن",value:cellRight.value},
+        {label:"حالة الجسر عند القياس",value:"موصول"},
+        ...[...records.values()].map((r,i)=>({label:"توصيل الفولتميتر "+(i+1),
+          value:"الأحمر: "+r.positive+" · الأسود: "+r.negative+" · "+formatCellMeter(r.voltage)}))];
     }
   };
 })();

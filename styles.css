@@ -576,3 +576,9 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .optics-base { inline-size: 100%; block-size: 26px; background: #173e46; border-radius: 5px 5px 9px 9px; }
 .optics-lid { position: absolute; height: 22px; width: 96px; bottom: 96px; border-radius: 6px; background: #32716f; transform-origin: left center; transform: rotate(-21deg); }
 .optics-bench[data-lid="closed"] .optics-lid { width: 100px; height: 63px; bottom: 36px; transform: none; background: linear-gradient(#32716f,#234e54); }
+
+.voltmeter-bench { margin-block-start: 1rem; min-width: 0; }
+.voltmeter-bench summary { font-weight: 700; cursor: pointer; }
+.voltmeter-bench svg { display: block; inline-size: min(100%, 325px); background: #edf6f5; border: 1px solid #c7ddda; border-radius: 10px; margin-block: .7rem; font: 14px system-ui,sans-serif; }
+.voltmeter-bench .voltmeter-table { inline-size: 100%; max-inline-size: 580px; }
+.voltmeter-measuring :is(#cellVoltage,.cell-comparison,.default-meter-note) { display: none; }

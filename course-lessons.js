@@ -18,6 +18,8 @@
   const titrationReference = {title:"OpenStax · المعايرة ونقطة النهاية",url:referenceBook+"14-7-acid-base-titrations"};
   const paperPractice={view:"lab",experiment:"chromatography",activity:"chrom-measure",label:"افتح قياس الورقة بالمسطرة"};
   const opticsPractice={view:"lab",experiment:"spectroscopy",activity:"optics-bench",label:"افتح تشغيل المطياف"};
+  const meterPractice={view:"lab",experiment:"galvanic",activity:"meter-bench",label:"افتح توصيل طرفَي الفولتميتر"};
+  const meterReference={title:"OpenStax · جهود الأقطاب والخلايا",url:referenceBook+"17-3-electrode-and-cell-potentials"};
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -31,7 +33,7 @@
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
           "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation", "burette-observe-foundation", "optics-bench-start"],
-          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation", "paper-measure-start"],
+          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation", "paper-measure-start", "meter-bench-start"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
           "الرياضيات 1": ["linear-functions"],
@@ -64,7 +66,7 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء العضوية 1": ["functional-groups", "chrom-polarity-structure", "complex-formation-donor"],
           "التحليل الوزني": ["precipitation-gravimetry", "burette-observe-measurements"],
-          "الديناميكا الحرارية 1": ["heat-capacity"],
+          "الديناميكا الحرارية 1": ["heat-capacity", "meter-bench-electrodes"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
           "المعادلات التفاضلية": ["exponential-decay"],
           "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation", "paper-measure-ratio", "optics-bench-reading"]
@@ -81,18 +83,44 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
           "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition", "paper-measure-repeat", "optics-bench-control"],
-          "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
+          "الكيمياء الكهربائية": ["galvanic-polarity-lab", "meter-bench-reverse"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
         }
       },
       4: {
         "baghdad-csw-2025-2026": {
           "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint", "optics-bench-quantitative"],
-          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation"]
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation", "meter-bench-controls"]
         }
       }
     },
     lessons: {
+      "meter-bench-start": {
+        title:"تمييز القطبين وطرفَي جهاز القياس",
+        outcomes:["التعرف على طرفَي الفولتميتر وقراءة فرق الجهد بين قطبين."],
+        explanation:"اترك أحد الطرفين مفصولًا، ثم أوصل الاثنين بقطبين مختلفين مع الجسر. لاحظ الفرق بين غياب القراءة وبين جهد يساوي صفرًا.",
+        diagram:["قطبان","طرفان","قراءة"],practice:meterPractice,references:[meterReference]
+      },
+      "meter-bench-electrodes": {
+        title:"ثبات اتجاه التفاعل عند عكس توصيل الجهاز",
+        outcomes:["تمييز اتجاه الأكسدة والاختزال من طريقة قياس فرق الجهد."],
+        explanation:"ثبّت زوج القطبين. اعكس طرفَي الفولتميتر فقط. إشارة الجهاز تتغيّر، لكن اتجاه التفاعل الذي تتوقعه للزوج نفسه لا يتبدّل بهذا القياس.",
+        diagram:["ثبّت القطبين","اعكس طرفَي المقياس","قارن إشارة القياس"],practice:meterPractice,references:[meterReference]
+      },
+      "meter-bench-reverse": {
+        title:"قياس الإشارة الموقّعة للخلية الجلفانية",
+        outcomes:["تسجيل قراءتين متعاكستين للزوج نفسه عند تبديل طرفَي المقياس."],
+        explanation:"سجّل موضع الطرف الأحمر والأسود في كل قياس. جهد الخلية القياسي للتفاعل التلقائي ليس هو إشارة القراءة إذا عكست توصيلة المقياس.",
+        formula:"V_read = E_red − E_black",
+        notation:"الإشارة تخص التوصيل، والقراءة بوحدة V.",
+        diagram:["صِل الجهاز","وثّق القراءة","اعكس الطرفين وقارن"],practice:meterPractice,references:[meterReference]
+      },
+      "meter-bench-controls": {
+        title:"تمييز القراءة الصفرية من غياب القياس",
+        outcomes:["تفسير الصفر والقراءة الموجبة أو السالبة مع توثيق شروط القياس."],
+        explanation:"قارن نصفين مختلفين ونصفين متماثلين ثم افصل الجسر. الصفر في النموذج مع نصفين متماثلين قراءة صحيحة؛ غياب القراءة عند الفصل ليس صفرًا. الجهاز مثالي ويقيس الجهد، لا التيار.",
+        diagram:["اختر شروط القياس","سجّل القراءة","فسّر الصفر أو غياب القراءة"],practice:meterPractice,references:[meterReference]
+      },
       "optics-bench-start": {
         title:"تمييز محلول المرجع من العيّنة",
         outcomes:["إجراء قياس مرجعي قبل قراءة العيّنة في المحاكاة."],

@@ -607,8 +607,8 @@
               <article class="lab-workspace">
                 <h2 class="lab-workspace-title">الخلية الجلفانية</h2>
                 <div class="lab-settings">
-                  <label for="cellLeft"><span>نصف الخلية الأيسر · السلك الأسود</span><select id="cellLeft"><option value="Zn">زنك (Zn)</option><option value="Cu">نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
-                  <label for="cellRight"><span>نصف الخلية الأيمن · السلك الأحمر</span><select id="cellRight"><option value="Zn">زنك (Zn)</option><option value="Cu" selected>نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                  <label for="cellLeft"><span>نصف الخلية الأيسر</span><select id="cellLeft"><option value="Zn">زنك (Zn)</option><option value="Cu">نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                  <label for="cellRight"><span>نصف الخلية الأيمن</span><select id="cellRight"><option value="Zn">زنك (Zn)</option><option value="Cu" selected>نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
                 </div>
                 <div class="apparatus reaction-apparatus cell-apparatus" id="cellDiagram">
                   <div class="cell-wire" aria-hidden="true"></div>
@@ -655,7 +655,7 @@
                     </table>
                     <p>عند اختلاف المعدنين تتبدّل إشارة القراءة فقط، ولا تتبدّل هوية المصعد والمهبط. وعند تماثل نصفي الخلية تبقى القراءة صفرًا. عند فصل الجسر لا يعرض النموذج قراءةً للمقارنة.</p>
                   </details>
-                  <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
+                  <p class="default-meter-note">يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
                   <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيسر</span><strong id="cellLeftPotential" dir="ltr">—</strong></div>
                   <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيمن</span><strong id="cellRightPotential" dir="ltr">—</strong></div>
                   <div class="equilibrium-reading"><span>جهد الخلية القياسي <bdi>E°</bdi></span><strong id="cellStandardVoltage" dir="ltr">—</strong></div>
@@ -666,6 +666,36 @@
                 </article>
               </aside>
             </div>
+            <details id="voltmeterBench" class="lab-workspace voltmeter-bench">
+              <summary id="voltmeterBenchHeading">وصّل طرفَي الفولتميتر بنفسك</summary>
+              <p>اختر للطرف الأحمر <bdi>(+)</bdi> وللأسود <bdi>(−)</bdi> قطبين مختلفين، ووصل الجسر الملحي من طاولة التجربة أعلاه. قِس الجهد، ثم اعكس الطرفين من دون تحريك القطبين وقارن الإشارتين.</p>
+              <svg id="voltmeterDiagram" viewBox="0 0 300 140" aria-hidden="true">
+                <rect x="108" y="8" width="84" height="43" rx="8" fill="#163744"/>
+                <text x="151" y="30" text-anchor="middle" fill="#fff">V</text>
+                <path id="meterRedWire" fill="none" stroke="#a72d3e" stroke-width="4"/>
+                <path id="meterBlackWire" fill="none" stroke="#202d37" stroke-width="4" stroke-dasharray="7 3"/>
+                <circle cx="129" cy="51" r="6" fill="#a72d3e"/><circle cx="171" cy="51" r="6" fill="#202d37"/>
+                <circle cx="52" cy="109" r="9" fill="#537980"/><circle cx="248" cy="109" r="9" fill="#537980"/>
+                <text x="52" y="135" text-anchor="middle" id="meterLeftLabel"></text>
+                <text x="248" y="135" text-anchor="middle" id="meterRightLabel"></text>
+              </svg>
+              <div class="lab-settings">
+                <label for="meterRedLead"><span>الطرف الأحمر (+)</span><select id="meterRedLead"><option value="">غير موصول</option><option value="left">القطب الأيسر</option><option value="right">القطب الأيمن</option></select></label>
+                <label for="meterBlackLead"><span>الطرف الأسود (−)</span><select id="meterBlackLead"><option value="">غير موصول</option><option value="left">القطب الأيسر</option><option value="right">القطب الأيمن</option></select></label>
+              </div>
+              <div class="lab-actions">
+                <button class="primary-button" id="meterTakeReading" type="button" disabled>قِس فرق الجهد</button>
+                <button class="stage-tab" id="meterReverseLeads" type="button" disabled>اعكس الطرفين</button>
+              </div>
+              <p id="meterStatus" role="status"></p>
+              <div class="lab-readouts"><div><span>قراءة الفولتميتر</span><strong id="meterMeasured" dir="ltr">—</strong></div></div>
+              <table class="lab-readings-table voltmeter-table">
+                <caption>القراءات المسجّلة لنصفَي الخلية الحاليين</caption>
+                <thead><tr><th scope="col">الأحمر (+)</th><th scope="col">الأسود (−)</th><th scope="col">الجهد</th></tr></thead>
+                <tbody id="meterReadings"></tbody>
+              </table>
+              <p>يطرح الفولتميتر جهد الطرف الأسود من جهد الأحمر. تبديل طرفَي الجهاز لا يغيّر هوية المصعد والمهبط. ظهور صفر لنصفين متماثلين يختلف عن غياب القراءة بسبب فصل طرف أو فصل الجسر. احفظ القراءات من الدفتر وهذا القسم مفتوح؛ تغيير نصفي الخلية يبدأ سجلًا جديدًا.</p>
+            </details>
           </div>
           <div id="spectroscopyExperiment" hidden>
             <div class="lab-layout">

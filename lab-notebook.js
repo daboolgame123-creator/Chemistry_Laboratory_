@@ -383,7 +383,13 @@
         status.textContent = "ثبّت قراءة الجبهة ومركز بقعة على الأقل قبل الحفظ. بقيت ملاحظتك.";
         return;
       }
-      const readings = calibrationReadings || formationReadings || manualReadings || opticsReadings || captureReadings(mode);
+      const guidedMeter = mode === "galvanic" && voltmeterBench.active();
+      const meterReadings = guidedMeter ? voltmeterBench.notebookReadings() : null;
+      if(guidedMeter && !meterReadings){
+        status.textContent = "أكمل توصيل الطرفين وقِس الجهد قبل الحفظ. بقيت ملاحظتك.";
+        return;
+      }
+      const readings = calibrationReadings || formationReadings || manualReadings || opticsReadings || meterReadings || captureReadings(mode);
       if (mode === "chromatography" && !manualChrom) readings.push(...chromPolarity.notebookReadings());
       if (mode === "titration") readings.push(...titrationBench.notebookReadings());
       const record = {
@@ -391,7 +397,8 @@
         title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" :
           formationReadings ? "تكوّن معقّد وإشارته الضوئية" :
           manualReadings ? "قياس يدوي لورقة الفصل اللوني" :
-          opticsReadings ? "قياس عيّنة بالمطياف بعد تثبيت المرجع" : experiment.selectedOptions[0].textContent.trim(),
+          opticsReadings ? "قياس عيّنة بالمطياف بعد تثبيت المرجع" :
+          meterReadings ? "قياس الخلية الجلفانية بتوصيل طرفَي الفولتميتر" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
         readings

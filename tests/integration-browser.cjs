@@ -509,7 +509,7 @@ async function exercise(browser, name, settings) {
       await page.locator("#curriculumSelect").selectOption("baghdad-csw-2025-2026");
       await act('#courseStageSelector [data-year-select="3"]');
       await page.getByRole("button",{name:new RegExp(course)}).click();
-      await act('#courseLessons [data-lab-experiment="'+mode+'"]:not([data-open-formation])');
+      await act('#courseLessons [data-lab-experiment="'+mode+'"]:not([data-open-formation]):not([data-open-meter-bench])');
       assert.equal(await page.locator("#labExperiment").inputValue(),mode);
     }
     await page.locator("#coordinationComplex").selectOption("platinum");
