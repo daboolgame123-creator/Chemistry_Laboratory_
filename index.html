@@ -623,8 +623,37 @@
                 <button class="stage-tab" type="button" id="calibrationMeasureUnknown" disabled>قِس العيّنة U1</button>
               </div>
               <p id="calibrationStatus" role="status">ابدأ بتصفير المطياف بالمذيب.</p>
+              <details id="spectrumSensitivity" class="spectrum-sensitivity">
+                <summary id="spectrumSensitivityHeading">كيف يغيّر الطول الموجي حساسية القياس؟</summary>
+                <p>بعد قياس ثلاثة معايير على الأقل عند <bdi>525 nm</bdi>، اختر طولًا موجيًا ثانيًا. يعيد المطياف الافتراضي تصفير المذيب وقياس <em>المعايير نفسها</em> عند الطول الجديد، مع بقاء طول المسار <bdi>1 cm</bdi>. لا تتغير معايرة العيّنة الأصلية.</p>
+                <div class="lab-settings">
+                  <label for="sensitivityWavelength"><span>الطول الموجي للمقارنة</span>
+                    <select id="sensitivityWavelength" dir="ltr">
+                      <option value="500">500 nm</option><option value="550">550 nm</option>
+                      <option value="570" selected>570 nm</option><option value="585">585 nm</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="lab-actions">
+                  <button id="measureSensitivity" class="stage-tab" type="button" disabled>أعد قياس المعايير وقارن الميلين</button>
+                </div>
+                <p id="sensitivityStatus" role="status">أكمل ثلاثة معايير أولًا.</p>
+                <div id="sensitivityResult" hidden>
+                  <div class="lab-readouts">
+                    <div><span>الميل عند <bdi>525 nm</bdi></span><strong id="sensitivityReferenceSlope" dir="ltr"></strong></div>
+                    <div><span>الميل عند <bdi id="sensitivityMeasuredWavelength"></bdi></span><strong id="sensitivityAlternateSlope" dir="ltr"></strong></div>
+                    <div><span>الميل الثاني كنسبةٍ من الميل عند <bdi>525 nm</bdi></span><strong id="sensitivityRatio" dir="ltr"></strong></div>
+                  </div>
+                  <table class="calibration-table">
+                    <caption>قراءات المعايير المقترنة</caption>
+                    <thead><tr><th scope="col">التركيز<br><bdi>µmol/L</bdi></th><th scope="col">امتصاصية الأصل<br><bdi>525 nm</bdi></th><th scope="col">امتصاصية المقارنة<br><bdi id="sensitivityTableWavelength"></bdi></th></tr></thead>
+                    <tbody id="sensitivityRows"></tbody>
+                  </table>
+                  <p>الميل الأكبر يعني تغيّرًا أكبر في الامتصاصية لنفس تغيّر التركيز؛ لا يعني وحده دقة أعلى أو حد كشف أفضل.</p>
+                </div>
+              </details>
               <figure>
-                <figcaption>المعايرة: التركيز أفقيًا (<bdi>µmol/L</bdi>) والامتصاصية عموديًا (بلا وحدة). الدوائر للمعايير، والمُعيَّن للعيّنة. الخط محصور بين أصغر معيار وأكبره.</figcaption>
+                <figcaption>المعايرة: التركيز أفقيًا (<bdi>µmol/L</bdi>) والامتصاصية عموديًا (بلا وحدة). الدوائر للمعايير، والمُعيَّن للعيّنة. الخط محصور بين أصغر معيار وأكبره. <span id="sensitivityChartKey" hidden></span></figcaption>
                 <canvas id="calibrationChart" width="520" height="240" dir="ltr" role="img" aria-label="رسم المعايرة؛ القراءات الرقمية في الجدول والنتيجة أدناه"></canvas>
               </figure>
               <table class="calibration-table">

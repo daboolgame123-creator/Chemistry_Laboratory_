@@ -4,8 +4,8 @@ const test = require("node:test");
 const {readFileSync} = require("node:fs");
 const {join} = require("node:path");
 const source = readFileSync(join(__dirname,"..","app.js"),"utf8").split("// BEGIN spectral calibration\n")[1].split("// END spectral calibration math")[0];
-const {fitSpectralCalibration:fit,estimateSpectralConcentration:estimate} =
-  new Function(source+"\nreturn {fitSpectralCalibration,estimateSpectralConcentration};")();
+const {fitSpectralCalibration:fit,estimateSpectralConcentration:estimate,compareSpectralSensitivity:compare} =
+  new Function(source+"\nreturn {fitSpectralCalibration,estimateSpectralConcentration,compareSpectralSensitivity};")();
 const near = (actual, expected) => assert.ok(Math.abs(actual-expected)<1e-12, actual+" vs "+expected);
 const standards = (c, slope = .05, intercept = 0) => c.map(x=>({c:x,a:slope*x+intercept}));
 
@@ -43,4 +43,28 @@ test("all three-standard combinations reject extrapolation and include interval 
       }
     }
   }
+});
+
+test("paired calibration is order-independent, uses both fitted slopes and reports alternate relative to reference", () => {
+  const wavelengths = [500,550,570,585];
+  for (const wavelength of wavelengths) {
+    const factor = Math.exp(-0.5*((wavelength-525)/30)**2);
+    const result = compare(standards([2,20,5,8],.05,.03),standards([8,5,20,2],.05*factor,.02));
+    near(result.original.slope,.05);
+    near(result.comparison.slope,.05*factor);
+    near(result.relative,100*factor);
+  }
+});
+
+test("comparison rejects different, duplicated, incomplete or unusable standards", () => {
+  const reference = standards([5,8,14]);
+  for (const alternate of [[{c:5,a:.15}], standards([5,8,5]), standards([2,5,14]), standards([5,8,14],0)]) {
+    assert.equal(compare(reference,alternate),null);
+  }
+  assert.equal(compare(standards([5,5,14]),reference),null);
+});
+
+test("relative sensitivity may exceed 100 percent for a steeper alternate slope", () => {
+  const result = compare(standards([5,8,14],.05),standards([5,8,14],.1));
+  near(result.relative,200);
 });
