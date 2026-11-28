@@ -399,7 +399,7 @@
                 </div>
               </article>
               <aside class="lab-side">
-                <article class="observation-card">
+                <article class="observation-card chrom-calculated">
                   <h2>قراءات الورقة</h2>
                   <table class="lab-readings-table">
                     <thead><tr><th scope="col">الصبغة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
@@ -412,7 +412,7 @@
                 </article>
               </aside>
             </div>
-            <details id="chromPolarity" class="lab-workspace chrom-polarity">
+            <details id="chromPolarity" class="lab-workspace chrom-polarity chrom-calculated">
               <summary id="chromPolarityHeading">كيف تؤثر البنية وتفاعلات الطورين في الفصل؟</summary>
               <p>تخيّل جزيئين على هيكل كربوني متماثل: في أحدهما مجموعة <bdi>–OH</bdi>، وفي الآخر مجموعة <bdi>–CH₃</bdi>. يمكن للأولى تكوين روابط هيدروجينية لا تكوّنها مجموعة الميثيل نفسها. لكن الحركة تعتمد على تفاعل الجزيء مع <strong>الطورين معًا</strong>. هذا مثال بنيوي مستقل: لا نعرف بنية الأصباغ الافتراضية، ولا يدل لونها أو ترتيبها على قطبيتها.</p>
               <p>اختر خليطًا، وحرّك الجبهة ثم ثبّت القراءة. بدّل الطور المتحرك في التجربة أعلاه، وأعد تحريك الجبهة إلى <strong>المسافة نفسها</strong> ثم ثبّت القراءة الثانية. تغيير الخليط يبدأ مقارنة جديدة.</p>
@@ -436,6 +436,44 @@
               </div>
               <p id="chromCompareOutcome" aria-live="polite"></p>
               <p>نقارن تباعد مركزي بقعتين لا جودة الفصل الكاملة. عرض البقعة غير محسوب؛ والطوران افتراضيان، ولا يُستخدم النموذج لاختيار مذيب فعلي. عند اكتمال القياسين، احفظ المقارنة من الدفتر وهذا القسم مفتوح.</p>
+            </details>
+            <details id="chromMeasure" class="lab-workspace chrom-measure">
+              <summary id="chromMeasureHeading">قياس الورقة بالمسطرة</summary>
+              <p>حرّك جبهة الطور في التجربة أعلاه ثم ثبّت صورة الورقة. حدد جبهة المذيب أولاً ثم مركز كل بقعة تريد قياسها. خط الانطلاق هو الصفر. يمكنك النقر على الورقة أو تحريك أداة القياس بالأسهم، ثم تثبيت العلامة.</p>
+              <div class="lab-actions">
+                <button type="button" class="primary-button" id="chromFreezeSheet" disabled>ثبّت الورقة للقياس</button>
+                <button type="button" class="stage-tab" id="chromClearSheet" disabled>امسح الورقة المثبّتة</button>
+              </div>
+              <p id="chromMeasureStatus" role="status">حرّك الجبهة قبل تثبيت الورقة.</p>
+              <div id="chromMeasuredSheet" hidden>
+                <div class="chrom-measure-layout">
+                  <figure>
+                    <svg id="chromMeasureDrawing" viewBox="0 0 250 294" aria-hidden="true" dir="ltr"></svg>
+                    <figcaption>الخط الأزرق المتقطع: جبهة الطور. الأرقام وسط الدوائر تُعيّن مراكز البقع. الخط البنفسجي موضع المسطرة الحالي. التدريج بالسنتيمتر؛ وزّعت البقع أفقيًا لتوضيح المراكز، والقياس عمودي.</figcaption>
+                    <details class="chrom-coordinate-guide">
+                      <summary>بديل الرسم: مواضع المعالم على التدريج</summary>
+                      <p id="chromSheetText"></p>
+                    </details>
+                  </figure>
+                  <div>
+                    <div class="lab-settings">
+                      <label for="chromMeasureTarget"><span>العلامة التي تريد تثبيتها</span><select id="chromMeasureTarget"></select></label>
+                    </div>
+                    <div class="range-control">
+                      <div class="range-labels"><label for="chromMeasureCursor">موضع المسطرة</label><strong dir="ltr" id="chromMeasureValue">0.00 cm</strong></div>
+                      <input id="chromMeasureCursor" type="range" min="0" max="8" step="0.05" value="0" dir="ltr">
+                    </div>
+                    <button type="button" class="stage-tab" id="chromSetMarker">ثبّت العلامة المختارة</button>
+                    <p>جبهة المذيب التي قيست: <bdi id="chromMeasuredFront">—</bdi></p>
+                    <table class="lab-readings-table">
+                      <caption>حساب عامل الإعاقة من العلامات التي اخترتها</caption>
+                      <thead><tr><th scope="col">البقعة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
+                      <tbody id="chromMeasuredRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <p>تحسب المحاكاة عامل الإعاقة من قياساتك، ولا تصحّح موضع العلامة تلقائيًا. احفظها في الدفتر وهذا القسم مفتوح. تغيير الورقة الحية لا يغيّر الورقة المثبّتة؛ تثبيت ورقة جديدة يبدأ مجموعة قياسات جديدة.</p>
+              </div>
             </details>
           </div>
           <div id="equilibriumExperiment" hidden>

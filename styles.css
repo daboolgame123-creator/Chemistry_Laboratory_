@@ -551,3 +551,16 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
   .titration-apparatus { height: 390px; }
   .titration-apparatus .beaker-wrap { bottom: 95px; }
 }
+
+.chrom-measure { margin-block-start: 1rem; min-width: 0; }
+.chrom-measure summary { cursor: pointer; font-weight: 700; }
+.chrom-measuring .chrom-calculated { display: none; }
+.chrom-measure-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .9rem; align-items: start; }
+.chrom-measure-layout figure { margin: 0; }
+.chrom-measure-layout svg { display: block; inline-size: 100%; max-inline-size: 330px; cursor: crosshair; border-radius: 12px; background: #eef5f4; }
+.chrom-measure-layout figcaption, .chrom-coordinate-guide { font-size: .875rem; margin-block: .45rem; }
+.chrom-measure .lab-readings-table { inline-size: 100%; }
+@media(max-width: 720px){ .chrom-measure-layout { grid-template-columns: minmax(0, 1fr); } }
+/* Hide the empty theory column while the student measures independently. */
+.chrom-measuring > .lab-layout { grid-template-columns: minmax(0, 1fr); }
+.chrom-measuring > .lab-layout > .lab-side { display: none; }

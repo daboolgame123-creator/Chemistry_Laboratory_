@@ -16,6 +16,7 @@
 
   const burettePractice = {view:"lab",experiment:"titration",activity:"titration-observe",label:"افتح المعايرة في وضع الرصد"};
   const titrationReference = {title:"OpenStax · المعايرة ونقطة النهاية",url:referenceBook+"14-7-acid-base-titrations"};
+  const paperPractice={view:"lab",experiment:"chromatography",activity:"chrom-measure",label:"افتح قياس الورقة بالمسطرة"};
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -29,7 +30,7 @@
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
           "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation", "burette-observe-foundation"],
-          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation"],
+          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation", "paper-measure-start"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
           "الرياضيات 1": ["linear-functions"],
@@ -65,7 +66,7 @@
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
           "المعادلات التفاضلية": ["exponential-decay"],
-          "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation"]
+          "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation", "paper-measure-ratio"]
         },
         "diyala-chemistry": {
           "الكيمياء التحليلية": ["precipitation-gravimetry", "planar-chromatography"],
@@ -78,7 +79,7 @@
       3: {
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
-          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition"],
+          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition", "paper-measure-repeat"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
         }
@@ -86,11 +87,37 @@
       4: {
         "baghdad-csw-2025-2026": {
           "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint"],
-          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical"]
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation"]
         }
       }
     },
     lessons: {
+      "paper-measure-start": {
+        title:"تحديد خط البداية والجبهة ومركز البقعة",
+        outcomes:["قراءة موضعين من خط بداية واحد على ورقة فصل افتراضية."],
+        explanation:"ثبّت صورة الورقة بعد تحريك الجبهة. حدّد الجبهة ثم مركز بقعة واحدة. ابدأ القياسين من الصفر نفسه، لا من أسفل صورة الورقة.",
+        diagram:["خط الانطلاق","جبهة الطور","مركز البقعة"],practice:paperPractice,references:[rfReference]
+      },
+      "paper-measure-ratio": {
+        title:"قياس عامل الإعاقة من مسافتين",
+        outcomes:["حساب عامل الإعاقة من القياسات اليدوية دون وحدة."],
+        explanation:"قِس جبهة المذيب ومركز بقعتين على الورقة نفسها. عامل الإعاقة هو نسبة مسافة كل مركز إلى مسافة الجبهة؛ ليس هو مسافة المركز نفسها.",
+        formula:"R_F = d_spot / d_front",
+        notation:"المسافتان بالوحدة نفسها وتبدآن من خط الانطلاق.",
+        diagram:["ثبّت الجبهة","ثبّت المراكز","قارن النسب"],practice:paperPractice,references:[rfReference]
+      },
+      "paper-measure-repeat": {
+        title:"أثر اختيار موضع العلامة في قابلية تكرار القياس",
+        outcomes:["اختبار أثر اختلاف قراءة المركز مع تثبيت الورقة والجبهة."],
+        explanation:"احفظ القياس الأول، ثم أعد تحديد مركز البقعة ذاتها بفارق تدريجة واحدة واحفظ قراءة جديدة. قارن السجلين. هذا يبيّن أثر قرار القراءة، لا يقدّر خطأً عشوائيًا لجهاز.",
+        diagram:["نفس الورقة والجبهة","موضعان للعلامة","قارن سجلي القياس"],practice:paperPractice,references:[rfReference]
+      },
+      "paper-measure-interpretation": {
+        title:"تفسير عامل الإعاقة دون ادّعاء هوية المادة",
+        outcomes:["تفسير نسب البقع في شروط القياس دون تعميمها على أطوار أخرى."],
+        explanation:"احتفظ بقياس مع اسم الخليط والطور، ثم جرّب الورقة تحت طور مختلف. لا يكفي تشابه عامل الإعاقة لتأكيد هوية المادة، وقيم المحاكاة ليست قياسات أصباغ حقيقية.",
+        diagram:["سجّل الشروط","قِس واحسب","فسّر ضمن الشروط"],practice:paperPractice,references:[rfReference]
+      },
       "burette-observe-foundation": {
         title:"قراءة السحّاحة وملاحظة اللون",
         outcomes:["تمييز القراءة والحجم المضاف عن لون الدليل."],
