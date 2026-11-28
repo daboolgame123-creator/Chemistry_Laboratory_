@@ -369,7 +369,13 @@
     saveButton.disabled = true;
     try {
       const mode = experiment.value;
-      const calibrationReadings = mode === "spectroscopy" ? calibration.notebookReadings() : null;
+      const guidedOptics = mode === "spectroscopy" && opticsBench.active();
+      const opticsReadings = guidedOptics ? opticsBench.notebookReadings() : null;
+      if (guidedOptics && !opticsReadings) {
+        status.textContent = "ثبّت مرجعًا مطابقًا وقِس العيّنة قبل الحفظ. بقيت ملاحظتك.";
+        return;
+      }
+      const calibrationReadings = mode === "spectroscopy" && !guidedOptics ? calibration.notebookReadings() : null;
       const formationReadings = mode === "coordination" ? formationActivity.notebookReadings() : null;
       const manualChrom = mode === "chromatography" && chromMeasurement.active();
       const manualReadings = manualChrom ? chromMeasurement.notebookReadings() : null;
@@ -377,14 +383,15 @@
         status.textContent = "ثبّت قراءة الجبهة ومركز بقعة على الأقل قبل الحفظ. بقيت ملاحظتك.";
         return;
       }
-      const readings = calibrationReadings || formationReadings || manualReadings || captureReadings(mode);
+      const readings = calibrationReadings || formationReadings || manualReadings || opticsReadings || captureReadings(mode);
       if (mode === "chromatography" && !manualChrom) readings.push(...chromPolarity.notebookReadings());
       if (mode === "titration") readings.push(...titrationBench.notebookReadings());
       const record = {
         experiment: mode,
         title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" :
           formationReadings ? "تكوّن معقّد وإشارته الضوئية" :
-          manualReadings ? "قياس يدوي لورقة الفصل اللوني" : experiment.selectedOptions[0].textContent.trim(),
+          manualReadings ? "قياس يدوي لورقة الفصل اللوني" :
+          opticsReadings ? "قياس عيّنة بالمطياف بعد تثبيت المرجع" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
         readings

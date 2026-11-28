@@ -564,3 +564,15 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 /* Hide the empty theory column while the student measures independently. */
 .chrom-measuring > .lab-layout { grid-template-columns: minmax(0, 1fr); }
 .chrom-measuring > .lab-layout > .lab-side { display: none; }
+
+.optics-bench { margin-block-start: 1rem; min-width: 0; }
+.optics-bench summary { font-weight: 700; cursor: pointer; }
+.optics-measuring .optics-exploration { display: none; }
+.optics-instrument { inline-size: min(100%,240px); min-block-size: 142px; position: relative; border-radius: 16px; background: #eaf3f3; display: grid; justify-items: center; align-content: end; padding: 10px 18px; margin-block: .8rem; }
+.optics-window { display: grid; place-items: center; inline-size: 88px; block-size: 60px; background: #294950; border: 2px solid #47666c; border-radius: 6px; }
+.optics-window span { inline-size: 25px; block-size: 40px; border: 2px solid #a6c8c9; border-radius: 4px; background: linear-gradient(transparent 25%,#d9e9eb 25%); }
+.optics-bench[data-cup="empty"] .optics-window span { visibility: hidden; }
+.optics-bench[data-cup="sample"] .optics-window span { background: linear-gradient(transparent 25%,#ba93d1 25%); }
+.optics-base { inline-size: 100%; block-size: 26px; background: #173e46; border-radius: 5px 5px 9px 9px; }
+.optics-lid { position: absolute; height: 22px; width: 96px; bottom: 96px; border-radius: 6px; background: #32716f; transform-origin: left center; transform: rotate(-21deg); }
+.optics-bench[data-lid="closed"] .optics-lid { width: 100px; height: 63px; bottom: 36px; transform: none; background: linear-gradient(#32716f,#234e54); }

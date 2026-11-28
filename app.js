@@ -152,6 +152,14 @@ document.addEventListener("click",function(event){
         heading.scrollIntoView({block:"start", behavior:"instant"});
       });
     }
+    if (target.hasAttribute("data-open-optics-bench")) {
+      $("#opticsBench").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#opticsBenchHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start",behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-chrom-measure")) {
       $("#chromMeasure").open = true;
       requestAnimationFrame(() => {
@@ -278,7 +286,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "chrom-measure" ? " data-open-chrom-measure" :
+  const activityAttribute = lesson.practice?.activity === "optics-bench" ? " data-open-optics-bench" :
+    lesson.practice?.activity === "chrom-measure" ? " data-open-chrom-measure" :
     lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
     lesson.practice?.activity === "formation" ? " data-open-formation" :
     lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
@@ -2121,6 +2130,93 @@ const chromMeasurement = (function(){
         ...[...marks.spots].map(([i,n])=>({label:"قياس مركز البقعة "+sheet.spots[i].label,
           value:cm(n)+" · R_F "+paperRf(marks.front,n).toFixed(3)}))
       ];
+    }
+  };
+})();
+
+
+// BEGIN optics bench transitions
+function opticsConditionsMatch(reference, config) {
+  return !!reference && reference.wavelength === config.wavelength && reference.length === config.length;
+}
+function opticsTransition(state, action, config, absorbanceFor) {
+  const ready=opticsConditionsMatch(state.reference,config);
+  switch(action) {
+    case "lid":
+      return {...state,open:!state.open,sample:null};
+    case "blank":
+    case "sample":
+      return state.open ? {...state,cup:action,sample:null} : state;
+    case "reference":
+      return !state.open&&state.cup==="blank"
+        ? {...state,sample:null,reference:{wavelength:config.wavelength,length:config.length}} : state;
+    case "measure": {
+      if(state.open||state.cup!=="sample"||!ready)return state;
+      const a=absorbanceFor(config.wavelength,config.concentration,config.length);
+      if(!Number.isFinite(a)||a<0)return state;
+      return {...state,sample:{...config,a,percent:100*10**(-a)}};
+    }
+    case "settings":
+      return {...state,reference:ready?state.reference:null,sample:null};
+    default:return state;
+  }
+}
+// END optics bench transitions
+
+const opticsBench = (function(){
+  const bench=$("#opticsBench"),cal=$("#spectrumCalibration");
+  const cupLabels={empty:"فارغة",blank:"كوفيت المرجع",sample:"كوفيت العيّنة"};
+  const config=()=>({wavelength:Number(spectrumWavelength.value),length:Number(spectrumLength.value),concentration:Number(spectrumConcentration.value)});
+  let state={open:true,cup:"empty",reference:null,sample:null};
+  const conditions=reference=>reference.wavelength+" nm · "+reference.length+" cm";
+  const measureA=x=>formatSpectralReading(x,4,10);
+  const transmission=x=>formatSpectralReading(x,4,8,100)+"%";
+  function render(){
+    const ready=opticsConditionsMatch(state.reference,config());
+    bench.dataset.lid=state.open?"open":"closed";
+    bench.dataset.cup=state.cup;
+    $("#opticsLidState").textContent=state.open?"مفتوحة":"مغلقة";
+    $("#opticsCupState").textContent=cupLabels[state.cup];
+    $("#opticsLid").textContent=state.open?"أغلق الحجرة":"افتح الحجرة";
+    $("#opticsBlankCup").disabled=!state.open;
+    $("#opticsSampleCup").disabled=!state.open;
+    $("#opticsSetReference").disabled=state.open||state.cup!=="blank";
+    $("#opticsMeasure").disabled=state.open||state.cup!=="sample"||!ready;
+    $("#opticsReferenceValue").textContent=ready?conditions(state.reference):"—";
+    $("#opticsAbsorbance").textContent=state.sample?measureA(state.sample.a):"—";
+    $("#opticsTransmission").textContent=state.sample?transmission(state.sample.percent):"—";
+    $("#opticsStatus").textContent=state.sample?"قِيسَت العيّنة تحت إعداد المرجع. احفظ القراءة من الدفتر.":
+      state.open ? (ready?"بدّل الكوفيت بالعيّنة وأغلق الحجرة.":"ضع كوفيت المرجع ثم أغلق الحجرة."):
+      state.cup==="empty"?"الحجرة فارغة. افتحها لوضع الكوفيت.":
+      state.cup==="blank"?(ready?"ثُبّت المرجع. افتح الحجرة وبدّل الكوفيت.":"ثبّت قراءة المرجع أولًا."):
+      ready?"الحجرة مغلقة وإعداد المرجع مطابق. يمكنك قياس العيّنة.":"تحتاج مرجعًا عند الطول الموجي وطول المسار الحاليين.";
+  }
+  function act(action){state=opticsTransition(state,action,config(),spectralAbsorbance);render();}
+  const ids={opticsLid:"lid",opticsBlankCup:"blank",opticsSampleCup:"sample",opticsSetReference:"reference",opticsMeasure:"measure"};
+  Object.entries(ids).forEach(([id,action])=>$("#"+id).addEventListener("click",()=>act(action)));
+  [spectrumWavelength,spectrumConcentration].forEach(input=>input.addEventListener("input",()=>act("settings")));
+  spectrumLength.addEventListener("change",()=>act("settings"));
+  $("#resetSpectrum").addEventListener("click",()=>{
+    state={open:true,cup:"empty",reference:null,sample:null};render();
+  });
+  $("#spectrumBlank").addEventListener("click",()=>act("settings"));
+  bench.addEventListener("toggle",()=>{
+    if(bench.open)cal.open=false;
+    $("#spectroscopyExperiment").classList.toggle("optics-measuring",bench.open);
+  });
+  cal.addEventListener("toggle",()=>{if(cal.open)bench.open=false;});
+  render();
+  return {
+    active(){return bench.open;},
+    notebookReadings(){
+      if(!bench.open||!state.sample)return null;
+      const x=state.sample;
+      return [{label:"الطول الموجي للقياس",value:x.wavelength+" nm"},
+        {label:"طول المسار",value:x.length+" cm"},
+        {label:"تركيز العيّنة المحاكى",value:x.concentration+" µmol/L"},
+        {label:"المرجع",value:"مذيب افتراضي · "+conditions(state.reference)},
+        {label:"امتصاصية العيّنة المقاسة",value:measureA(x.a)},
+        {label:"نفاذية العيّنة نسبةً إلى المرجع",value:transmission(x.percent)}];
     }
   };
 })();
