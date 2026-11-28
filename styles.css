@@ -256,6 +256,12 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .reactor-glass { position: relative; isolation: isolate; width: 124px; height: 137px; overflow: hidden; border: 2px solid #a6c9ce; border-top: 0; border-radius: 2px 2px 17px 17px; box-shadow: inset 9px 0 0 #d7e8ea24; }
 .dilution-fluid.reactor-fluid { top: auto; background: rgb(86 199 232 / var(--dilution-tint, .5)); }
 .reactor-fluid { position: absolute; inset: 38% 0 0; background: #b5dde14f; border-top: 1px solid #e5f6f6a8; }
+.gravimetry-station { height: auto; min-height: 216px; padding: .75rem; gap: .5rem; }
+.gravimetry-station .reactor-fluid, .gravimetry-solid { display: none; }
+.gravimetry-station:is([data-stage="2"], [data-stage="3"]) .reactor-fluid { display: block; }
+.gravimetry-station:is([data-stage="2"], [data-stage="3"], [data-stage="4"], [data-stage="5"], [data-stage="6"]) .gravimetry-solid { display: block; position: absolute; inset: auto 0 0; height: var(--grav-solid, 14%); background: #e1e6df; }
+.gravimetry-balance { display: grid; justify-items: center; gap: .25rem; color: #f2f8f8; text-align: center; }
+.gravimetry-balance output { min-inline-size: 8rem; padding: .25rem; border: 1px solid #acc9c9; border-radius: .3rem; font: 1rem ui-monospace, monospace; }
 .reactor-solid { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#fffefd, #cfdfde); transition: height .35s ease; }
 .reactor-bubbles span { position: absolute; bottom: 12px; left: 15%; width: 11px; height: 11px; border: 1px solid #e5fafc; border-radius: 50%; opacity: 0; box-shadow: inset 1px 1px 2px #e5fafc80; }
 .reactor-bubbles span:nth-child(2) { left: 30%; bottom: 23px; width: 8px; height: 8px; }

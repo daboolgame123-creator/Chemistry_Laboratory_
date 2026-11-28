@@ -25,7 +25,8 @@ const experiments = [
   ["galvanic", "galvanic", "#cellBridge", "#cellVoltage", "جهد الخلية القياسي"],
   ["spectroscopy", "spectroscopy", "#spectrumBlank", "#spectrumAbsorbance", "نسبة الضوء الممتص"],
   ["dilution", "dilution", "[data-dilution-water='25']", "#dilutionConcentration", "التركيز بعد التخفيف"],
-  ["qualitative", "qualitative", "[data-qualitative-well='qualitative-unknown-calcium']", "#qualitative-unknown-calcium", null]
+  ["qualitative", "qualitative", "[data-qualitative-well='qualitative-unknown-calcium']", "#qualitative-unknown-calcium", null],
+  ["gravimetry", "gravimetry", "[data-grav-step='tare']", "#gravCalciumMass", "كتلة الكالسيوم المقدّرة"]
 ];
 const variants = [
   ["desktop", {viewport:{width:1280,height:900}}],
@@ -61,7 +62,7 @@ async function exercise(browser, name, settings) {
       assert.ok(sizes[1] <= sizes[0]+1, label+" horizontal overflow: "+sizes);
     };
     await page.goto(origin);
-    for (const [mode,,action] of experiments.filter(([mode]) => !["dilution","qualitative"].includes(mode))) {
+    for (const [mode,,action] of experiments.filter(([mode]) => !["dilution","qualitative","gravimetry"].includes(mode))) {
       await select(mode);
       await act(mode === "titration" ? "[data-add-volume='1']" : action);
       await save("سجل الإصدار السابق "+mode);
@@ -224,12 +225,44 @@ async function exercise(browser, name, settings) {
     assert.equal(await result("chloride","silver"),"لم يُختبر");
     await fit("qualitative matrix");
     assert.deepEqual(await stored(),old);
+    if (name === "mobile") await act("#menuToggle");
+    await act('.nav-link[data-view-target="courses"]');
+    await act("#courseStageSelector [data-year-select='2']");
+    await act("[data-course-group='0'][data-course-index='2']");
+    await act('#courseLessons [data-lab-experiment="gravimetry"]');
+    assert.equal(await page.locator("#labExperiment").inputValue(),"gravimetry");
+    const grav = step => "[data-grav-step='"+step+"']";
+    const finishGrav = async () => {
+      for(const step of ["precipitate","filter","dry","confirm","calculate"]) await act(grav(step));
+    };
+    assert.equal(await page.locator(grav("calculate")).isDisabled(),true);
+    await act(grav("tare"));
+    assert.equal(await page.locator("#gravTransfer").isDisabled(),true);
+    assert.equal(await text("#gravTareMass"),"1250.00 mg");
+    await act(grav("precipitate")); await act(grav("filter"));
+    assert.equal(await text("#gravWetMass"),"1470.17 mg");
+    assert.equal(await text("#gravDryNet"),"—");
+    await act(grav("dry"));
+    assert.equal(await page.locator(grav("calculate")).isDisabled(),true);
+    await act(grav("confirm"));
+    assert.equal(await text("#gravDryFirst"),await text("#gravDrySecond"));
+    await act(grav("calculate"));
+    assert.equal(await text("#gravDryNet"),"200.17 mg");
+    assert.equal(await text("#gravCalciumAmount"),"2.000 mmol");
+    assert.equal(await text("#gravCalciumMass"),"80.16 mg");
+    await fit("gravimetry at completion");
+    await save("قياس العيّنة أ بعد نقل كامل");
+    await act("#resetGravimetry");
+    assert.equal(await page.locator("#gravTransfer").isEnabled(),true);
+    assert.equal(await text("#gravCalciumMass"),"—");
+    await page.locator("#gravTransfer").selectOption("loss");
     const changed = new Map();
     for (const [mode,panel,action,readout] of experiments) {
       await select(mode);
       assert.deepEqual(await page.locator("#view-lab > div[id$='Experiment']").evaluateAll(nodes => nodes.filter(n=>!n.hidden).map(n=>n.id)),[panel+"Experiment"],mode);
       const before = await page.locator(readout).textContent();
       await act(action);
+      if (mode === "gravimetry") await finishGrav();
       const after = await page.locator(readout).textContent();
       assert.notEqual(after,before,mode+" must change its reading");
       changed.set(mode,after);
@@ -322,21 +355,26 @@ async function exercise(browser, name, settings) {
     assert.equal(await page.locator("#labConcentration").isEnabled(),true);
     await page.locator("#labUnknownSample").uncheck();
     const records = await stored();
-    assert.equal(records.length,20);
+    assert.equal(records.length,22);
+    const gravity = records.filter(r=>r.experiment==="gravimetry");
+    assert.equal(gravity.length,2);
+    const mass = record => record.readings.find(r=>r.label==="كتلة الكالسيوم المقدّرة").value;
+    assert.equal(mass(gravity[0]),"72.14 mg");
+    assert.equal(mass(gravity[1]),"80.16 mg");
     const qualitative = records.find(record => record.experiment === "qualitative");
     assert.equal(qualitative.readings.length,9);
     assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الكالسيوم").value,"ظهر راسب");
     assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الفضة").value,"لم يُختبر");
-    assert.deepEqual(records.slice(experiments.length+2),old);
+    assert.deepEqual(records.slice(experiments.length+3),old);
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),20);
+    assert.equal(await page.locator("#notebookEntries details").count(),22);
     assert.equal(await page.locator("#notebookChartExperiment option[value=qualitative]").count(),0);
     for (const [mode,,,,metric] of experiments.filter(x=>x[4])) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
       await page.locator("#notebookChartMetric").selectOption(metric);
-      assert.equal(await page.locator("#notebookChart li").count(),mode==="titration" ? 3 : mode==="chromatography" ? 2 : 1,mode+" chart");
+      assert.equal(await page.locator("#notebookChart li").count(),mode==="titration" ? 3 : ["chromatography","gravimetry"].includes(mode) ? 2 : 1,mode+" chart");
       assert.ok(await page.locator("#notebookChart li bdi").first().innerText());
     }
     await page.locator("#notebookChartExperiment").selectOption("titration");
@@ -351,12 +389,12 @@ async function exercise(browser, name, settings) {
     await close();
     await act("#notebookEntries details:nth-child(3) summary");
     await act("#notebookEntries details:nth-child(3) .notebook-report-button");
-    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل qualitative/);
+    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل gravimetry/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
     const bytes = readFileSync(await download.path());
     assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
-    assert.match(bytes.toString("utf8"), /قراءة التكامل qualitative/);
+    assert.match(bytes.toString("utf8"), /قراءة التكامل gravimetry/);
     await page.emulateMedia({media:"print"});
     assert.equal(await page.locator(".notebook-report-sheet").isVisible(),true);
     assert.equal(await page.locator(".notebook-report-actions").isVisible(),false);
@@ -366,7 +404,7 @@ async function exercise(browser, name, settings) {
     await close();
     await fit("notebook");
     assert.deepEqual(errors,[]);
-    console.log(name+": 10 interactions and retained states, unknown titration and trial series, 8 baseline records, 20 persisted records, charts, TXT/PDF, no overflow or page errors");
+    console.log(name+": 11 interactions and retained states, gravimetry transfer comparison, 8 baseline records, 22 persisted records, charts, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }

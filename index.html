@@ -194,6 +194,7 @@
               <option value="spectroscopy">التحليل الطيفي · امتصاص الضوء</option>
               <option value="dilution">تحضير المحاليل · التخفيف بالماء</option>
               <option value="qualitative">التحليل النوعي · مقارنة الترسيب</option>
+              <option value="gravimetry">التحليل الوزني · ترسيب الكالسيوم ووزنه</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -655,6 +656,55 @@
                   <p>قارن نتيجتَي العينة بنتيجتَي كل مرجع، واكتب استدلالك في دفتر المختبر. غياب الراسب لا يثبت وحده هوية الأيون، وظهور راسب واحد لا يكفي دائمًا للتمييز.</p>
                   <p>نموذج نوعي مثالي: يفترض أيونًا مرشحًا واحدًا من القائمة، دون تداخلات، وتُختار شروط افتراضية تسمح بظهور الأملاح قليلة الذوبان. لا يحسب التركيز أو كمية الراسب، ولا يقدّم وصفة مختبرية حقيقية.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions" target="_blank" rel="noopener noreferrer">مرجع قواعد الذوبانية في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="gravimetryExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">التحليل الوزني بالترسيب</h2>
+                <p>قدّر كمية الكالسيوم في عيّنة افتراضية من كتلة راسب كربونات الكالسيوم الجاف. قارن العيّنة نفسها عند اكتمال النقل وعند فقد جزء من الراسب.</p>
+                <div class="lab-settings">
+                  <label for="gravSample"><span>العيّنة</span><select id="gravSample"><option value="a">العيّنة أ</option><option value="b">العيّنة ب</option><option value="c">العيّنة ج</option></select></label>
+                  <label for="gravTransfer"><span>حالة النقل الافتراضي</span><select id="gravTransfer"><option value="complete">نقل كامل</option><option value="loss">فقد جزء من الراسب</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus gravimetry-station" id="gravStation" data-stage="0">
+                  <div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid"></div><div class="gravimetry-solid"></div></div>
+                  <div class="gravimetry-balance"><span>قراءة الميزان الكلية</span><output id="gravBalance" dir="ltr">—</output></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-grav-step="tare">زن الوعاء الفارغ</button>
+                  <button class="stage-tab" type="button" data-grav-step="precipitate">كوّن الراسب</button>
+                  <button class="stage-tab" type="button" data-grav-step="filter">افصل الراسب وانقله</button>
+                  <button class="stage-tab" type="button" data-grav-step="dry">جفّف وزن</button>
+                  <button class="stage-tab" type="button" data-grav-step="confirm">أعد الوزن للتحقق</button>
+                  <button class="primary-button" type="button" data-grav-step="calculate">احسب كمية الكالسيوم</button>
+                  <button class="stage-tab" type="button" id="resetGravimetry">ابدأ قياسًا جديدًا</button>
+                </div>
+                <p id="gravStage" role="status"></p>
+                <table class="lab-readings-table">
+                  <caption>قراءات هذه العيّنة</caption>
+                  <tbody>
+                    <tr><th scope="row">كتلة الوعاء الفارغ</th><td id="gravTareMass" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوعاء والراسب الرطب</th><td id="gravWetMass" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوزن الجاف الأول مع الوعاء</th><td id="gravDryFirst" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوزن الجاف الثاني مع الوعاء</th><td id="gravDrySecond" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كتلة الراسب الجاف وحده</th><td id="gravDryNet" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كمية الكالسيوم المقدّرة</th><td id="gravCalciumAmount" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كتلة الكالسيوم المقدّرة</th><td id="gravCalciumMass" dir="ltr">—</td></tr>
+                  </tbody>
+                </table>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>من الراسب إلى كتلة الكالسيوم</h2>
+                  <p class="formula" dir="ltr">Ca²⁺(aq) + CO₃²⁻(aq) → CaCO₃(s)</p>
+                  <p>قارن الوزنين الجافين الأول والثاني. بعد ثبات القراءة، اطرح كتلة الوعاء الفارغ. لكل مول من الراسب مول واحد من الكالسيوم.</p>
+                  <p class="formula" dir="ltr">m(Ca) = m(CaCO₃) × 40.078 / 100.086</p>
+                  <p>في هذا النموذج يكون الراسب نقيًا، ويضيف البلل كتلةً لا تخص الراسب. الفقد أثناء النقل يخفض التقدير لأن جزءًا من الراسب لا يصل إلى الميزان. شروط النموذج وقيم الفقد افتراضية؛ لا يصف إجراءً مختبريًا حقيقيًا أو دقة جهاز فعلي.</p>
+                  <p><a href="https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_Volume_I_%28Harvey%29/08%3A_Gravimetric_Methods/8.02%3A_Precipitation_Gravimetry" target="_blank" rel="noopener noreferrer">التحليل الوزني بالترسيب، David Harvey</a></p>
+                  <p><a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener noreferrer">الأوزان الذرية المختصرة، CIAAW</a></p>
                 </article>
               </aside>
             </div>
