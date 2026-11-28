@@ -152,6 +152,14 @@ document.addEventListener("click",function(event){
         heading.scrollIntoView({block:"start", behavior:"instant"});
       });
     }
+    if (target.hasAttribute("data-open-kinetics-sampling")) {
+      $("#kineticsSampling").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#kineticsSamplingHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start",behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-meter-bench")) {
       $("#voltmeterBench").open = true;
       requestAnimationFrame(() => {
@@ -294,7 +302,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "meter-bench" ? " data-open-meter-bench" :
+  const activityAttribute = lesson.practice?.activity === "kinetics-sampling" ? " data-open-kinetics-sampling" :
+    lesson.practice?.activity === "meter-bench" ? " data-open-meter-bench" :
     lesson.practice?.activity === "optics-bench" ? " data-open-optics-bench" :
     lesson.practice?.activity === "chrom-measure" ? " data-open-chrom-measure" :
     lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
@@ -2294,6 +2303,111 @@ const voltmeterBench = (function(){
         {label:"حالة الجسر عند القياس",value:"موصول"},
         ...[...records.values()].map((r,i)=>({label:"توصيل الفولتميتر "+(i+1),
           value:"الأحمر: "+r.positive+" · الأسود: "+r.negative+" · "+formatCellMeter(r.voltage)}))];
+    }
+  };
+})();
+
+
+// BEGIN kinetic sampling math
+function estimateFirstOrderRate(points) {
+  if(points.length<3||new Set(points.map(p=>p.time)).size!==points.length||
+     points.some(p=>!Number.isFinite(p.time)||p.time<0||!Number.isFinite(p.fraction)||p.fraction<=0||p.fraction>1))return null;
+  const xs=points.map(p=>p.time),ys=points.map(p=>Math.log(p.fraction));
+  const avg=values=>values.reduce((sum,n)=>sum+n,0)/values.length;
+  const tx=avg(xs),fy=avg(ys);
+  const variance=xs.reduce((sum,x)=>sum+(x-tx)**2,0);
+  const slope=xs.reduce((sum,x,i)=>sum+(x-tx)*(ys[i]-fy),0)/variance;
+  const intercept=fy-slope*tx;
+  return Number.isFinite(slope)&&slope<0&&Number.isFinite(intercept)?{k:-slope,intercept}:null;
+}
+// END kinetic sampling math
+
+const kineticsSampling=(function(){
+  const section=$("#kineticsSampling"),rows=$("#kineticsSamples"),svg=$("#kineticsFitPlot"),capture=$("#kineticsCapture");
+  const samples=[];
+  const limit=8;
+  const rateFormat=fit=>fit?fit.k.toFixed(5)+" s⁻¹":"—";
+  const points=index=>samples.map(row=>({time:row.time,fraction:row.fractions[index]}));
+  const fits=()=>[0,1].map(i=>estimateFirstOrderRate(points(i)));
+  const roundedFractions=()=>kineticsVessels.map(v=>Number.parseFloat(v.remaining.textContent)/100);
+  const pct=f=>(f*100).toFixed(4)+"%";
+  function add(tag,attrs,value){
+    const node=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.entries(attrs).forEach(([key,val])=>node.setAttribute(key,val));
+    if(value!==undefined)node.textContent=value;
+    svg.append(node);
+  }
+  function plot(lines){
+    svg.replaceChildren();
+    const end=Math.max(1,samples.at(-1)?.time||0);
+    const floor=Math.min(-.05,...samples.flatMap(s=>s.fractions.map(Math.log)));
+    const span=Math.abs(floor)*1.13;
+    const x=t=>43+t/end*288;
+    const y=value=>15+Math.min(1,Math.max(0,-value/span))*125;
+    add("path",{d:"M 43 15 L 43 140 L 331 140",fill:"none",stroke:"#587276"});
+    add("text",{x:3,y:19,fill:"#234851","font-size":11},"0");
+    add("text",{x:3,y:143,fill:"#234851","font-size":11},(-span).toFixed(2));
+    add("text",{x:42,y:158,fill:"#234851","font-size":11},"0");
+    add("text",{x:306,y:158,fill:"#234851","font-size":11},end+" s");
+    ["#0d756c","#9b4b17"].forEach((color,i)=>{
+      const fit=lines[i];
+      if(fit){
+        const first=samples[0].time;
+        add("line",{x1:x(first),x2:x(end),y1:y(fit.intercept-fit.k*first),y2:y(fit.intercept-fit.k*end),
+           stroke:color,"stroke-width":2,"stroke-dasharray":i?"5 3":""});
+      }
+      for(const p of points(i)){
+        const px=x(p.time),py=y(Math.log(p.fraction));
+        if(i)add("rect",{x:px-3,y:py-3,width:6,height:6,fill:color});
+        else add("circle",{cx:px,cy:py,r:3,fill:color});
+      }
+    });
+  }
+  function availability(){
+    capture.disabled=samples.length>=limit||samples.at(-1)?.time===kineticsTime;
+    $("#kineticsClearSamples").disabled=!samples.length;
+  }
+  function render(){
+    availability();
+    rows.replaceChildren(...samples.map(({time,fractions})=>{
+      const row=document.createElement("tr");
+      for(const value of [time,...fractions.map(pct)]){
+        const cell=document.createElement("td");cell.dir="ltr";cell.textContent=value;row.append(cell);
+      }
+      return row;
+    }));
+    const lines=fits();
+    $("#kineticsEstimatedA").textContent=rateFormat(lines[0]);
+    $("#kineticsEstimatedB").textContent=rateFormat(lines[1]);
+    $("#kineticsSamplingStatus").textContent=samples.length>=limit?"بلغت حدّ 8 قراءات؛ احفظ السجل.":
+      samples.length<3?"القياسات الآن: "+samples.length+"؛ يلزم ثلاثة أزمنة مختلفة لحساب الميل.":"سُجّلت القراءات وحُسب الميل من نقاطك.";
+    plot(lines);
+  }
+  function clear(){samples.length=0;render();}
+  capture.addEventListener("click",()=>{
+    if(capture.disabled)return;
+    const fractions=roundedFractions();
+    if(fractions.some(x=>!(x>0&&x<=1)))return;
+    samples.push({time:kineticsTime,fractions});render();
+  });
+  $("#kineticsClearSamples").addEventListener("click",clear);
+  $("#resetKinetics").addEventListener("click",clear);
+  kineticsVessels.forEach(v=>v.temperature.addEventListener("change",clear));
+  kineticsTimeButtons.forEach(button=>button.addEventListener("click",availability));
+  section.addEventListener("toggle",()=>$("#kineticsExperiment").classList.toggle("kinetics-sampling-active",section.open));
+  render();
+  return {
+    active(){return section.open;},
+    notebookReadings(){
+      const lines=fits();
+      if(!section.open||!samples.length)return null;
+      return [
+        {label:"حرارة الوعاء الأول",value:kineticsVessels[0].temperature.value+" °C"},
+        {label:"حرارة الوعاء الثاني",value:kineticsVessels[1].temperature.value+" °C"},
+        ...samples.map(({time,fractions},i)=>({label:"قياس الحركية "+(i+1),value:time+" s · "+fractions.map(pct).join(" / ")})),
+        {label:"ثابت السرعة المقدّر للأول",value:rateFormat(lines[0])},
+        {label:"ثابت السرعة المقدّر للثاني",value:rateFormat(lines[1])}
+      ];
     }
   };
 })();

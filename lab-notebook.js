@@ -389,7 +389,13 @@
         status.textContent = "أكمل توصيل الطرفين وقِس الجهد قبل الحفظ. بقيت ملاحظتك.";
         return;
       }
-      const readings = calibrationReadings || formationReadings || manualReadings || opticsReadings || meterReadings || captureReadings(mode);
+      const guidedKinetics = mode === "kinetics" && kineticsSampling.active();
+      const kineticsReadings = guidedKinetics ? kineticsSampling.notebookReadings() : null;
+      if(guidedKinetics && !kineticsReadings){
+        status.textContent = "ثبّت قراءة حركية قبل الحفظ. بقيت ملاحظتك.";
+        return;
+      }
+      const readings = calibrationReadings || formationReadings || manualReadings || opticsReadings || meterReadings || kineticsReadings || captureReadings(mode);
       if (mode === "chromatography" && !manualChrom) readings.push(...chromPolarity.notebookReadings());
       if (mode === "titration") readings.push(...titrationBench.notebookReadings());
       const record = {
@@ -398,7 +404,8 @@
           formationReadings ? "تكوّن معقّد وإشارته الضوئية" :
           manualReadings ? "قياس يدوي لورقة الفصل اللوني" :
           opticsReadings ? "قياس عيّنة بالمطياف بعد تثبيت المرجع" :
-          meterReadings ? "قياس الخلية الجلفانية بتوصيل طرفَي الفولتميتر" : experiment.selectedOptions[0].textContent.trim(),
+          meterReadings ? "قياس الخلية الجلفانية بتوصيل طرفَي الفولتميتر" :
+          kineticsReadings ? "قراءات الحركية وتقدير ثابت السرعة" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
         readings
