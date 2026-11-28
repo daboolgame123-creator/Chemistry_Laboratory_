@@ -7,6 +7,10 @@
   const beerLambert = {title: "IUPAC · قانون بير–لامبرت", url: "https://doi.org/10.1351/goldbook.B00626"};
   const analyticalSensitivity = {title: "IUPAC · الحساسية التحليلية وميل المعايرة", url: "https://goldbook.iupac.org/terms/view/S05606"};
 
+  const polarityPractice = {view:"lab",experiment:"chromatography",activity:"chrom-polarity",label:"افتح مقارنة الطورين"};
+  const chromReference = {title:"IUPAC · الكروماتوغرافيا",url:"https://doi.org/10.1351/goldbook.C01075"};
+  const rfReference = {title:"IUPAC · عامل الإعاقة في الفصل المستوي",url:"https://doi.org/10.1351/goldbook.R05353"};
+
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -20,7 +24,7 @@
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
           "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation"],
-          "الكيمياء اللاعضوية 2": ["ionic-bonding"],
+          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
           "الرياضيات 1": ["linear-functions"],
@@ -51,7 +55,7 @@
           "الرياضيات والحاسوب": ["exponential-decay"]
         },
         "baghdad-csw-2025-2026": {
-          "الكيمياء العضوية 1": ["functional-groups"],
+          "الكيمياء العضوية 1": ["functional-groups", "chrom-polarity-structure"],
           "التحليل الوزني": ["precipitation-gravimetry"],
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
@@ -69,7 +73,7 @@
       3: {
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
-          "منهج البحث العلمي": ["spectral-sensitivity-control"],
+          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab"]
         }
@@ -77,11 +81,42 @@
       4: {
         "baghdad-csw-2025-2026": {
           "التحليل الآلي 1": ["spectral-calibration"],
-          "التحليل الآلي 2": ["spectral-sensitivity-analysis"]
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis"]
         }
       }
     },
     lessons: {
+      "chrom-polarity-foundation": {
+        title:"من اختلاف الروابط إلى اختلاف حركة البقع",
+        outcomes:["تمييز خط الانطلاق وجبهة الطور والبقعتين في ورقة المحاكاة."],
+        explanation:"اختر الخليط الثنائي وحرّك الجبهة. لاحظ أي بقعة ابتعدت أكثر، ثم غيّر الطور وأعد الملاحظة عند المسافة نفسها. لا يكشف لون البقعة نوع روابطها.",
+        diagram:["بقعتان عند خط الانطلاق","تتحرك الجبهة","قارن موضعي البقعتين"],
+        practice:polarityPractice,references:[chromReference]
+      },
+      "chrom-polarity-structure": {
+        title:"المجموعات الوظيفية وتفاعلات الجزيء مع الطورين",
+        outcomes:["تفسير كيف تغيّر مجموعة الهيدروكسيل إمكان تكوين الروابط الهيدروجينية."],
+        explanation:"قارن مثال الهيدروكسيل والميثيل في النشاط، ثم شاهد انعكاس ترتيب بقعتي الخليط الثنائي عند تغيير الطور. لا تنسب بنيةً لأصباغ المحاكاة؛ يوضح المثال لماذا لا تكفي القطبية أو اللون وحدهما للتنبؤ بالحركة.",
+        diagram:["تغيّر المجموعة الوظيفية","تتغير إمكانات التفاعل","تتنافس تفاعلات الطورين"],
+        practice:polarityPractice,
+        references:[chromReference,{title:"OpenStax · المجموعات الوظيفية",url:"https://openstax.org/books/organic-chemistry/pages/3-1-functional-groups"}]
+      },
+      "chrom-polarity-control": {
+        title:"ضبط المتغيرات في مقارنة الطورين",
+        outcomes:["تثبيت الخليط وطول جبهة المقارنة لعزل أثر تغيير الطور في المحاكاة."],
+        explanation:"ثبّت نتيجة الطور الأول، ثم جرّب تثبيت الطور الثاني عند مسافة مختلفة. أعد الجبهة إلى المسافة المطابقة حتى يفتح التثبيت. ترى لماذا لا تُقارن مسافات البقع الخام على جبهتين مختلفتي الطول.",
+        diagram:["الخليط نفسه","جبهة بالمقدار نفسه","غيّر الطور وحده"],
+        practice:polarityPractice,references:[rfReference]
+      },
+      "chrom-polarity-analysis": {
+        title:"مقارنة تباعد البقع من فرق عامل الإعاقة",
+        outcomes:["اختيار الطور ذي التباعد الأكبر للزوج المستهدف دون ادعاء قياس الاستبانة."],
+        explanation:"اختر الخليط الثلاثي ثم ثبّت قراءتي الطورين. بدّل الزوج المستهدف ولاحظ أن الطور الذي يزيد التباعد لأحد الأزواج قد لا يكون الأفضل لزوج آخر. يُستخدم مركز البقعة فقط، لذلك لا يثبت الفرق أن البقع مفصولة تمامًا.",
+        formula:"ΔR_F = |R_F,2 − R_F,1|",
+        notation:"الفرق بلا وحدة؛ لا يتضمن عرض البقعة.",
+        diagram:["ثبّت القراءتين","اختر زوجًا","قارن الفرق ثم سجّل الاستنتاج"],
+        practice:polarityPractice,references:[rfReference,chromReference]
+      },
       "spectral-sensitivity-foundation": {
         title: "ملاحظة أثر تخفيف الصبغة على امتصاص الضوء",
         outcomes: ["ملاحظة اتجاه تغيّر الامتصاصية عندما يصبح المحلول أقل تركيزًا."],

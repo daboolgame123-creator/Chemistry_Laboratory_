@@ -24,7 +24,7 @@ function runChromChecks(app,html,notebook){
   nodes.set("#chromSolvent",new Select({a:"الطور أ",b:"الطور ب"}));
   $("#chromDistance").value="0";$("#chromDistance").max="8";
   const document={createDocumentFragment:()=>Object.assign(new Node(),{fragment:true}),createElement:()=>new Node(),getElementById:id=>$("#"+id),querySelectorAll:()=>$("#chromReadings").children};
-  new Function("$","document",cut(app,"const chromSample =","const equilibriumInitialAmount ="))($,document);
+  new Function("$","document",cut(app,"const chromSample =","// BEGIN chrom polarity math"))($,document);
   const book=new Function("document","HTMLSelectElement",cut(notebook,"  const productReadings =","  function readEntries()")+"\n"+cut(notebook,"  function chartPoints(","  function renderChart()")+"\nlet chartRecords=[];return {captureReadings,chartMetrics,chartPoints,setRecords:r=>chartRecords=r};")(document,Select);
   const front=$("#chromDistance"), sample=$("#chromSample"), solvent=$("#chromSolvent");
   const labels=["١ أحمر","٢ أزرق","٣ أصفر"], spots=["#chromRed","#chromBlue","#chromYellow"];
