@@ -73,6 +73,24 @@ async function exercise(browser, name, settings) {
     await act("#notebookEntries details:first-child .notebook-report-button");
     assert.match(await page.locator("#notebookReportContent").innerText(), /سجل الإصدار السابق/);
     await close();
+    await select("titration");
+    await act(".indicator-comparison summary");
+    const colors = async () => Promise.all(["#comparisonBlueName","#comparisonPinkName"]
+      .map(selector=>page.locator(selector).innerText()));
+    assert.deepEqual(await colors(),["أصفر","عديم اللون"]);
+    await page.locator("#labIndicator").selectOption("none");
+    await page.locator("#volumeRange").fill("25");
+    assert.equal(await page.locator("#comparisonPH").innerText(),"7.00");
+    assert.deepEqual(await colors(),["أخضر","عديم اللون"]);
+    await page.locator("#volumeRange").fill("25.01");
+    assert.deepEqual(await colors(),["أزرق","وردي فاتح"]);
+    assert.equal(await page.locator("#labColorValue").innerText(),"عديم اللون");
+    await fit("open indicator comparison");
+    await act("#resetLab");
+    assert.deepEqual(await colors(),["أصفر","عديم اللون"]);
+    await act(".indicator-comparison summary");
+    await page.locator("#labIndicator").selectOption("blue");
+    console.log(name+": live comparison, equivalence vs endpoint, indicator independence and reset");
     const changed = new Map();
     for (const [mode,panel,action,readout] of experiments) {
       await select(mode);

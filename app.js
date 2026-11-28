@@ -281,6 +281,19 @@ const labIndicators = {
   }
 };
 
+function indicatorAppearance(indicator, pH) {
+  return indicator.bands.find(function(band){return pH < band[0];});
+}
+
+function renderIndicatorComparison(pH) {
+  $("#comparisonPH").textContent = pH.toFixed(2);
+  Object.entries({blue: "Blue", pink: "Pink"}).forEach(function([key, suffix]){
+    const [, name, color] = indicatorAppearance(labIndicators[key], pH);
+    $("#comparison" + suffix + "Name").textContent = name;
+    $("#comparison" + suffix + "Swatch").style.backgroundColor = color;
+  });
+}
+
 function updateLab() {
   const addedMl = Number(labVolume.value);
   const baseConcentration = Number(labConcentration.value);
@@ -300,7 +313,7 @@ function updateLab() {
     ? -Math.log10(excessConcentration)
     : 14 + Math.log10(excessConcentration);
   const indicator = labIndicators[labIndicator.value];
-  const [, colorName, color] = indicator.bands.find(function(band){return pH < band[0];});
+  const [, colorName, color] = indicatorAppearance(indicator, pH);
   const acid = labAcid.value;
   const base = labBase.value + "OH";
   const salt = labBase.value + (acid === "HCl" ? "Cl" : "Br");
@@ -317,6 +330,7 @@ function updateLab() {
   $("#labIndicatorNote").textContent = indicator.note;
   $("#indicatorText").textContent = colorName;
   $("#labColorValue").textContent = colorName;
+  renderIndicatorComparison(pH);
   $("#indicatorDot").style.background = color;
   $("#liquid").style.setProperty("--liquid-color", color);
   $("#liquid").style.height = (acidVolumeMl + addedMl) / (acidVolumeMl + Number(labVolume.max)) * 85 + "%";
