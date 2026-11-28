@@ -69,24 +69,70 @@ function showToast(message) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){toast.classList.remove("show");},2600);
 }
+// Keep the drawer breakpoint in sync with styles.css.
+const drawerViewport = window.matchMedia("(max-width: 900px)");
+const sidebar = $("#sidebar");
+const menuToggle = $("#menuToggle");
+
+function setDrawerOpen(requested) {
+  const open = drawerViewport.matches && requested;
+  sidebar.classList.toggle("open", open);
+  sidebar.inert = drawerViewport.matches && !open;
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute("aria-label", open ? "أغلق القائمة" : "افتح القائمة");
+}
+
+drawerViewport.addEventListener("change", function(){
+  const focusInDrawer = sidebar.contains(document.activeElement);
+  setDrawerOpen(false);
+  if (drawerViewport.matches && focusInDrawer) menuToggle.focus();
+});
+menuToggle.addEventListener("click", function(){
+  const opening = !sidebar.classList.contains("open");
+  setDrawerOpen(opening);
+  if (opening && drawerViewport.matches) requestAnimationFrame(() => requestAnimationFrame(function(){
+    // Let the browser apply the visibility/inert change before moving focus.
+    if (sidebar.classList.contains("open") && !sidebar.contains(document.activeElement)) {
+      sidebar.querySelector(".nav-link.active")?.focus({preventScroll:true});
+    }
+  }));
+});
+document.addEventListener("keydown", function(event){
+  if (event.key !== "Escape" || !sidebar.classList.contains("open")) return;
+  event.preventDefault();
+  setDrawerOpen(false);
+  menuToggle.focus();
+});
+document.addEventListener("focusin", function(event){
+  if (sidebar.classList.contains("open") && event.target !== menuToggle && !sidebar.contains(event.target)) {
+    setDrawerOpen(false);
+  }
+});
+setDrawerOpen(false);
+
 function showView(name) {
+  const currentView = $(".view.active");
+  const moveViewFocus = currentView?.id !== "view-"+name && currentView?.contains(document.activeElement);
   $$(".view").forEach(function(view){view.classList.toggle("active",view.id === "view-"+name);});
   const navSection = name === "course-detail" ? "courses" : name;
   $$(".nav-link[data-view-target]").forEach(function(link){link.classList.toggle("active",link.dataset.viewTarget === navSection);});
-  $("#pageTitle").textContent = navNames[navSection] || "مساحة الطالب";
-  $("#sidebar").classList.remove("open");
+  const pageTitle = $("#pageTitle");
+  pageTitle.textContent = navNames[navSection] || "مساحة الطالب";
+  const moveDrawerFocus = drawerViewport.matches && sidebar.contains(document.activeElement);
+  setDrawerOpen(false);
+  if (moveDrawerFocus || moveViewFocus) pageTitle.focus({preventScroll:true});
   window.scrollTo({top:0,behavior:"smooth"});
 }
 document.addEventListener("click",function(event){
   const target = event.target.closest("[data-view-target]");
   if (target) {
+    if (target.tagName === "A") event.preventDefault();
     const view = target.dataset.viewTarget;
     if (view === "courses") renderCourseMap();
     if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
   }
 });
-$("#menuToggle").addEventListener("click",function(){$("#sidebar").classList.toggle("open");});
 $("#themeToggle").addEventListener("click",function(){
   document.body.classList.toggle("warm-mode");
   showToast(document.body.classList.contains("warm-mode") ? "تم تغيير لوحة الألوان" : "عادت لوحة الألوان الأساسية");
@@ -460,6 +506,7 @@ renderTitrationTrialRows();
 updateLab();
 
 const experimentSelector = $("#labExperiment");
+$("#labExperimentCount").textContent = arabicDigits(experimentSelector.options.length);
 const reagentButtons = $$("[data-add-reagent]");
 const initialReactant = 2;
 const reagentLimit = 4;
