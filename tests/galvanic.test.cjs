@@ -23,6 +23,10 @@ function runCellChecks(app,html,css,notebook){
     check(left.value===l&&right.value===r&&bridge.checked===connected,"controls");
     check(read("cellVoltage")===(connected?(v>0?"+":"")+v.toFixed(2)+" V":"—"),"signed voltage");
     check(read("cellStandardVoltage")===(connected?Math.abs(v).toFixed(4)+" V":"—"),"standard potential");
+    check(read("cellCompareCurrent")===read("cellVoltage"),"comparison current");
+    check(read("cellCompareStandard")===read("cellStandardVoltage"),"comparison standard");
+    const swapped=expectedVoltages[r][l];
+    check(read("cellCompareSwapped")===(connected?(swapped>0?"+":"")+swapped.toFixed(2)+" V":"—"),"comparison predicts swap");
     for(const [id,m] of [["cellLeftPotential",l],["cellRightPotential",r]])check(read(id)===(potentials[m]>0?"+":"")+potentials[m].toFixed(4)+" V","half potential");
     check(read("cellAnode")===(active?anode:"—")&&read("cellCathode")===(active?cathode:"—"),"electrodes");
     check(read("cellLeftMetal")===l+(active?(v>0?" (−)":" (+)"):"")&&read("cellRightMetal")===r+(active?(v>0?" (+)":" (−)"):""),"polarity");

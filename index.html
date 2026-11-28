@@ -483,6 +483,19 @@
                 </article>
                 <article class="observation-card">
                   <h2>قراءة الجهد</h2>
+                  <details class="cell-comparison">
+                    <summary>قارن القراءة قبل تبديل نصفي الخلية وبعده</summary>
+                    <p>صِل الجسر في المحاكاة، ثم قارن القراءة الحالية بالقراءة المتوقعة إذا بدّلت نصفي الخلية. جرّب زر «بدّل نصفي الخلية» للتحقق من التوقع.</p>
+                    <table class="lab-readings-table">
+                      <caption>مقارنة للزوج المختار في الظروف القياسية</caption>
+                      <tbody>
+                        <tr><th scope="row">الفولتميتر الآن</th><td><bdi id="cellCompareCurrent">—</bdi></td></tr>
+                        <tr><th scope="row">الفولتميتر بعد التبديل (متوقّع)</th><td><bdi id="cellCompareSwapped">—</bdi></td></tr>
+                        <tr><th scope="row">الجهد القياسي للزوج في الحالتين</th><td><bdi id="cellCompareStandard">—</bdi></td></tr>
+                      </tbody>
+                    </table>
+                    <p>عند اختلاف المعدنين تتبدّل إشارة القراءة فقط، ولا تتبدّل هوية المصعد والمهبط. وعند تماثل نصفي الخلية تبقى القراءة صفرًا. عند فصل الجسر لا يعرض النموذج قراءةً للمقارنة.</p>
+                  </details>
                   <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
                   <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيسر</span><strong id="cellLeftPotential" dir="ltr">—</strong></div>
                   <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيمن</span><strong id="cellRightPotential" dir="ltr">—</strong></div>
