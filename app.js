@@ -135,7 +135,7 @@ function renderStageCards() {
   });
 }
 function courseLessonIds(profile, year, course) {
-  return year === 1 ? courseContent.firstYear[profile.id]?.[course] : undefined;
+  return courseContent.byYear[year]?.[profile.id]?.[course];
 }
 
 function curriculumSourceMarkup(profile) {

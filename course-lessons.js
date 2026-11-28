@@ -4,41 +4,120 @@
   const referenceBook = "https://openstax.org/books/chemistry-2e/pages/";
 
   global.CHEMISTRY_COURSE_CONTENT = {
-    firstYear: {
-      common: {
-        "أساسيات الكيمياء العامة واللاعضوية": ["atomic-structure", "ionic-bonding"],
-        "التحليل النوعي والحجمي": ["qualitative-analysis", "volumetric-analysis"],
-        "الرياضيات والفيزياء": ["linear-functions", "density"],
-        "السلامة الكيميائية": ["chemical-safety"]
+    byYear: {
+      1: {
+        common: {
+          "أساسيات الكيمياء العامة واللاعضوية": ["atomic-structure", "ionic-bonding"],
+          "التحليل النوعي والحجمي": ["qualitative-analysis", "volumetric-analysis"],
+          "الرياضيات والفيزياء": ["linear-functions", "density"],
+          "السلامة الكيميائية": ["chemical-safety"]
+        },
+        "baghdad-csw-2025-2026": {
+          "الكيمياء التحليلية النوعية": ["qualitative-analysis"],
+          "الكيمياء اللاعضوية 1": ["atomic-structure"],
+          "الكيمياء التحليلية الحجمية": ["volumetric-analysis"],
+          "الكيمياء اللاعضوية 2": ["ionic-bonding"],
+          "السلامة والأمن الكيميائي": ["chemical-safety"],
+          "الفيزياء العامة": ["density"],
+          "الرياضيات 1": ["linear-functions"],
+          "علم الخلية": ["cell-structures"],
+          "حاسوب 1": ["spreadsheet-average"],
+          "علم الأرض 1": ["mineral-hardness"],
+          "اللغة العربية": ["arabic-science-writing"],
+          "اللغة الإنكليزية 1": ["english-instructions"],
+          "حقوق الإنسان والديمقراطية": ["human-rights"]
+        },
+        "diyala-chemistry": {
+          "الكيمياء اللاعضوية": ["atomic-structure", "ionic-bonding"],
+          "الكيمياء التحليلية": ["qualitative-analysis", "volumetric-analysis"],
+          "الرياضيات": ["linear-functions"],
+          "الفيزياء": ["density"],
+          "الحاسوب": ["spreadsheet-average"],
+          "علوم الأرض": ["mineral-hardness"],
+          "اللغة العربية": ["arabic-science-writing"],
+          "اللغة الإنكليزية": ["english-instructions"],
+          "حقوق الإنسان": ["human-rights"]
+        }
       },
-      "baghdad-csw-2025-2026": {
-        "الكيمياء التحليلية النوعية": ["qualitative-analysis"],
-        "الكيمياء اللاعضوية 1": ["atomic-structure"],
-        "الكيمياء التحليلية الحجمية": ["volumetric-analysis"],
-        "الكيمياء اللاعضوية 2": ["ionic-bonding"],
-        "السلامة والأمن الكيميائي": ["chemical-safety"],
-        "الفيزياء العامة": ["density"],
-        "الرياضيات 1": ["linear-functions"],
-        "علم الخلية": ["cell-structures"],
-        "حاسوب 1": ["spreadsheet-average"],
-        "علم الأرض 1": ["mineral-hardness"],
-        "اللغة العربية": ["arabic-science-writing"],
-        "اللغة الإنكليزية 1": ["english-instructions"],
-        "حقوق الإنسان والديمقراطية": ["human-rights"]
-      },
-      "diyala-chemistry": {
-        "الكيمياء اللاعضوية": ["atomic-structure", "ionic-bonding"],
-        "الكيمياء التحليلية": ["qualitative-analysis", "volumetric-analysis"],
-        "الرياضيات": ["linear-functions"],
-        "الفيزياء": ["density"],
-        "الحاسوب": ["spreadsheet-average"],
-        "علوم الأرض": ["mineral-hardness"],
-        "اللغة العربية": ["arabic-science-writing"],
-        "اللغة الإنكليزية": ["english-instructions"],
-        "حقوق الإنسان": ["human-rights"]
+      2: {
+        common: {
+          "الكيمياء العضوية": ["functional-groups"],
+          "الكيمياء الفيزيائية": ["heat-capacity"],
+          "التحليل الوزني وطرق الفصل": ["precipitation-gravimetry"]
+        },
+        "baghdad-csw-2025-2026": {
+          "الكيمياء العضوية 1": ["functional-groups"],
+          "التحليل الوزني": ["precipitation-gravimetry"],
+          "الديناميكا الحرارية 1": ["heat-capacity"]
+        },
+        "diyala-chemistry": {
+          "الكيمياء التحليلية": ["precipitation-gravimetry"],
+          "الكيمياء العضوية": ["functional-groups"],
+          "الكيمياء الفيزيائية": ["heat-capacity"]
+        }
       }
     },
     lessons: {
+      "functional-groups": {
+        title: "المجموعات الوظيفية في المركبات العضوية",
+        outcomes: [
+          "تحديد مجموعة الكربونيل في صيغة بنيوية مختصرة.",
+          "التمييز بين الألدهيد والكيتون من الذرات المتصلة بكربون الكربونيل."
+        ],
+        explanation: "المجموعة الوظيفية جزء من بنية الجزيء يرتبط بخصائصه الكيميائية. يشترك الألدهيد والكيتون في وجود مجموعة الكربونيل. يرتبط كربون الكربونيل في الألدهيد بذرة هيدروجين واحدة على الأقل. ويرتبط في الكيتون بذرتي كربون.",
+        formula: "CH₃CH₂C(=O)H     /     CH₃C(=O)CH₃",
+        notation: "تمثل C=O مجموعة الكربونيل. توضح الصيغة على اليسار البروبانال، وتوضح الصيغة على اليمين البروبانون.",
+        diagram: ["ابحث عن الرابطة المزدوجة بين الكربون والأكسجين", "حدّد الذرتين الأخريين المتصلتين بكربون الكربونيل", "صنّف المركب"],
+        question: "لماذا يصنّف البروبانال والبروبانون ضمن مجموعتين مختلفتين رغم أن صيغتهما الجزيئية واحدة؟",
+        steps: [
+          "الصيغة الجزيئية لكليهما C₃H₆O، وفي كليهما مجموعة كربونيل.",
+          "في البروبانال يرتبط كربون الكربونيل مباشرة بهيدروجين، لذلك فهو ألدهيد.",
+          "في البروبانون يرتبط كربون الكربونيل مباشرة بذرتي كربون، لذلك فهو كيتون."
+        ],
+        references: [{
+          title: "OpenStax Organic Chemistry · المجموعات الوظيفية (3.1)",
+          url: "https://openstax.org/books/organic-chemistry/pages/3-1-functional-groups"
+        }]
+      },
+      "heat-capacity": {
+        title: "الحرارة والسعة الحرارية النوعية",
+        outcomes: [
+          "حساب كمية الحرارة من الكتلة والسعة الحرارية النوعية والتغير في درجة الحرارة.",
+          "تفسير إشارة كمية الحرارة بالنسبة إلى العينة المدروسة."
+        ],
+        explanation: "الحرارة طاقة تنتقل بسبب فرق في درجات الحرارة. تصف السعة الحرارية النوعية مقدار الطاقة اللازم لتغيير درجة حرارة وحدة الكتلة بمقدار درجة واحدة. تستخدم العلاقة التقريبية أدناه عندما تبقى السعة الحرارية النوعية شبه ثابتة ولا يتغير طور المادة.",
+        formula: "q = mcΔT     |     ΔT = T(final) − T(initial)",
+        notation: "q كمية الحرارة بوحدة J، وm الكتلة بوحدة g، وc السعة الحرارية النوعية بوحدة J/(g·°C)، وΔT فرق درجة الحرارة بوحدة °C.",
+        diagram: ["احسب فرق درجة الحرارة", "اضرب في الكتلة والسعة الحرارية النوعية", "فسّر إشارة النتيجة"],
+        question: "ارتفعت درجة حرارة 100.0 g من الماء من 21.0 °C إلى 25.0 °C. ما مقدار الحرارة التي اكتسبها الماء إذا كانت سعته الحرارية النوعية 4.184 J/(g·°C)؟",
+        steps: [
+          "فرق درجة الحرارة يساوي 4.0 °C.",
+          "كمية الحرارة تساوي 100.0 × 4.184 × 4.0، أي نحو 1.7 kJ بعد التقريب.",
+          "الإشارة موجبة لأن الماء اكتسب الحرارة."
+        ],
+        references: [{ title: "OpenStax Chemistry 2e · أساسيات الطاقة (5.1)", url: referenceBook + "5-1-energy-basics" }]
+      },
+      "precipitation-gravimetry": {
+        title: "حساب كمية المادة بالتحليل الوزني بالترسيب",
+        outcomes: [
+          "تحويل كتلة راسب معلوم الصيغة إلى كمية مادة بوحدة mol.",
+          "استخدام النسبة المولية لحساب كتلة المادة المطلوب قياسها."
+        ],
+        explanation: "يربط التحليل الوزني بالترسيب كتلة مركب صلب معلوم التركيب بكمية المادة المطلوب قياسها. يعتمد حساب الكتلة على النسبة بين كمية الراسب وكمية تلك المادة. يفترض المثال الحسابي أن الكالسيوم كله ممثّل في راسب نقي معلوم الكتلة.",
+        formula: "m(Ca) = m(CaCO₃) × M(Ca) ÷ M(CaCO₃)",
+        notation: "m الكتلة بوحدة g، وM الكتلة المولية بوحدة g/mol. تحتوي وحدة الصيغة من كربونات الكالسيوم على ذرة كالسيوم واحدة.",
+        diagram: ["كتلة الراسب", "كمية الراسب بالمولات", "كمية الكالسيوم ثم كتلته"],
+        question: "في مسألة ورقية كانت كتلة راسب كربونات الكالسيوم 0.2500 g. ما كتلة الكالسيوم فيه إذا كانت الكتلتان الموليتان للكالسيوم وكربونات الكالسيوم 40.08 و100.09 g/mol على الترتيب؟",
+        steps: [
+          "تقسيم كتلة الراسب على كتلته المولية يعطي نحو 2.498 × 10⁻³ mol من كربونات الكالسيوم.",
+          "كل مول من كربونات الكالسيوم يحتوي على مول واحد من الكالسيوم.",
+          "نستخدم القيم الأصلية قبل التقريب. حاصل ضرب 0.2500 في 40.08 مقسومًا على 100.09 يساوي 0.1001 g من الكالسيوم تقريبًا."
+        ],
+        references: [{
+          title: "David Harvey · التحليل الوزني بالترسيب (8.2)",
+          url: "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_Volume_I_%28Harvey%29/08%3A_Gravimetric_Methods/8.02%3A_Precipitation_Gravimetry"
+        }]
+      },
       "arabic-science-writing": {
         title: "علامات الترقيم في كتابة الملاحظات العلمية",
         outcomes: [
