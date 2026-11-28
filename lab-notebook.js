@@ -49,7 +49,9 @@
       ["حرارة الوعاء الثاني", "kineticsTempB"], ["المتبقي في الأول", "kineticsRemainingA"],
       ["المتبقي في الثاني", "kineticsRemainingB"], ["ثابت السرعة في الأول", "kineticsRateA"],
       ["ثابت السرعة في الثاني", "kineticsRateB"], ["زمن النصف في الأول", "kineticsHalfLifeA"],
-      ["زمن النصف في الثاني", "kineticsHalfLifeB"]
+      ["زمن النصف في الثاني", "kineticsHalfLifeB"],
+      ["المستهلك في الأول", "kineticsConsumedA"], ["المستهلك في الثاني", "kineticsConsumedB"],
+      ["معدل الاستهلاك اللحظي في الأول", "kineticsInstantaneousA"], ["معدل الاستهلاك اللحظي في الثاني", "kineticsInstantaneousB"]
     ],
     galvanic: [
       ["نصف الخلية الأيسر", "cellLeft"], ["نصف الخلية الأيمن", "cellRight"],
@@ -72,7 +74,9 @@
       ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]
     ],
     equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
-    kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
+    kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"],
+      ["kineticsConsumedA", "%"], ["kineticsConsumedB", "%"], ["kineticsInstantaneousA", "%/s"], ["kineticsInstantaneousB", "%/s"],
+      ["kineticsHalfLifeA", "s"], ["kineticsHalfLifeB", "s"]],
     galvanic: [["cellVoltage", "V"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
   };
