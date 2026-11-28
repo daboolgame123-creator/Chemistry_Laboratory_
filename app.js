@@ -428,6 +428,7 @@ function selectLabExperiment(name) {
   $("#equilibriumExperiment").hidden = name !== "equilibrium";
   $("#kineticsExperiment").hidden = name !== "kinetics";
   $("#galvanicExperiment").hidden = name !== "galvanic";
+  $("#spectroscopyExperiment").hidden = name !== "spectroscopy";
   stopBubbles();
   updateProductExperiment();
 }
@@ -692,3 +693,90 @@ $("#resetCell").addEventListener("click", function(){
   renderCell();
 });
 renderCell();
+
+const spectrumWavelength = $("#spectrumWavelength");
+const spectrumConcentration = $("#spectrumConcentration");
+const spectrumLength = $("#spectrumLength");
+const spectrumChart = $("#spectrumChart");
+const spectrumPeak = 525;
+const spectralWidth = 30;
+const spectrumPeakCoefficient = 50000;
+const wavelengthColors = [[400, 275], [450, 225], [490, 190], [525, 130], [575, 55], [600, 28], [700, 0]];
+
+function spectralAbsorbance(wavelength, concentration, length) {
+  const offset = (wavelength - spectrumPeak) / spectralWidth;
+  const coefficient = spectrumPeakCoefficient * Math.exp(-0.5 * offset * offset);
+  return coefficient * concentration / 1e6 * length;
+}
+
+function drawSpectrum(wavelength, concentration, length) {
+  const ctx = spectrumChart.getContext("2d");
+  if (!ctx) return;
+  const left = 42, right = 501, top = 13, bottom = 192;
+  const x = function(nm){return left + (nm - 400) / 300 * (right - left);};
+  const y = function(absorbance){return bottom - absorbance / 2 * (bottom - top);};
+  ctx.clearRect(0, 0, spectrumChart.width, spectrumChart.height);
+  ctx.font = "15px sans-serif";
+  ctx.fillStyle = "#385762";
+  ctx.strokeStyle = "#dce7e6";
+  ctx.lineWidth = 1;
+  [0, .5, 1, 1.5, 2].forEach(function(value){
+    ctx.beginPath();
+    ctx.moveTo(left, y(value));
+    ctx.lineTo(right, y(value));
+    ctx.stroke();
+    ctx.fillText(value.toFixed(1), 3, y(value) + 5);
+  });
+  [400, 500, 600, 700].forEach(function(value){ctx.fillText(String(value), x(value) - 13, bottom + 19);});
+  ctx.fillText("nm", (left + right) / 2 - 10, 227);
+  ctx.strokeStyle = "#8b438f";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x(400), y(spectralAbsorbance(400, concentration, length)));
+  for (let nm = 402; nm <= 700; nm += 2) {
+    ctx.lineTo(x(nm), y(spectralAbsorbance(nm, concentration, length)));
+  }
+  ctx.stroke();
+  ctx.fillStyle = "#176a62";
+  ctx.beginPath();
+  ctx.arc(x(wavelength), y(spectralAbsorbance(wavelength, concentration, length)), 5, 0, 2 * Math.PI);
+  ctx.fill();
+}
+
+function renderSpectroscopy() {
+  const wavelength = Number(spectrumWavelength.value);
+  const concentration = Number(spectrumConcentration.value);
+  const length = Number(spectrumLength.value);
+  const absorbance = spectralAbsorbance(wavelength, concentration, length);
+  const transmittance = Math.pow(10, -absorbance);
+  const nextColor = wavelengthColors.findIndex(function(stop){return wavelength <= stop[0];});
+  const [highWavelength, highHue] = wavelengthColors[nextColor];
+  const [lowWavelength, lowHue] = wavelengthColors[Math.max(0, nextColor - 1)];
+  const fraction = nextColor === 0 ? 0 : (wavelength - lowWavelength) / (highWavelength - lowWavelength);
+  const hue = lowHue + (highHue - lowHue) * fraction;
+
+  $("#spectrumWavelengthValue").textContent = wavelength + " nm";
+  $("#spectrumConcentrationValue").textContent = concentration + " µmol/L";
+  $("#spectrumAbsorbance").textContent = absorbance.toFixed(3);
+  $("#spectrumTransmittance").textContent = (transmittance * 100).toFixed(1) + "%";
+  const path = $("#spectrumPath");
+  path.style.setProperty("--beam-color", "hsl(" + hue + " 90% 67%)");
+  path.style.setProperty("--beam-output", transmittance);
+  path.style.setProperty("--sample-tint", concentration / 25);
+  drawSpectrum(wavelength, concentration, length);
+}
+
+[spectrumWavelength, spectrumConcentration].forEach(function(control){
+  control.addEventListener("input", renderSpectroscopy);
+});
+spectrumLength.addEventListener("change", renderSpectroscopy);
+$("#spectrumBlank").addEventListener("click", function(){
+  spectrumConcentration.value = "0";
+  renderSpectroscopy();
+});
+$("#resetSpectrum").addEventListener("click", function(){
+  [spectrumWavelength, spectrumConcentration].forEach(function(control){control.value = control.defaultValue;});
+  spectrumLength.value = "1";
+  renderSpectroscopy();
+});
+renderSpectroscopy();

@@ -190,6 +190,7 @@
               <option value="equilibrium">اتزان ديناميكي · تفاعل عكسي</option>
               <option value="kinetics">سرعة التفاعل · أثر الحرارة</option>
               <option value="galvanic">الكيمياء الكهربائية · خلية جلفانية</option>
+              <option value="spectroscopy">التحليل الطيفي · امتصاص الضوء</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -424,6 +425,53 @@
                   <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
                   <p>يعتمد النموذج على جهود الاختزال القياسية عند <bdi>25 °C</bdi>، ويفترض فولتميترًا مثاليًا. يتيح الجسر الملحي حركة الأيونات بين نصفي الخلية.</p>
                   <a href="https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials" target="_blank" rel="noopener noreferrer">جهود الاختزال القياسية في OpenStax</a>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="spectroscopyExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">قياس الامتصاص الطيفي</h2>
+                <div class="apparatus reaction-apparatus spectrum-apparatus" aria-hidden="true">
+                  <div class="spectrum-path" id="spectrumPath" dir="ltr">
+                    <div class="spectrum-beam"></div>
+                    <div class="spectrum-sample"></div>
+                    <div class="spectrum-beam spectrum-transmitted"></div>
+                  </div>
+                  <div class="spectrum-labels" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="spectrumWavelength">الطول الموجي</label><strong dir="ltr" id="spectrumWavelengthValue">525 nm</strong></div>
+                  <input id="spectrumWavelength" type="range" min="400" max="700" step="1" value="525" dir="ltr">
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="spectrumConcentration">تركيز الصبغة</label><strong dir="ltr" id="spectrumConcentrationValue">10 µmol/L</strong></div>
+                  <input id="spectrumConcentration" type="range" min="0" max="20" step="1" value="10" dir="ltr">
+                </div>
+                <div class="lab-settings">
+                  <label for="spectrumLength"><span>طول مسار الضوء في العينة</span><select id="spectrumLength" dir="ltr"><option value="0.5">0.5 cm</option><option value="1" selected>1.0 cm</option><option value="2">2.0 cm</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" id="spectrumBlank">صفّر تركيز العينة</button>
+                  <button class="stage-tab" type="button" id="resetSpectrum">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts" aria-live="polite">
+                  <div><span>الامتصاصية</span><strong id="spectrumAbsorbance" dir="ltr"></strong></div>
+                  <div><span>الضوء النافذ</span><strong id="spectrumTransmittance" dir="ltr"></strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card">
+                  <h2>طيف الامتصاص</h2>
+                  <canvas id="spectrumChart" width="520" height="230" dir="ltr" role="img" aria-label="طيف امتصاص محاكى، والطول الموجي المحدد معلّم على المنحنى"></canvas>
+                  <p>تمثّل النقطة قراءة الامتصاصية عند الطول الموجي المختار. تقع قمة طيف الصبغة الافتراضية عند <bdi>525 nm</bdi>.</p>
+                </article>
+                <article class="formula-card">
+                  <h2>قانون بير–لامبرت</h2>
+                  <p class="formula" dir="ltr">A = ε × c × l</p>
+                  <p>تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يمثّل لون الشعاع وسطوعه القراءات بصورة تقريبية.</p>
+                  <a href="https://goldbook.iupac.org/terms/view/B00626" target="_blank" rel="noopener noreferrer">تعريف القانون في IUPAC</a>
                 </article>
               </aside>
             </div>
