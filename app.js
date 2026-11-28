@@ -426,6 +426,7 @@ function selectLabExperiment(name) {
   $("#productExperiment").hidden = !productExperiments[name];
   $("#chromatographyExperiment").hidden = name !== "chromatography";
   $("#equilibriumExperiment").hidden = name !== "equilibrium";
+  $("#kineticsExperiment").hidden = name !== "kinetics";
   stopBubbles();
   updateProductExperiment();
 }
@@ -570,3 +571,64 @@ $("#resetEquilibrium").addEventListener("click", function(){
   renderEquilibrium();
 });
 renderEquilibrium();
+
+const kineticsActivationEnergy = 45000;
+const gasConstant = 8.314;
+const kineticsReferenceKelvin = 293.15;
+const kineticsReferenceRate = 0.04;
+const kineticsTimeLimit = 60;
+const kineticsTimeButtons = $$("[data-kinetics-time]");
+const kineticsVessels = ["A", "B"].map(function(id){
+  return {
+    temperature: $("#kineticsTemp" + id),
+    label: $("#kineticsLabel" + id),
+    fluid: $("#kineticsFluid" + id),
+    remaining: $("#kineticsRemaining" + id),
+    rate: $("#kineticsRate" + id),
+    halfLife: $("#kineticsHalfLife" + id)
+  };
+});
+let kineticsTime = 0;
+
+function kineticsRateAt(celsius) {
+  const kelvin = celsius + 273.15;
+  return kineticsReferenceRate * Math.exp(kineticsActivationEnergy / gasConstant *
+    (1 / kineticsReferenceKelvin - 1 / kelvin));
+}
+
+function renderKinetics() {
+  const temperatures = kineticsVessels.map(function(vessel){return Number(vessel.temperature.value);});
+  kineticsVessels.forEach(function(vessel, index){
+    const temperature = temperatures[index];
+    const rate = kineticsRateAt(temperature);
+    const remaining = Math.exp(-rate * kineticsTime);
+    vessel.label.textContent = temperature + " °C";
+    vessel.fluid.style.setProperty("--kinetics-intensity", remaining);
+    vessel.remaining.textContent = (remaining * 100).toFixed(1) + "%";
+    vessel.rate.textContent = rate.toFixed(3) + " s⁻¹";
+    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(1) + " s";
+  });
+  $("#kineticsTime").textContent = kineticsTime + " s";
+  let observation = "عند تساوي الحرارة تتطابق قراءات الوعاءين في هذا النموذج.";
+  if (temperatures[0] !== temperatures[1]) {
+    const warmer = temperatures[0] > temperatures[1] ? "الأول" : "الثاني";
+    observation = "ثابت السرعة أكبر في الوعاء " + warmer + " لأن درجة حرارته أعلى.";
+  }
+  $("#kineticsObservation").textContent = observation;
+  kineticsTimeButtons.forEach(function(button){button.disabled = kineticsTime >= kineticsTimeLimit;});
+}
+
+function resetKinetics() {
+  kineticsTime = 0;
+  renderKinetics();
+}
+
+kineticsVessels.forEach(function(vessel){vessel.temperature.addEventListener("change", resetKinetics);});
+kineticsTimeButtons.forEach(function(button){
+  button.addEventListener("click", function(){
+    kineticsTime = Math.min(kineticsTime + Number(button.dataset.kineticsTime), kineticsTimeLimit);
+    renderKinetics();
+  });
+});
+$("#resetKinetics").addEventListener("click", resetKinetics);
+renderKinetics();

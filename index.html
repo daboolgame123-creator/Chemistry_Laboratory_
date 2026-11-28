@@ -188,6 +188,7 @@
               <option value="gas">تصاعد غاز · ثاني أكسيد الكربون</option>
               <option value="chromatography">فصل الألوان · كروماتوغرافيا ورقية</option>
               <option value="equilibrium">اتزان ديناميكي · تفاعل عكسي</option>
+              <option value="kinetics">سرعة التفاعل · أثر الحرارة</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -289,7 +290,7 @@
               <aside class="lab-side">
                 <article class="observation-card">
                   <h2>قراءات الورقة</h2>
-                  <table class="chrom-readings">
+                  <table class="lab-readings-table">
                     <thead><tr><th scope="col">الصبغة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
                     <tbody id="chromReadings"></tbody>
                   </table>
@@ -338,6 +339,50 @@
                   <p>عند الاتزان تتساوى السرعتان، وتستقر الكميات بينما يستمر التفاعل في الاتجاهين. يمثّل لون السائل نسبة المادتين.</p>
                   <p>نموذج افتراضي بحجم ثابت. ثابتا السرعة <bdi>0.40 s⁻¹</bdi> للأمام و<bdi>0.20 s⁻¹</bdi> للعكس.</p>
                   <a href="https://openstax.org/books/chemistry-2e/pages/13-1-chemical-equilibria" target="_blank" rel="noopener noreferrer">مرجع الاتزان في OpenStax</a>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="kineticsExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">أثر الحرارة في سرعة التفاعل</h2>
+                <div class="lab-settings">
+                  <label for="kineticsTempA"><span>حرارة الوعاء الأول</span><select id="kineticsTempA" dir="ltr"><option value="20">20 °C</option><option value="35">35 °C</option><option value="50">50 °C</option></select></label>
+                  <label for="kineticsTempB"><span>حرارة الوعاء الثاني</span><select id="kineticsTempB" dir="ltr"><option value="20">20 °C</option><option value="35">35 °C</option><option value="50" selected>50 °C</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus kinetics-apparatus">
+                  <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidA"></div></div><bdi id="kineticsLabelA">20 °C</bdi></div>
+                  <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidB"></div></div><bdi id="kineticsLabelB">50 °C</bdi></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" data-kinetics-time="5">قدّم الزمن <bdi>5 s</bdi></button>
+                  <button class="stage-tab" type="button" data-kinetics-time="15">قدّم الزمن <bdi>15 s</bdi></button>
+                  <button class="stage-tab" type="button" id="resetKinetics">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts">
+                  <div><span>زمن الوعاءين</span><strong id="kineticsTime" dir="ltr">0 s</strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card">
+                  <h2>المقارنة</h2>
+                  <table class="lab-readings-table">
+                    <thead><tr><th scope="col">القياس</th><th scope="col">الأول</th><th scope="col">الثاني</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">المادة المتبقية</th><td dir="ltr" id="kineticsRemainingA"></td><td dir="ltr" id="kineticsRemainingB"></td></tr>
+                      <tr><th scope="row">ثابت السرعة</th><td dir="ltr" id="kineticsRateA"></td><td dir="ltr" id="kineticsRateB"></td></tr>
+                      <tr><th scope="row">زمن النصف</th><td dir="ltr" id="kineticsHalfLifeA"></td><td dir="ltr" id="kineticsHalfLifeB"></td></tr>
+                    </tbody>
+                  </table>
+                  <p id="kineticsObservation" role="status"></p>
+                  <p>يمثّل اللون تركيز مادة افتراضية يبهت لونها تدريجيًا مع استهلاكها. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير الحرارة.</p>
+                </article>
+                <article class="formula-card">
+                  <h2>النموذج</h2>
+                  <p>تفاعل افتراضي من الرتبة الأولى. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory" target="_blank" rel="noopener noreferrer">معادلة أرهينيوس في OpenStax</a></p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws" target="_blank" rel="noopener noreferrer">قوانين السرعة المتكاملة في OpenStax</a></p>
                 </article>
               </aside>
             </div>

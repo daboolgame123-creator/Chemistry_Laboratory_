@@ -274,8 +274,8 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .chrom-mixture { bottom: 14%; background: #5d446b; }
 .chrom-spot { display: grid; place-items: center; bottom: var(--spot-offset, 14%); color: var(--spot-text, #fff); background: var(--spot-color); font-size: 11px; font-weight: 700; transition: bottom .35s ease; }
 .chrom-spot[hidden] { display: none; }
-.chrom-readings { width: 100%; border-collapse: collapse; color: #345560; font-size: 12px; }
-.chrom-readings :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
+.lab-readings-table { width: 100%; border-collapse: collapse; color: #345560; font-size: 12px; }
+.lab-readings-table :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .chrom-wet, .chrom-front, .chrom-spot { transition: none; } }
 
 .equilibrium-fluid { background: #447ebf; background: color-mix(in oklab, #447ebf var(--blue-share, 100%), #f0c364); transition: background .35s ease; }
@@ -284,3 +284,9 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .equilibrium-meter span { display: block; height: 100%; background: #447ebf; border-radius: inherit; transition: width .35s ease; }
 #equilibriumBarB { background: #d9a631; }
 @media (prefers-reduced-motion: reduce) { .equilibrium-fluid, .equilibrium-meter span { transition: none; } }
+
+.kinetics-apparatus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 10px; }
+.kinetics-vessel { display: grid; justify-items: center; gap: 8px; width: 100%; color: #eff8f7; font-size: 13px; font-weight: 700; }
+.kinetics-vessel .reactor-glass { width: min(105px, 100%); height: 128px; }
+.kinetics-fluid { background: #8e45ab; opacity: var(--kinetics-intensity, 1); transition: opacity .35s ease; }
+@media (prefers-reduced-motion: reduce) { .kinetics-fluid { transition: none; } }
