@@ -15,7 +15,7 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#home" aria-label="الصفحة الرئيسية">
+      <a class="brand" href="#view-home" data-view-target="home" aria-label="الصفحة الرئيسية">
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span class="brand-copy"><strong>مختبر الكيمياء</strong><small>مسارك العلمي التفاعلي</small></span>
       </a>
@@ -47,8 +47,8 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button menu-button" id="menuToggle" aria-label="فتح القائمة">☰</button>
-        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle">المختبر الافتراضي</strong></div>
+        <button class="icon-button menu-button" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="افتح القائمة">☰</button>
+        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle" tabindex="-1">المختبر الافتراضي</strong></div>
         <div class="topbar-actions">
           <span class="semester-pill"><span></span> محتوى تجريبي قابل للتحديث</span>
           <button class="icon-button theme-button" id="themeToggle" aria-label="تغيير ألوان الواجهة">◐</button>
@@ -98,9 +98,9 @@
               <div class="stat-bottom"><span class="stat-bar gold-bar"><i style="width:88%"></i></span><small>ابحث بالرمز أو الاسم</small></div>
             </article>
             <article class="stat-card">
-              <div class="stat-top"><span class="stat-icon coral">⚗</span><span class="stat-trend">محاكاة آمنة</span></div>
-              <strong class="stat-number">١</strong><span class="stat-label">تجربة جاهزة الآن</span>
-              <div class="stat-bottom"><span class="stat-bar coral-bar"><i style="width:42%"></i></span><small>المزيد ضمن خارطة الطريق</small></div>
+              <div class="stat-top"><span class="stat-icon coral">⚗</span><span class="stat-trend">محاكاة تعليمية</span></div>
+              <strong class="stat-number" id="labExperimentCount">—</strong><span class="stat-label">تجربة متاحة في المختبر</span>
+              <div class="stat-bottom"><span class="stat-bar coral-bar"><i style="width:42%"></i></span><small>نسخة تجريبية، لا تغطي المناهج كاملة</small></div>
             </article>
           </div>
 
@@ -181,6 +181,15 @@
             <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر تجربة، وأضف المحلول إلى الكأس، وراقب ما يتكوّن.</p></div>
             <a class="stage-tab notebook-link" href="#labNotebook">دفتر المختبر</a>
           </div>
+          <details class="observation-card pilot-start">
+            <summary>كيف أبدأ وأحفظ قراءاتي؟</summary>
+            <ol>
+              <li>اختر تجربة من القائمة أو افتحها من المقرر.</li>
+              <li>نفّذ المحاكاة، ثم أضف ملاحظة واضغط «احفظ القراءة الحالية» في دفتر المختبر.</li>
+              <li>أعد فتح السجل من الدفتر للمعاينة أو التنزيل بصيغة TXT أو الطباعة إلى PDF.</li>
+            </ol>
+          </details>
+          <p class="pilot-local-note">الدفتر محفوظ في هذا المتصفح فقط. لا مزامنة بين الأجهزة، والملفات المصدّرة تقارير لا تستعيد السجلات. هذه تجارب تعليمية افتراضية وليست تعليمات مختبرية فعلية.</p>
           <label class="lab-experiment-picker" for="labExperiment">
             <span>التجربة</span>
             <select id="labExperiment">
