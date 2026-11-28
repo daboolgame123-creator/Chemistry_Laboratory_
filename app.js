@@ -253,32 +253,91 @@ $("#elementSearch").addEventListener("input",renderPeriodic);
 $("#elementFilter").addEventListener("change",renderPeriodic);
 renderPeriodic();
 
-const volume = $("#volumeRange");
+const labVolume = $("#volumeRange");
+const labAcid = $("#labAcid");
+const labBase = $("#labBase");
+const labConcentration = $("#labConcentration");
+const labIndicator = $("#labIndicator");
+const labAddButtons = $$("[data-add-volume]");
+const acidVolumeMl = 25;
+const acidConcentration = 0.10;
+
+const labIndicators = {
+  blue: {
+    note: "أزرق البروموثيمول أصفر قبل مجال انتقاله بين pH 6.0 و7.6، ويصبح أخضر ثم أزرق.",
+    bands: [[6, "أصفر", "#eec444"], [7.6, "أخضر", "#49aa70"], [Infinity, "أزرق", "#3984ca"]]
+  },
+  pink: {
+    note: "الفينولفثالين عديم اللون في الوسط الحمضي والمتعادل. يبدأ بالتحوّل إلى الوردي قرب pH 8.3.",
+    bands: [[8.3, "عديم اللون", "rgba(235, 246, 246, .55)"], [10, "وردي فاتح", "#f3a4c5"], [Infinity, "وردي", "#e35b9f"]]
+  },
+  none: {
+    note: "من دون دليل لوني يظهر المزيج عديم اللون في هذه التجربة.",
+    bands: [[Infinity, "عديم اللون", "rgba(235, 246, 246, .55)"]]
+  }
+};
+
 function updateLab() {
-  const v=Number(volume.value);
-  const acidMoles=0.1*0.025;
-  const baseMoles=0.1*(v/1000);
-  const excess=acidMoles-baseMoles;
-  const totalVolume=0.025+(v/1000);
-  let ph;
-  if(Math.abs(excess)<0.0000005) ph=7;
-  else if(excess>0) ph=-Math.log10(excess/totalVolume);
-  else ph=14+Math.log10(Math.abs(excess)/totalVolume);
-  ph=Math.max(0,Math.min(14,ph));
-  const rounded=ph.toFixed(2);
-  const atEq=Math.abs(v-25)<0.06;
-  const after=v>25.06;
-  const indicator=ph>=8.2?"وردي": "عديم اللون";
-  const hue=Math.round(205-(ph/14)*180);
-  $("#volumeValue").textContent=v.toFixed(1);
-  $("#phValue").textContent=rounded;
-  $("#titrationState").textContent=atEq?"نقطة التكافؤ":(after?"بعد نقطة التكافؤ":"قبل نقطة التكافؤ");
-  $("#excessValue").textContent=atEq?"لا يوجد فائض ملحوظ":(after?"OH⁻ فائض":"H⁺ فائض");
-  $("#indicatorText").textContent="الدليل: "+indicator;
-  $("#indicatorDot").style.background=ph>=8.2?"#ec76a0":"rgba(91,181,202,.4)";
-  $("#liquid").style.setProperty("--liquid-color","hsla("+hue+",62%,68%,.52)");
-  $("#liquid").style.height=(43+Math.min(v,50)*0.35)+"%";
-  $("#observationText").textContent=atEq?"وصلت إلى نقطة التكافؤ التقريبية: تعادلت كميتا +H و−OH في هذا النموذج.":(after?"تجاوزت نقطة التكافؤ؛ أصبحت القاعدة مضافة بزيادة وارتفع pH.":"الحمض ما يزال فائضًا. اقترب تدريجيًا من حجم التكافؤ المتوقع 25 mL.");
+  const addedMl = Number(labVolume.value);
+  const baseConcentration = Number(labConcentration.value);
+  const acidMoles = acidConcentration * acidVolumeMl / 1000;
+  const baseMoles = baseConcentration * addedMl / 1000;
+  const excessMoles = acidMoles - baseMoles;
+  const totalLiters = (acidVolumeMl + addedMl) / 1000;
+  const atEquivalence = Math.abs(excessMoles) < 1e-12;
+  const state = atEquivalence ? "equal" : excessMoles > 0 ? "acid" : "base";
+  const readings = {
+    acid: ["قبل التكافؤ", "الحمض فائض. مع إضافة القاعدة ينخفض تركيز أيونات الهيدرونيوم."],
+    equal: ["نقطة التكافؤ", "تساوت مولات الحمض والقاعدة. المزيج متعادل تقريبًا في هذا النموذج."],
+    base: ["بعد التكافؤ", "القاعدة فائضة. يرتفع pH بسبب أيونات الهيدروكسيد المتبقية."]
+  };
+  const excessConcentration = Math.abs(excessMoles) / totalLiters;
+  const pH = atEquivalence ? 7 : state === "acid"
+    ? -Math.log10(excessConcentration)
+    : 14 + Math.log10(excessConcentration);
+  const indicator = labIndicators[labIndicator.value];
+  const [, colorName, color] = indicator.bands.find(function(band){return pH < band[0];});
+  const acid = labAcid.value;
+  const base = labBase.value + "OH";
+  const salt = labBase.value + (acid === "HCl" ? "Cl" : "Br");
+  const equivalenceMl = acidMoles * 1000 / baseConcentration;
+
+  $("#labEquation").textContent = acid + " + " + base + " → " + salt + " + H₂O";
+  $("#labBuretteLabel").textContent = base + " · " + baseConcentration.toFixed(2) + " M";
+  $("#labSampleLabel").textContent = acid + " · " + acidVolumeMl + " mL · " + acidConcentration.toFixed(2) + " M";
+  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(1) + " mL";
+  $("#volumeValue").textContent = addedMl.toFixed(1);
+  $("#phValue").textContent = pH.toFixed(2);
+  $("#titrationState").textContent = readings[state][0];
+  $("#observationText").textContent = readings[state][1];
+  $("#labIndicatorNote").textContent = indicator.note;
+  $("#indicatorText").textContent = colorName;
+  $("#labColorValue").textContent = colorName;
+  $("#indicatorDot").style.background = color;
+  $("#liquid").style.setProperty("--liquid-color", color);
+  $("#liquid").style.height = (acidVolumeMl + addedMl) / (acidVolumeMl + Number(labVolume.max)) * 85 + "%";
+  labAddButtons.forEach(function(button){button.disabled = addedMl >= Number(labVolume.max);});
 }
-volume.addEventListener("input",updateLab);
+
+function resetLab() {
+  labVolume.value = "0";
+  updateLab();
+}
+
+labVolume.addEventListener("input", updateLab);
+labIndicator.addEventListener("change", updateLab);
+[labAcid, labBase, labConcentration].forEach(function(control){
+  control.addEventListener("change", resetLab);
+});
+$("#resetLab").addEventListener("click", resetLab);
+labAddButtons.forEach(function(button){
+  button.addEventListener("click", function(){
+    const amount = Number(labVolume.value) + Number(button.dataset.addVolume);
+    labVolume.value = String(Math.min(amount, Number(labVolume.max)));
+    updateLab();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      $("#labDrop").animate([{opacity: 1, translate: "0 0"}, {opacity: 0, translate: "0 23px"}], {duration: 420});
+    }
+  });
+});
 updateLab();

@@ -27,10 +27,10 @@
 
       <p class="nav-label">مساحة التعلم</p>
       <nav class="main-nav" aria-label="التنقل الرئيسي">
-        <button class="nav-link active" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
+        <button class="nav-link active" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
+        <button class="nav-link" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
         <button class="nav-link" data-view-target="courses"><span class="nav-icon">▤</span><span>المراحل والمواد</span></button>
         <button class="nav-link" data-view-target="periodic"><span class="nav-icon">▦</span><span>الجدول الدوري</span><span class="nav-badge">118</span></button>
-        <button class="nav-link" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -47,7 +47,7 @@
     <main class="main-area">
       <header class="topbar">
         <button class="icon-button menu-button" id="menuToggle" aria-label="فتح القائمة">☰</button>
-        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle">الرئيسية</strong></div>
+        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle">المختبر الافتراضي</strong></div>
         <div class="topbar-actions">
           <span class="semester-pill"><span></span> محتوى تجريبي قابل للتحديث</span>
           <button class="icon-button theme-button" id="themeToggle" aria-label="تغيير ألوان الواجهة">◐</button>
@@ -55,7 +55,7 @@
       </header>
 
       <div class="view-container">
-        <section class="view active" id="view-home">
+        <section class="view" id="view-home">
           <div class="hero-panel">
             <div class="hero-copy">
               <div class="eyebrow"><span class="eyebrow-line"></span> أهلاً بك في عالم الكيمياء</div>
@@ -175,28 +175,45 @@
           <p class="data-note">الأسماء العربية هنا تسميات تعليمية أولية. تُراجع الصيغ والكتل والخواص والمصادر قبل اعتمادها في مقررات رسمية.</p>
         </section>
 
-        <section class="view" id="view-lab">
+        <section class="view active" id="view-lab">
           <div class="page-intro">
-            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>غيّر حجم القاعدة المضافة وراقب نقطة التكافؤ وتغير لون الدليل.</p></div>
+            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر الحمض والقاعدة والدليل، ثم أضف القاعدة وراقب لون المزيج ودرجة حموضته.</p></div>
             <div class="lab-status"><span class="status-pulse"></span> محاكاة تعليمية</div>
           </div>
-          <div class="lab-banner"><span class="lab-banner-icon">⚗</span><div><strong>معايرة حمض قوي بقاعدة قوية</strong><p>نموذج حسابي مبسط عند 25°م، يفترض HCl وNaOH بتركيز 0.10 مول/لتر. لا يمثل تجربة عملية أو بديلًا عن إشراف المختبر.</p></div><span class="lab-step">التجربة 01</span></div>
+          <div class="lab-banner">
+            <span class="lab-banner-icon" aria-hidden="true">⚗</span>
+            <div><strong>خلط حمض قوي مع قاعدة قوية</strong><p>محاكاة مائية مبسّطة عند 25 °م، بحجم عينة ابتدائي 25 mL.</p></div>
+          </div>
           <div class="lab-layout">
             <article class="lab-workspace">
-              <div class="workspace-heading"><div><span class="section-kicker">منطقة العمل</span><h2>أضف محلول NaOH إلى العينة</h2></div><span class="live-tag"><i></i> تفاعل مباشر</span></div>
-              <div class="apparatus">
-                <div class="apparatus-label"><span>سحاحة</span><span>NaOH · 0.10 M</span></div>
-                <div class="burette"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop"></div></div>
-                <div class="beaker-wrap"><div class="beaker"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div><span class="beaker-mark mark-one">25 mL</span><span class="beaker-mark mark-two">50 mL</span></div><div class="beaker-base"></div><span class="sample-label">HCl · 25 mL · 0.10 M</span></div>
-                <div class="particle particle-a">H⁺</div><div class="particle particle-b">OH⁻</div><div class="particle particle-c">Na⁺</div>
-                <div class="color-key"><i id="indicatorDot"></i><span id="indicatorText">الدليل: عديم اللون</span></div>
+              <h2 class="lab-workspace-title">طاولة التجربة</h2>
+              <div class="lab-settings">
+                <label for="labAcid"><span>الحمض في الكأس</span><select id="labAcid"><option value="HCl">حمض الهيدروكلوريك (HCl)</option><option value="HBr">حمض الهيدروبروميك (HBr)</option></select></label>
+                <label for="labBase"><span>القاعدة في السحاحة</span><select id="labBase"><option value="Na">هيدروكسيد الصوديوم (NaOH)</option><option value="K">هيدروكسيد البوتاسيوم (KOH)</option></select></label>
+                <label for="labConcentration"><span>تركيز القاعدة</span><select id="labConcentration" dir="ltr"><option value="0.10">0.10 mol/L</option><option value="0.20">0.20 mol/L</option></select></label>
+                <label for="labIndicator"><span>دليل اللون</span><select id="labIndicator"><option value="blue">أزرق البروموثيمول</option><option value="pink">الفينولفثالين</option><option value="none">بدون دليل</option></select></label>
               </div>
-              <div class="range-control"><div class="range-labels"><label for="volumeRange">حجم NaOH المضاف</label><strong><span id="volumeValue">0.0</span> <small>mL</small></strong></div><input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0"><div class="range-scale"><span>0 mL</span><span>نقطة التكافؤ: 25 mL</span><span>50 mL</span></div></div>
-              <div class="lab-readouts"><div><span>قيمة pH التقريبية</span><strong id="phValue">1.30</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل نقطة التكافؤ</strong></div><div><span>المادة المتبقية</span><strong id="excessValue">H⁺ فائض</strong></div></div>
+              <div class="apparatus">
+                <div class="apparatus-label"><span>سحاحة</span><span id="labBuretteLabel" dir="ltr">NaOH · 0.10 M</span></div>
+                <div class="burette" aria-hidden="true"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop" id="labDrop"></div></div>
+                <div class="beaker-wrap"><div class="beaker" aria-hidden="true"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div></div><div class="beaker-base"></div><span class="sample-label" id="labSampleLabel" dir="ltr">HCl · 25 mL · 0.10 M</span></div>
+                <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
+              </div>
+              <div class="lab-actions">
+                <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
+                <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
+                <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
+              </div>
+              <div class="range-control">
+                <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.0</span> <small>mL</small></strong></div>
+                <input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0" dir="ltr">
+                <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.0 mL</bdi><span>50 mL</span></div>
+              </div>
+              <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
             </article>
             <aside class="lab-side">
-              <article class="formula-card"><span class="section-kicker">المعادلة الموزونة</span><div class="formula">HCl + NaOH <b>→</b> NaCl + H₂O</div><p>يتفاعل مول واحد من HCl مع مول واحد من NaOH.</p><div class="formula-stats"><span><small>قبل التكافؤ</small><b>حمض فائض</b></span><span><small>عند التكافؤ</small><b>pH ≈ 7</b></span><span><small>بعد التكافؤ</small><b>قاعدة فائضة</b></span></div></article>
-              <article class="observation-card"><div class="observation-title"><span>◎</span><strong>ماذا تلاحظ؟</strong></div><p id="observationText">ابدأ بإضافة القاعدة تدريجيًا. يتناقص تركيز +H حتى تقترب من نقطة التكافؤ.</p><div class="safety-chip"><span>✓</span> محاكاة آمنة — لا مواد حقيقية</div></article>
+              <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="labEquation" dir="ltr">HCl + NaOH → NaCl + H₂O</p><p>يتفاعل مول واحد من الحمض مع مول واحد من القاعدة. ينشأ لون المزيج من الدليل المختار.</p></article>
+              <article class="observation-card"><h2>الملاحظة</h2><p id="observationText"></p><p id="labIndicatorNote"></p><a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">مرجع النموذج في OpenStax</a></article>
             </aside>
           </div>
         </section>

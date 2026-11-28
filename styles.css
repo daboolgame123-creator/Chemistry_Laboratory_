@@ -225,3 +225,24 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .lesson-diagram ol { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; padding-inline-start: 0; counter-reset: lesson-diagram; }
 .lesson-diagram li { display: flex; align-items: baseline; gap: 8px; background: #f0f7f5; padding: 5px 10px; border-radius: 8px; }
 .lesson-diagram li::before { counter-increment: lesson-diagram; content: counter(lesson-diagram, arabic-indic); color: #176a62; font-weight: 700; }
+
+.lab-workspace-title, .lab-side h2 { margin: 0 0 10px; font-size: 17px; }
+.lab-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lab-settings label { display: grid; gap: 5px; color: #315966; font-size: 13px; }
+.lab-settings select { width: 100%; min-width: 0; min-height: 42px; padding: 5px 8px; color: #285560; background: #f5faf8; border: 1px solid #b9d4ce; border-radius: 8px; font: inherit; }
+.lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lab-actions button { min-height: 42px; padding: 6px 12px; font-size: 13px; }
+.lab-actions button:disabled { opacity: .55; cursor: default; }
+.lab-actions button:focus-visible, .lab-settings select:focus-visible { outline: 2px solid #176a62; outline-offset: 2px; }
+#view-lab .drop { animation: none; opacity: 0; }
+#view-lab .burette-liquid { background: #dceeed; }
+#view-lab .apparatus-label, #view-lab .apparatus-label span+span, #view-lab .sample-label, #view-lab .color-key, #view-lab .range-labels, #view-lab .range-scale { font-size: 11px; color: #486973; }
+#view-lab .color-key i { width: 14px; height: 14px; }
+#view-lab .lab-banner p, #view-lab .lab-side p, #view-lab .lab-side a, #view-lab .lab-readouts span { font-size: 12px; }
+#view-lab .lab-side a { color: #176a62; }
+#view-lab .lab-readouts span { color: #526c73; }
+#view-lab .lab-readouts strong { font-size: 15px; }
+#view-lab .formula { white-space: normal; text-align: left; }
+#view-lab .observation-card p { min-height: 0; }
+@media (max-width: 480px) { .lab-settings { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #view-lab .liquid { transition: none; } }
