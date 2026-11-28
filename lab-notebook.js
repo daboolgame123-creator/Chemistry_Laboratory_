@@ -23,7 +23,8 @@
   const productReadings = [
     ["العينة الابتدائية", "productSample"], ["المحلول المضاف", "productReagent"],
     ["معادلة التفاعل", "productEquation"], ["الكمية المضافة", "reagentAdded"],
-    ["كمية الناتج النظرية", "productAmount"], ["الملاحظة الآلية", "productAppearance"]
+    ["كمية الناتج النظرية", "productAmount"], ["المتبقي من مادة الكأس", "productRemaining"],
+    ["فائض المحلول المضاف", "productExcess"], ["الملاحظة الآلية", "productAppearance"]
   ];
   const experimentReadings = {
     titration: [
@@ -65,8 +66,8 @@
 
   const chartMetrics = {
     titration: [["phValue", ""], ["volumeValue", "mL"]],
-    precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
-    gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
+    precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
+    gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     chromatography: [
       ["chromDistanceValue", "cm"],
       ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]

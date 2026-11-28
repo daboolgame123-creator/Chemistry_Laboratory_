@@ -370,8 +370,8 @@ const productExperiments = {
     reagent: "بيكربونات الصوديوم (NaHCO₃)",
     equation: "CH₃COOH(aq) + NaHCO₃(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)",
     explanation: "ينطلق ثاني أكسيد الكربون في صورة فقاعات. تُظهر القراءة كمية الغاز الناتج منذ بدء التجربة.",
-    appearance: "تكوّن غاز CO₂",
-    reference: "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-2/ch6-l2-activity-sheet-answers.pdf"
+    appearance: "غاز CO₂ ناتج",
+    reference: "https://www.acs.org/middleschoolchemistry/simulations/chapter6/lesson2.html"
   }
 };
 
@@ -411,9 +411,13 @@ function updateProductExperiment() {
   $("#productReference").href = experiment.reference;
   $("#reagentAdded").textContent = experiment.added.toFixed(1) + " mmol";
   $("#productAmount").textContent = quantity.toFixed(1) + " mmol";
-  const addedInExcess = experiment.added > initialReactant;
+  const remaining = initialReactant - quantity;
+  const excess = experiment.added - quantity;
+  $("#productRemaining").textContent = remaining.toFixed(1) + " mmol";
+  $("#productExcess").textContent = excess.toFixed(1) + " mmol";
   $("#productAppearance").textContent = quantity === 0 ? "بلا تغيّر" :
-    experiment.appearance + (addedInExcess ? " · فائض من المحلول المضاف" : "");
+    experiment.appearance + (remaining === 0 ? " · نفدت مادة الكأس" : "") +
+    (excess > 0 ? " · فائض من المحلول المضاف" : "");
   const precipitate = $("#precipitateLayer");
   precipitate.style.height = mode === "precipitation" ? quantity / initialReactant * 38 + "%" : "0";
   reagentButtons.forEach(function(button){button.disabled = experiment.added >= reagentLimit;});
