@@ -413,19 +413,31 @@
                   <button class="stage-tab" type="button" id="resetCell">أعد التجربة</button>
                 </div>
                 <p class="cell-status" id="cellStatus" role="status"></p>
+                <div class="cell-directions">
+                  <div><span>اتجاه الإلكترونات المتوقع عبر السلك عند توصيل حمل</span><strong id="cellElectronDirection" dir="ltr">—</strong></div>
+                  <div><span>اتجاه الأيونات من الجسر عند مرور التيار</span><strong id="cellIonDirection">—</strong></div>
+                </div>
               </article>
               <aside class="lab-side">
                 <article class="formula-card">
                   <h2>الأكسدة والاختزال</h2>
                   <div class="equilibrium-reading"><span>المصعد · أكسدة</span><strong id="cellAnode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellAnodeReaction" dir="ltr">—</p>
                   <div class="equilibrium-reading"><span>المهبط · اختزال</span><strong id="cellCathode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellCathodeReaction" dir="ltr">—</p>
+                  <p>التفاعل الكلي المتوقع عند توصيل حمل:</p>
                   <p class="formula" id="cellReaction" dir="ltr" hidden></p>
                 </article>
                 <article class="observation-card">
                   <h2>قراءة الجهد</h2>
                   <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
-                  <p>يعتمد النموذج على جهود الاختزال القياسية عند <bdi>25 °C</bdi>، ويفترض فولتميترًا مثاليًا. يتيح الجسر الملحي حركة الأيونات بين نصفي الخلية.</p>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيسر</span><strong id="cellLeftPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيمن</span><strong id="cellRightPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الخلية القياسي <bdi>E°</bdi></span><strong id="cellStandardVoltage" dir="ltr">—</strong></div>
+                  <p>يفترض النموذج حالة قياسية عند <bdi>25 °C</bdi> ونشاطًا وحديًا للأيونات، وفولتميترًا مثاليًا عالي المقاومة. جهد الخلية القياسي للتفاعل التلقائي يساوي جهد اختزال المهبط ناقص جهد اختزال المصعد؛ أما إشارة الفولتميتر فتتبع توصيل طرفيه.</p>
+                  <p>اتجاهات الإلكترونات والأيونات والمعادلات تصف التفاعل المتوقع عند توصيل حمل، وليست تيارًا محاكى. لا يحسب النموذج تغيّر التركيز أو كتلة الأقطاب أو مقاومة الخلية أو جهد الوصلة السائلة، ولا يُعد إرشادًا لإجراء تجربة حقيقية.</p>
                   <a href="https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials" target="_blank" rel="noopener noreferrer">جهود الاختزال القياسية في OpenStax</a>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/17-2-galvanic-cells" target="_blank" rel="noopener noreferrer">الخلية الجلفانية والجسر الملحي</a>
                 </article>
               </aside>
             </div>

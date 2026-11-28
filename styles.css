@@ -303,6 +303,9 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .cell-switch { display: flex; align-items: center; gap: 6px; padding-inline: 8px; min-height: 42px; color: #315966; font-size: 13px; cursor: pointer; }
 .cell-switch input { width: 18px; height: 18px; accent-color: #138d80; }
 .cell-status { margin: 10px 0 0; color: #486973; font-size: 13px; }
+.cell-directions { display: grid; gap: 7px; margin-top: 10px; }
+.cell-directions div { display: grid; gap: 5px; padding: 9px; border: 1px solid #e4eeec; border-radius: 8px; background: #f7faf9; color: #345560; font-size: 12px; }
+.cell-directions strong { overflow-wrap: anywhere; font-size: 13px; }
 
 .spectrum-apparatus { grid-template-rows: minmax(0, 1fr) auto; height: 190px; padding: 16px; }
 .spectrum-path, .spectrum-labels { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: center; width: min(420px, 100%); }

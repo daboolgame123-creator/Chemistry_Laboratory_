@@ -648,13 +648,15 @@ function renderCell() {
   const left = cellLeft.value;
   const right = cellRight.value;
   const connected = cellBridge.checked;
-  const voltage = cellMetals[right].potential - cellMetals[left].potential;
-  const hasReaction = connected && left !== right;
+  const leftPotential = cellMetals[left].potential;
+  const rightPotential = cellMetals[right].potential;
+  const voltage = rightPotential - leftPotential;
+  const hasReaction = connected && voltage !== 0;
   const anode = voltage > 0 ? left : right;
   const cathode = voltage > 0 ? right : left;
 
-  $("#cellLeftMetal").textContent = left;
-  $("#cellRightMetal").textContent = right;
+  $("#cellLeftMetal").textContent = left + (hasReaction ? (voltage > 0 ? " (−)" : " (+)") : "");
+  $("#cellRightMetal").textContent = right + (hasReaction ? (voltage > 0 ? " (+)" : " (−)") : "");
   $("#cellLeftIon").textContent = left + "²⁺(aq)";
   $("#cellRightIon").textContent = right + "²⁺(aq)";
   $("#cellLeftRod").style.backgroundColor = cellMetals[left].color;
@@ -662,8 +664,19 @@ function renderCell() {
   $("#cellBridgeDiagram").classList.toggle("is-connected", connected);
   const prefix = voltage > 0 ? "+" : "";
   $("#cellVoltage").textContent = connected ? prefix + voltage.toFixed(2) + " V" : "—";
+  $("#cellLeftPotential").textContent = (leftPotential > 0 ? "+" : "") + leftPotential.toFixed(4) + " V";
+  $("#cellRightPotential").textContent = (rightPotential > 0 ? "+" : "") + rightPotential.toFixed(4) + " V";
+  $("#cellStandardVoltage").textContent = connected ? Math.abs(voltage).toFixed(4) + " V" : "—";
   $("#cellAnode").textContent = hasReaction ? anode : "—";
   $("#cellCathode").textContent = hasReaction ? cathode : "—";
+  $("#cellElectronDirection").textContent = hasReaction ? anode + " → " + cathode : "—";
+  $("#cellIonDirection").textContent = hasReaction
+    ? "الأنيونات نحو " + anode + "؛ الكاتيونات نحو " + cathode
+    : "—";
+  $("#cellAnodeReaction").textContent = hasReaction
+    ? anode + "(s) → " + anode + "²⁺(aq) + 2e⁻" : "—";
+  $("#cellCathodeReaction").textContent = hasReaction
+    ? cathode + "²⁺(aq) + 2e⁻ → " + cathode + "(s)" : "—";
   const reaction = $("#cellReaction");
   reaction.hidden = !hasReaction;
   reaction.textContent = hasReaction
@@ -671,8 +684,9 @@ function renderCell() {
     : "";
   let status = "صِل الجسر الملحي لإظهار قراءة الخلية في هذا النموذج.";
   if (connected) {
-    status = hasReaction ? "القطب الموجب في جهة " + (voltage > 0 ? "اليمين." : "اليسار.")
-      : "نصفا الخلية متماثلان، لذا فرق الجهد القياسي يساوي صفرًا.";
+    status = hasReaction ? "القطب الموجب في جهة " + (voltage > 0 ? "اليمين." : "اليسار.") +
+      " تعرض المحاكاة جهد الدائرة المفتوحة، لا تيارًا مستمرًا."
+      : "نصفا الخلية متماثلان في الظروف القياسية، لذا فرق الجهد يساوي صفرًا.";
   }
   $("#cellStatus").textContent = status;
 }

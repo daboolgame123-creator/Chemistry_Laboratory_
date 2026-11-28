@@ -54,7 +54,11 @@
     galvanic: [
       ["نصف الخلية الأيسر", "cellLeft"], ["نصف الخلية الأيمن", "cellRight"],
       ["الجسر الملحي", "cellBridge"], ["قراءة الفولتميتر", "cellVoltage"],
-      ["المصعد", "cellAnode"], ["المهبط", "cellCathode"], ["حالة الخلية", "cellStatus"]
+      ["المصعد", "cellAnode"], ["المهبط", "cellCathode"], ["حالة الخلية", "cellStatus"],
+      ["جهد الاختزال القياسي للأيسر", "cellLeftPotential"], ["جهد الاختزال القياسي للأيمن", "cellRightPotential"],
+      ["جهد الخلية القياسي", "cellStandardVoltage"], ["اتجاه الإلكترونات عند توصيل حمل", "cellElectronDirection"],
+      ["اتجاه الأيونات عند مرور التيار", "cellIonDirection"], ["نصف تفاعل الأكسدة", "cellAnodeReaction"],
+      ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
     spectroscopy: [
       ["الطول الموجي", "spectrumWavelengthValue"], ["تركيز الصبغة", "spectrumConcentrationValue"],
@@ -73,7 +77,7 @@
     ],
     equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
     kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
-    galvanic: [["cellVoltage", "V"]],
+    galvanic: [["cellVoltage", "V"], ["cellStandardVoltage", "V"], ["cellLeftPotential", "V"], ["cellRightPotential", "V"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
   };
 
