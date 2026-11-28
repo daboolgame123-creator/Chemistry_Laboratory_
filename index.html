@@ -186,6 +186,7 @@
               <option value="titration">تغيّر اللون · حمض وقاعدة</option>
               <option value="precipitation">تكوّن راسب · كربونات الكالسيوم</option>
               <option value="gas">تصاعد غاز · ثاني أكسيد الكربون</option>
+              <option value="chromatography">فصل الألوان · كروماتوغرافيا ورقية</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -253,6 +254,48 @@
               <aside class="lab-side">
                 <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="productEquation" dir="ltr"></p><p id="productExplanation"></p></article>
                 <article class="observation-card"><h2>النموذج</h2><p>تبدأ التجربة بكمية 2.0 mmol من المادة في الكأس. يعرض النموذج حسابًا نظريًا مبسطًا بنسبة مولية 1 إلى 1.</p><a id="productReference" target="_blank" rel="noopener noreferrer">مرجع التفاعل</a></article>
+              </aside>
+            </div>
+          </div>
+          <div id="chromatographyExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">الفصل اللوني الورقي</h2>
+                <div class="lab-settings">
+                  <label for="chromSample"><span>عينة الصبغة</span><select id="chromSample"><option value="duo">خليط أحمر وأزرق</option><option value="trio">خليط أحمر وأزرق وأصفر</option></select></label>
+                  <label for="chromSolvent"><span>الطور المتحرك</span><select id="chromSolvent"><option value="a">الطور أ</option><option value="b">الطور ب</option></select></label>
+                </div>
+                <div class="apparatus chromatography-apparatus" aria-hidden="true">
+                  <div class="chrom-paper" id="chromPaper">
+                    <div class="chrom-wet"></div>
+                    <span class="chrom-baseline">خط الانطلاق</span>
+                    <span class="chrom-front" id="chromFront" hidden>جبهة الطور</span>
+                    <span class="chrom-mixture" id="chromMixture"></span>
+                    <span class="chrom-spot" id="chromRed" style="--spot-color:#ba3454" hidden>١</span>
+                    <span class="chrom-spot" id="chromBlue" style="--spot-color:#2366a0" hidden>٢</span>
+                    <span class="chrom-spot" id="chromYellow" style="--spot-color:#f5cc52;--spot-text:#48380a" hidden>٣</span>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" id="advanceChrom">قدّم الجبهة <bdi>1 cm</bdi></button>
+                  <button class="stage-tab" type="button" id="resetChrom">ابدأ بورقة جديدة</button>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="chromDistance">مسافة جبهة الطور المتحرك</label><strong id="chromDistanceValue" dir="ltr">0.0 cm</strong></div>
+                  <input id="chromDistance" type="range" min="0" max="8" step="0.1" value="0" dir="ltr">
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card">
+                  <h2>قراءات الورقة</h2>
+                  <table class="chrom-readings">
+                    <thead><tr><th scope="col">الصبغة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
+                    <tbody id="chromReadings"></tbody>
+                  </table>
+                  <p id="chromObservation" aria-live="polite"></p>
+                  <p>عامل الإعاقة <bdi>R<sub>F</sub></bdi> هو مسافة مركز البقعة مقسومة على مسافة جبهة الطور، من خط الانطلاق نفسه. القيم تعليمية افتراضية.</p>
+                  <a href="https://goldbook.iupac.org/terms/view/R05353/html" target="_blank" rel="noopener noreferrer">تعريف عامل الإعاقة في IUPAC</a>
+                </article>
               </aside>
             </div>
           </div>

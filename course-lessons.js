@@ -74,6 +74,7 @@
         formula: "R_F = b ÷ a",
         notation: "يمثل b مسافة مركز البقعة، ويمثل a مسافة جبهة الطور المتحرك. تُقاس المسافتان بالوحدة نفسها، ولذلك يكون عامل الإعاقة بلا وحدة.",
         diagram: ["حدّد خط الانطلاق", "قِس مسافة البقعة ومسافة الجبهة", "اقسم مسافة البقعة على مسافة الجبهة"],
+        practice: { view: "lab", experiment: "chromatography", label: "فتح تجربة الفصل اللوني" },
         references: [{
           title: "IUPAC Gold Book · عامل الإعاقة في الكروماتوغرافيا المستوية",
           url: "https://goldbook.iupac.org/terms/view/R05353/html"

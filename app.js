@@ -423,7 +423,8 @@ function selectLabExperiment(name) {
   experimentSelector.value = name;
   const isTitration = name === "titration";
   $("#titrationExperiment").hidden = !isTitration;
-  $("#productExperiment").hidden = isTitration;
+  $("#productExperiment").hidden = !productExperiments[name];
+  $("#chromatographyExperiment").hidden = name !== "chromatography";
   stopBubbles();
   updateProductExperiment();
 }
@@ -449,3 +450,68 @@ $("#resetProduct").addEventListener("click", function(){
   stopBubbles();
   updateProductExperiment();
 });
+
+const chromSample = $("#chromSample");
+const chromSolvent = $("#chromSolvent");
+const chromDistance = $("#chromDistance");
+const chromAdvance = $("#advanceChrom");
+const chromDyes = [
+  {spot: $("#chromRed"), label: "١ أحمر", a: 0.28, b: 0.65},
+  {spot: $("#chromBlue"), label: "٢ أزرق", a: 0.59, b: 0.34},
+  {spot: $("#chromYellow"), label: "٣ أصفر", a: 0.81, b: 0.83}
+];
+
+function renderChromatography() {
+  const front = Number(chromDistance.value);
+  const maxDistance = Number(chromDistance.max);
+  const started = front > 0;
+  const dyeCount = chromSample.value === "duo" ? 2 : 3;
+  const solvent = chromSolvent.value;
+
+  $("#chromPaper").style.setProperty("--front-offset", (14 + front / maxDistance * 72) + "%");
+  $("#chromFront").hidden = !started;
+  $("#chromMixture").hidden = started;
+  $("#chromDistanceValue").textContent = front.toFixed(1) + " cm";
+  chromAdvance.disabled = front >= maxDistance;
+
+  const rows = document.createDocumentFragment();
+  chromDyes.forEach(function(dye, index){
+    const present = index < dyeCount;
+    const distance = front * dye[solvent];
+    dye.spot.hidden = !present || !started;
+    if (!present) return;
+
+    dye.spot.style.setProperty("--spot-offset", (14 + distance / maxDistance * 72) + "%");
+    const row = document.createElement("tr");
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = dye.label;
+    const travel = document.createElement("td");
+    travel.dir = "ltr";
+    travel.textContent = distance.toFixed(2) + " cm";
+    const ratio = document.createElement("td");
+    ratio.textContent = started ? dye[solvent].toFixed(2) : "—";
+    row.append(label, travel, ratio);
+    rows.append(row);
+  });
+  $("#chromReadings").replaceChildren(rows);
+  $("#chromObservation").textContent = started
+    ? "تتحرك الأصباغ مسافات مختلفة تبعًا لتفاعلها مع الورقة والطور المتحرك."
+    : "قبل تحرّك الجبهة تتراكب الأصباغ على خط الانطلاق.";
+}
+
+function resetChromatography() {
+  chromDistance.value = "0";
+  renderChromatography();
+}
+
+[chromSample, chromSolvent].forEach(function(control){
+  control.addEventListener("change", resetChromatography);
+});
+chromDistance.addEventListener("input", renderChromatography);
+chromAdvance.addEventListener("click", function(){
+  chromDistance.value = String(Math.min(Number(chromDistance.value) + 1, Number(chromDistance.max)));
+  renderChromatography();
+});
+$("#resetChrom").addEventListener("click", resetChromatography);
+renderChromatography();
