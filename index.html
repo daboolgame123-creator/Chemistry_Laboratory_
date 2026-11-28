@@ -7,6 +7,7 @@
   <meta name="description" content="مختبر الكيمياء العراقي التفاعلي: تعلّم واختبر واستكشف الكيمياء من السنة الأولى إلى الرابعة.">
   <title>مختبر الكيمياء | تعلّم بالتجربة</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="curricula.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -124,15 +125,16 @@
 
         <section class="view" id="view-courses">
           <div class="page-intro">
-            <div><span class="section-kicker">المسار الأكاديمي</span><h1>المراحل والمواد</h1><p>خريطة أولية لموضوعات الكيمياء الجامعية. اختر المرحلة لعرض محاورها.</p></div>
+            <div><span class="section-kicker">المسار الأكاديمي</span><h1>المراحل والمواد</h1><p>اختر جامعة لعرض المقررات المنشورة، أو استخدم المسار العام الإرشادي. تختلف الخطط بين الجامعات.</p></div>
             <div class="intro-mark">04<small>سنوات</small></div>
           </div>
+          <label class="curriculum-select"><span>الجامعة أو المسار</span><select id="curriculumSelect" aria-label="اختر الجامعة أو المسار"></select></label>
           <div class="stage-selector" id="courseStageSelector"></div>
           <div class="course-layout">
             <div class="course-main" id="courseMap"></div>
             <aside class="course-note">
-              <span class="note-icon">✦</span><h3>خطة جامعتك أولاً</h3>
-              <p>تختلف أسماء المواد وترتيبها بين الجامعات. هذه المحاور للتوجيه، وسيُضاف ربط تفصيلي لكل جامعة بعد مراجعة خطتها الرسمية.</p>
+              <span class="note-icon">✦</span><h3>مصدر الخطة يحدد شكلها</h3>
+              <p>اختر الخطة المنشورة للجامعة عند توفرها. ما زال عدد الخطط المضافة محدودًا، والمسار العام للتوجيه فقط ولا يمثل منهجًا وطنيًا موحدًا.</p>
               <div class="note-rule"></div><strong>ما الذي ستجده في كل مادة؟</strong>
               <ul><li>أهداف تعلم واضحة</li><li>شرح للمفاهيم والمصطلحات</li><li>مسائل واختبارات قصيرة</li><li>تجارب ومحاكاة مرتبطة بالدرس</li></ul>
             </aside>
