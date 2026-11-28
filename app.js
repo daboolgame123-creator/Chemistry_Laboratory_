@@ -656,7 +656,11 @@ const kineticsVessels = ["A", "B"].map(function(id){
     consumed: $("#kineticsConsumed" + id),
     instantaneous: $("#kineticsInstantaneous" + id),
     rate: $("#kineticsRate" + id),
-    halfLife: $("#kineticsHalfLife" + id)
+    halfLife: $("#kineticsHalfLife" + id),
+    milestones: [1, 2].map(n => ({
+      time: $("#kineticsMilestone" + id + n),
+      status: $("#kineticsMilestoneStatus" + id + n)
+    }))
   };
 });
 let kineticsTime = 0;
@@ -679,7 +683,13 @@ function renderKinetics() {
     vessel.consumed.textContent = (-Math.expm1(-rate * kineticsTime) * 100 || 0).toFixed(4) + "%";
     vessel.instantaneous.textContent = (100 * rate * remaining).toFixed(5) + " %/s";
     vessel.rate.textContent = rate.toFixed(5) + " s⁻¹";
-    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(2) + " s";
+    const halfLife = Math.log(2) / rate;
+    vessel.halfLife.textContent = halfLife.toFixed(2) + " s";
+    vessel.milestones.forEach(function(milestone, index){
+      const threshold = (index + 1) * halfLife;
+      milestone.time.textContent = threshold.toFixed(2) + " s";
+      milestone.status.textContent = kineticsTime >= threshold ? "بلغها" : "لم يبلغها";
+    });
   });
   $("#kineticsTime").textContent = kineticsTime + " s";
   let observation = "عند تساوي الحرارة تتطابق قراءات الوعاءين في هذا النموذج.";

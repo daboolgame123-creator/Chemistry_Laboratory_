@@ -38,6 +38,12 @@ function runKineticsChecks(app,html,css,notebook){
         tol(parseFloat(read("kineticsRate"+id)),k,0.000005001,"rate display");
         tol(parseFloat(read("kineticsHalfLife"+id)),half,0.00500001,"half-life");
         tol(Math.exp(-k*half),0.5,1e-14,"half-life property");
+        for(const n of [1,2]){
+          const threshold=n*half;
+          tol(parseFloat(read("kineticsMilestone"+id+n)),threshold,0.00500001,"milestone time");
+          check(read("kineticsMilestoneStatus"+id+n)===(t>=threshold?"بلغها":"لم يبلغها"),"milestone state");
+          tol(Math.pow(Math.E,-k*threshold),1/(2**n),1e-14,"milestone fraction");
+        }
         tol(Number($("#kineticsFluid"+id).style.values["--kinetics-intensity"]),r,1e-13,"color intensity");
         check(remaining>0&&remaining<=100&&remaining<=previous[id],"nonzero decreasing remaining");
         check(read("kineticsLabel"+id)===temp+" °C","vessel label");
