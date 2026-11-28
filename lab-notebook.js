@@ -23,7 +23,8 @@
   const productReadings = [
     ["العينة الابتدائية", "productSample"], ["المحلول المضاف", "productReagent"],
     ["معادلة التفاعل", "productEquation"], ["الكمية المضافة", "reagentAdded"],
-    ["كمية الناتج النظرية", "productAmount"], ["الملاحظة الآلية", "productAppearance"]
+    ["كمية الناتج النظرية", "productAmount"], ["المتبقي من مادة الكأس", "productRemaining"],
+    ["فائض المحلول المضاف", "productExcess"], ["الملاحظة الآلية", "productAppearance"]
   ];
   const experimentReadings = {
     titration: [
@@ -42,39 +43,51 @@
       ["الزمن المحاكى", "equilibriumTime"], ["مجموع المادتين", "equilibriumTotal"],
       ["كمية A", "equilibriumAmountA"], ["كمية B", "equilibriumAmountB"],
       ["سرعة A → B", "equilibriumForward"], ["سرعة B → A", "equilibriumReverse"],
-      ["حالة المزيج", "equilibriumState"]
+      ["صافي سرعة تكوّن B", "equilibriumNet"], ["حاصل التفاعل Q", "equilibriumQuotient"],
+      ["ثابت الاتزان K", "equilibriumConstant"], ["حالة المزيج", "equilibriumState"]
     ],
     kinetics: [
       ["زمن الوعاءين", "kineticsTime"], ["حرارة الوعاء الأول", "kineticsTempA"],
       ["حرارة الوعاء الثاني", "kineticsTempB"], ["المتبقي في الأول", "kineticsRemainingA"],
       ["المتبقي في الثاني", "kineticsRemainingB"], ["ثابت السرعة في الأول", "kineticsRateA"],
       ["ثابت السرعة في الثاني", "kineticsRateB"], ["زمن النصف في الأول", "kineticsHalfLifeA"],
-      ["زمن النصف في الثاني", "kineticsHalfLifeB"]
+      ["زمن النصف في الثاني", "kineticsHalfLifeB"],
+      ["المستهلك في الأول", "kineticsConsumedA"], ["المستهلك في الثاني", "kineticsConsumedB"],
+      ["معدل الاستهلاك اللحظي في الأول", "kineticsInstantaneousA"], ["معدل الاستهلاك اللحظي في الثاني", "kineticsInstantaneousB"]
     ],
     galvanic: [
       ["نصف الخلية الأيسر", "cellLeft"], ["نصف الخلية الأيمن", "cellRight"],
       ["الجسر الملحي", "cellBridge"], ["قراءة الفولتميتر", "cellVoltage"],
-      ["المصعد", "cellAnode"], ["المهبط", "cellCathode"], ["حالة الخلية", "cellStatus"]
+      ["المصعد", "cellAnode"], ["المهبط", "cellCathode"], ["حالة الخلية", "cellStatus"],
+      ["جهد الاختزال القياسي للأيسر", "cellLeftPotential"], ["جهد الاختزال القياسي للأيمن", "cellRightPotential"],
+      ["جهد الخلية القياسي", "cellStandardVoltage"], ["اتجاه الإلكترونات عند توصيل حمل", "cellElectronDirection"],
+      ["اتجاه الأيونات عند مرور التيار", "cellIonDirection"], ["نصف تفاعل الأكسدة", "cellAnodeReaction"],
+      ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
     spectroscopy: [
       ["الطول الموجي", "spectrumWavelengthValue"], ["تركيز الصبغة", "spectrumConcentrationValue"],
       ["طول المسار", "spectrumLength"], ["الامتصاصية", "spectrumAbsorbance"],
-      ["النفاذية", "spectrumTransmittance"]
+      ["النفاذية", "spectrumTransmittance"], ["نسبة الضوء الممتص", "spectrumAbsorbed"],
+      ["معامل الامتصاص المولي", "spectrumCoefficient"]
     ]
   };
 
   const chartMetrics = {
     titration: [["phValue", ""], ["volumeValue", "mL"]],
-    precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
-    gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
+    precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
+    gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     chromatography: [
       ["chromDistanceValue", "cm"],
-      ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]
+      ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"],
+      ["عامل الإعاقة R_F · بقعة ١ أحمر", ""], ["عامل الإعاقة R_F · بقعة ٢ أزرق", ""], ["عامل الإعاقة R_F · بقعة ٣ أصفر", ""]
     ],
-    equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
-    kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
-    galvanic: [["cellVoltage", "V"]],
-    spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
+    equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"], ["equilibriumNet", "mmol/s"], ["equilibriumQuotient", ""]],
+    kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"],
+      ["kineticsConsumedA", "%"], ["kineticsConsumedB", "%"], ["kineticsInstantaneousA", "%/s"], ["kineticsInstantaneousB", "%/s"],
+      ["kineticsHalfLifeA", "s"], ["kineticsHalfLifeB", "s"]],
+    galvanic: [["cellVoltage", "V"], ["cellStandardVoltage", "V"], ["cellLeftPotential", "V"], ["cellRightPotential", "V"]],
+    spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
+      ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"]]
   };
 
   function readField(id) {
@@ -118,14 +131,21 @@
   }
 
   function chartPoints(mode, label, unit) {
+    const rfPrefix = "عامل الإعاقة R_F · ";
+    const isRf = mode === "chromatography" && !unit && label.startsWith(rfPrefix);
+    const readingLabel = isRf ? label.slice(rfPrefix.length) : label;
     return chartRecords.filter(record => record.experiment === mode).flatMap(function(record){
-      const reading = record.readings.find(item => item.label === label);
+      const reading = record.readings.find(item => item.label === readingLabel);
       if (!reading) return [];
-      const display = reading.value.split(" · R_F ")[0];
+      const parts = reading.value.split(" · R_F ");
+      if (isRf && parts.length !== 2) return [];
+      const display = isRf ? parts[1] : parts[0];
       if (unit && !display.endsWith(unit)) return [];
       const numeric = (unit ? display.slice(0, -unit.length) : display).trim();
       if (!/^[+-]?\d+(?:\.\d+)?$/.test(numeric) || !Number.isFinite(Number(numeric))) return [];
-      return [{value: Number(numeric), display, record}];
+      const value = Number(numeric);
+      if (isRf && (value < 0 || value >= 1)) return [];
+      return [{value, display, record}];
     }).sort((a, b) => Date.parse(b.record.recordedAt) - Date.parse(a.record.recordedAt));
   }
 

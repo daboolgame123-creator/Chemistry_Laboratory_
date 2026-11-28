@@ -278,18 +278,20 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .lab-readings-table :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .chrom-wet, .chrom-front, .chrom-spot { transition: none; } }
 
-.equilibrium-fluid { background: #447ebf; background: color-mix(in oklab, #447ebf var(--blue-share, 100%), #f0c364); transition: background .35s ease; }
+.equilibrium-fluid { background-color: #447ebf; transition: background-color .35s ease; }
 .equilibrium-reading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 9px 0 4px; color: #345560; font-size: 12px; }
 .equilibrium-meter { height: 8px; overflow: hidden; background: #e9f0ee; border-radius: 5px; }
 .equilibrium-meter span { display: block; height: 100%; background: #447ebf; border-radius: inherit; transition: width .35s ease; }
+#equilibriumBarB { background: #f0c364; }
 #equilibriumBarB { background: #d9a631; }
 @media (prefers-reduced-motion: reduce) { .equilibrium-fluid, .equilibrium-meter span { transition: none; } }
 
 .kinetics-apparatus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 10px; }
 .kinetics-vessel { display: grid; justify-items: center; gap: 8px; width: 100%; color: #eff8f7; font-size: 13px; font-weight: 700; }
 .kinetics-vessel .reactor-glass { width: min(105px, 100%); height: 128px; }
-.kinetics-fluid { background: #8e45ab; opacity: var(--kinetics-intensity, 1); transition: opacity .35s ease; }
-@media (prefers-reduced-motion: reduce) { .kinetics-fluid { transition: none; } }
+.kinetics-fluid { background: #b5dde14f; }
+.kinetics-fluid::before { content: ""; position: absolute; inset: 0; background: #8e45ab; opacity: var(--kinetics-intensity, 1); transition: opacity .35s ease; }
+@media (prefers-reduced-motion: reduce) { .kinetics-fluid::before { transition: none; } }
 
 .cell-apparatus { display: block; height: 270px; color: #eff8f7; }
 .cell-wire { position: absolute; inset: 35px 27% auto; height: 66px; border: 3px solid #9eabb1; border-right-color: #f1938b; border-bottom: 0; border-radius: 8px 8px 0 0; }
@@ -303,9 +305,15 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .cell-switch { display: flex; align-items: center; gap: 6px; padding-inline: 8px; min-height: 42px; color: #315966; font-size: 13px; cursor: pointer; }
 .cell-switch input { width: 18px; height: 18px; accent-color: #138d80; }
 .cell-status { margin: 10px 0 0; color: #486973; font-size: 13px; }
+.cell-directions { display: grid; gap: 7px; margin-top: 10px; }
+.cell-directions div { display: grid; gap: 5px; padding: 9px; border: 1px solid #e4eeec; border-radius: 8px; background: #f7faf9; color: #345560; font-size: 12px; }
+.cell-directions strong { overflow-wrap: anywhere; font-size: 13px; }
 
 .spectrum-apparatus { grid-template-rows: minmax(0, 1fr) auto; height: 190px; padding: 16px; }
-.spectrum-path, .spectrum-labels { display: grid; grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr); align-items: center; width: min(420px, 100%); }
+.spectrum-path, .spectrum-labels { display: grid; grid-template-columns: minmax(0, 1fr) var(--sample-width, 50px) minmax(0, 1fr); align-items: center; width: min(420px, 100%); }
+#spectroscopyExperiment .lab-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#spectroscopyExperiment .lab-readouts strong { overflow-wrap: anywhere; }
+@media (max-width: 650px) { #spectroscopyExperiment .lab-readouts { grid-template-columns: 1fr; } }
 .spectrum-beam { height: 5px; background: var(--beam-color, #72eb98); box-shadow: 0 0 14px var(--beam-color, #72eb98); }
 .spectrum-transmitted { opacity: var(--beam-output, 1); }
 .spectrum-sample { height: 82px; background: rgb(202 100 182 / var(--sample-tint, .4)); border: 2px solid #bfe0e3; border-top: 0; border-radius: 4px 4px 8px 8px; }

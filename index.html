@@ -215,14 +215,15 @@
                   <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
                 </div>
                 <div class="lab-actions">
+                  <button type="button" class="stage-tab" data-add-volume="0.001">أضف <bdi>0.001 mL</bdi></button>
                   <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
                   <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
                   <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
                 </div>
                 <div class="range-control">
-                  <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.0</span> <small>mL</small></strong></div>
-                  <input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0" dir="ltr">
-                  <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.0 mL</bdi><span>50 mL</span></div>
+                  <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.000</span> <small>mL</small></strong></div>
+                  <input id="volumeRange" type="range" min="0" max="50" step="0.001" value="0" dir="ltr">
+                  <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.000 mL</bdi><span>50 mL</span></div>
                 </div>
                 <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
               </article>
@@ -252,13 +253,15 @@
                 </div>
                 <div class="lab-readouts" aria-live="polite">
                   <div><span>الكمية المضافة</span><strong id="reagentAdded"></strong></div>
-                  <div><span>كمية الناتج التراكمية</span><strong id="productAmount"></strong></div>
+                  <div><span>الناتج النظري التراكمي</span><strong id="productAmount"></strong></div>
+                  <div><span>المتبقي من مادة الكأس</span><strong id="productRemaining"></strong></div>
+                  <div><span>فائض المحلول المضاف</span><strong id="productExcess"></strong></div>
                   <div><span>الملاحظة</span><strong id="productAppearance"></strong></div>
                 </div>
               </article>
               <aside class="lab-side">
                 <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="productEquation" dir="ltr"></p><p id="productExplanation"></p></article>
-                <article class="observation-card"><h2>النموذج</h2><p>تبدأ التجربة بكمية 2.0 mmol من المادة في الكأس. يعرض النموذج حسابًا نظريًا مبسطًا بنسبة مولية 1 إلى 1.</p><a id="productReference" target="_blank" rel="noopener noreferrer">مرجع التفاعل</a></article>
+                <article class="observation-card"><h2>النموذج</h2><p>تبدأ التجربة بكمية 2.0 mmol من المادة في الكأس. يفترض النموذج تفاعلًا تامًا بنسبة مولية 1 إلى 1؛ كمية الناتج تحددها المادة المحدِّدة للتفاعل. لا يحسب النموذج الذوبانية أو اتزان الغاز المذاب أو سرعة التفاعل. ارتفاع الراسب والفقاعات تمثيل نوعي، لا قياس حقيقي للحجم أو الزمن. هذه محاكاة رقمية وليست إرشادات لإجراء تجربة فعلية.</p><a id="productReference" target="_blank" rel="noopener noreferrer">مرجع التفاعل</a></article>
               </aside>
             </div>
           </div>
@@ -298,7 +301,8 @@
                     <tbody id="chromReadings"></tbody>
                   </table>
                   <p id="chromObservation" aria-live="polite"></p>
-                  <p>عامل الإعاقة <bdi>R<sub>F</sub></bdi> هو مسافة مركز البقعة مقسومة على مسافة جبهة الطور، من خط الانطلاق نفسه. القيم تعليمية افتراضية.</p>
+                  <p>عامل الإعاقة <bdi>R<sub>F</sub></bdi> هو مسافة مركز البقعة مقسومة على مسافة جبهة الطور، من خط الانطلاق نفسه. لا وحدة له، ولا يُحسب قبل تحرّك الجبهة.</p>
+                  <p>الطوران والأصباغ افتراضية؛ يفترض النموذج عامل إعاقة ثابتًا لكل صبغة وطور، ولا يحسب انتشار البقعة أو سرعة جريان الطور. تُعرض المسافات بثلاث منازل لحفظ دقة الحساب الرقمي، لا للتعبير عن دقة قياس حقيقي. تراكب البقع في الرسم لا يحدد قدرة الفصل الفعلية.</p>
                   <a href="https://goldbook.iupac.org/terms/view/R05353/html" target="_blank" rel="noopener noreferrer">تعريف عامل الإعاقة في IUPAC</a>
                 </article>
               </aside>
@@ -336,12 +340,16 @@
                   <div class="equilibrium-meter" aria-hidden="true"><span id="equilibriumBarB"></span></div>
                   <div class="equilibrium-reading"><span>سرعة <bdi>A → B</bdi></span><strong id="equilibriumForward" dir="ltr"></strong></div>
                   <div class="equilibrium-reading"><span>سرعة <bdi>B → A</bdi></span><strong id="equilibriumReverse" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>صافي سرعة تكوّن <bdi>B</bdi></span><strong id="equilibriumNet" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>حاصل التفاعل <bdi>Q = B/A</bdi></span><strong id="equilibriumQuotient" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>ثابت الاتزان في النموذج <bdi>K</bdi></span><strong id="equilibriumConstant" dir="ltr"></strong></div>
                 </article>
                 <article class="observation-card">
                   <h2>الملاحظة</h2>
-                  <p>عند الاتزان تتساوى السرعتان، وتستقر الكميات بينما يستمر التفاعل في الاتجاهين. يمثّل لون السائل نسبة المادتين.</p>
-                  <p>نموذج افتراضي بحجم ثابت. ثابتا السرعة <bdi>0.40 s⁻¹</bdi> للأمام و<bdi>0.20 s⁻¹</bdi> للعكس.</p>
+                  <p>عند الاتزان تتساوى السرعتان، وتستقر الكميات بينما يستمر التفاعل في الاتجاهين. إذا كان <bdi>Q &lt; K</bdi> يتجه صافي التفاعل نحو B، وإذا كان <bdi>Q &gt; K</bdi> يتجه نحو A. الاقتراب من الاتزان هنا يعني أن القيمة المطلقة لصافي السرعة أقل من <bdi>0.005 mmol/s</bdi>، وليس توقف التفاعل.</p>
+                  <p>نموذج مثالي افتراضي بحجم ودرجة حرارة ثابتين، وتفاعل عكسي من الرتبة الأولى في الاتجاهين. ثابتا السرعة <bdi>0.40 s⁻¹</bdi> للأمام و<bdi>0.20 s⁻¹</bdi> للعكس؛ لذا <bdi>K = 2.00</bdi> في النموذج. يتحول لون السائل بحسب نسبة المادتين تمثيلًا توضيحيًا لا قياسًا طيفيًا. يعرض كل شريط كمية مادته مقارنة بحد النموذج <bdi>12 mmol</bdi>.</p>
                   <a href="https://openstax.org/books/chemistry-2e/pages/13-1-chemical-equilibria" target="_blank" rel="noopener noreferrer">مرجع الاتزان في OpenStax</a>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants" target="_blank" rel="noopener noreferrer">حاصل التفاعل وثابت الاتزان</a>
                 </article>
               </aside>
             </div>
@@ -359,6 +367,7 @@
                   <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidB"></div></div><bdi id="kineticsLabelB">50 °C</bdi></div>
                 </div>
                 <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-kinetics-time="1">قدّم الزمن <bdi>1 s</bdi></button>
                   <button class="primary-button" type="button" data-kinetics-time="5">قدّم الزمن <bdi>5 s</bdi></button>
                   <button class="stage-tab" type="button" data-kinetics-time="15">قدّم الزمن <bdi>15 s</bdi></button>
                   <button class="stage-tab" type="button" id="resetKinetics">أعد التجربة</button>
@@ -374,16 +383,21 @@
                     <thead><tr><th scope="col">القياس</th><th scope="col">الأول</th><th scope="col">الثاني</th></tr></thead>
                     <tbody>
                       <tr><th scope="row">المادة المتبقية</th><td dir="ltr" id="kineticsRemainingA"></td><td dir="ltr" id="kineticsRemainingB"></td></tr>
+                      <tr><th scope="row">المادة المستهلكة</th><td dir="ltr" id="kineticsConsumedA"></td><td dir="ltr" id="kineticsConsumedB"></td></tr>
+                      <tr><th scope="row">معدل الاستهلاك اللحظي</th><td dir="ltr" id="kineticsInstantaneousA"></td><td dir="ltr" id="kineticsInstantaneousB"></td></tr>
                       <tr><th scope="row">ثابت السرعة</th><td dir="ltr" id="kineticsRateA"></td><td dir="ltr" id="kineticsRateB"></td></tr>
                       <tr><th scope="row">زمن النصف</th><td dir="ltr" id="kineticsHalfLifeA"></td><td dir="ltr" id="kineticsHalfLifeB"></td></tr>
                     </tbody>
                   </table>
                   <p id="kineticsObservation" role="status"></p>
-                  <p>يمثّل اللون تركيز مادة افتراضية يبهت لونها تدريجيًا مع استهلاكها. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير الحرارة.</p>
+                  <p>يمثّل اللون نسبة مادة افتراضية متبقية؛ يبهت لونها دون اختفاء المذيب أو تغيّر حجمه. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير حرارة أي وعاء لبدء مقارنة جديدة عند درجتين ثابتتين.</p>
+                  <p>المعدل اللحظي (%/s) هو النسبة المئوية من الكمية الابتدائية التي تُستهلك في وحدة الزمن، وليس ثابت السرعة نفسه. المنازل العشرية تحافظ على تفاصيل النموذج الرقمي ولا تعبّر عن دقة قياس حقيقي.</p>
                 </article>
                 <article class="formula-card">
                   <h2>النموذج</h2>
-                  <p>تفاعل افتراضي من الرتبة الأولى. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>.</p>
+                  <p>تفاعل افتراضي غير عكسي من الرتبة الأولى عند حجم ودرجة حرارة ثابتين لكل تشغيل. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>. تُحوّل الحرارة إلى كلفن للحساب.</p>
+                  <p class="formula" dir="ltr">f = exp(−kt) · t₁/₂ = ln(2)/k</p>
+                  <p>نسبة المتبقي هي <bdi>100f%</bdi>، ونسبة المستهلك هي <bdi>100(1−f)%</bdi>، والمعدل اللحظي <bdi>100kf %/s</bdi>. اللون توضيحي وليس قياسًا طيفيًا. الزمن محدود بـ <bdi>60 s</bdi> في هذه المحاكاة.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory" target="_blank" rel="noopener noreferrer">معادلة أرهينيوس في OpenStax</a></p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws" target="_blank" rel="noopener noreferrer">قوانين السرعة المتكاملة في OpenStax</a></p>
                 </article>
@@ -413,19 +427,31 @@
                   <button class="stage-tab" type="button" id="resetCell">أعد التجربة</button>
                 </div>
                 <p class="cell-status" id="cellStatus" role="status"></p>
+                <div class="cell-directions">
+                  <div><span>اتجاه الإلكترونات المتوقع عبر السلك عند توصيل حمل</span><strong id="cellElectronDirection" dir="ltr">—</strong></div>
+                  <div><span>اتجاه الأيونات من الجسر عند مرور التيار</span><strong id="cellIonDirection">—</strong></div>
+                </div>
               </article>
               <aside class="lab-side">
                 <article class="formula-card">
                   <h2>الأكسدة والاختزال</h2>
                   <div class="equilibrium-reading"><span>المصعد · أكسدة</span><strong id="cellAnode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellAnodeReaction" dir="ltr">—</p>
                   <div class="equilibrium-reading"><span>المهبط · اختزال</span><strong id="cellCathode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellCathodeReaction" dir="ltr">—</p>
+                  <p>التفاعل الكلي المتوقع عند توصيل حمل:</p>
                   <p class="formula" id="cellReaction" dir="ltr" hidden></p>
                 </article>
                 <article class="observation-card">
                   <h2>قراءة الجهد</h2>
                   <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
-                  <p>يعتمد النموذج على جهود الاختزال القياسية عند <bdi>25 °C</bdi>، ويفترض فولتميترًا مثاليًا. يتيح الجسر الملحي حركة الأيونات بين نصفي الخلية.</p>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيسر</span><strong id="cellLeftPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيمن</span><strong id="cellRightPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الخلية القياسي <bdi>E°</bdi></span><strong id="cellStandardVoltage" dir="ltr">—</strong></div>
+                  <p>يفترض النموذج حالة قياسية عند <bdi>25 °C</bdi> ونشاطًا وحديًا للأيونات، وفولتميترًا مثاليًا عالي المقاومة. جهد الخلية القياسي للتفاعل التلقائي يساوي جهد اختزال المهبط ناقص جهد اختزال المصعد؛ أما إشارة الفولتميتر فتتبع توصيل طرفيه.</p>
+                  <p>اتجاهات الإلكترونات والأيونات والمعادلات تصف التفاعل المتوقع عند توصيل حمل، وليست تيارًا محاكى. لا يحسب النموذج تغيّر التركيز أو كتلة الأقطاب أو مقاومة الخلية أو جهد الوصلة السائلة، ولا يُعد إرشادًا لإجراء تجربة حقيقية.</p>
                   <a href="https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials" target="_blank" rel="noopener noreferrer">جهود الاختزال القياسية في OpenStax</a>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/17-2-galvanic-cells" target="_blank" rel="noopener noreferrer">الخلية الجلفانية والجسر الملحي</a>
                 </article>
               </aside>
             </div>
@@ -440,7 +466,7 @@
                     <div class="spectrum-sample"></div>
                     <div class="spectrum-beam spectrum-transmitted"></div>
                   </div>
-                  <div class="spectrum-labels" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
+                  <div class="spectrum-labels" id="spectrumPathLabel" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
                 </div>
                 <div class="range-control">
                   <div class="range-labels"><label for="spectrumWavelength">الطول الموجي</label><strong dir="ltr" id="spectrumWavelengthValue">525 nm</strong></div>
@@ -460,18 +486,22 @@
                 <div class="lab-readouts" aria-live="polite">
                   <div><span>الامتصاصية</span><strong id="spectrumAbsorbance" dir="ltr"></strong></div>
                   <div><span>الضوء النافذ</span><strong id="spectrumTransmittance" dir="ltr"></strong></div>
+                  <div><span>الضوء الممتص (نموذج مثالي)</span><strong id="spectrumAbsorbed" dir="ltr"></strong></div>
+                  <div><span>معامل الامتصاص المولي</span><strong id="spectrumCoefficient" dir="ltr"></strong></div>
                 </div>
               </article>
               <aside class="lab-side">
                 <article class="observation-card">
                   <h2>طيف الامتصاص</h2>
                   <canvas id="spectrumChart" width="520" height="230" dir="ltr" role="img" aria-label="طيف امتصاص محاكى، والطول الموجي المحدد معلّم على المنحنى"></canvas>
-                  <p>تمثّل النقطة قراءة الامتصاصية عند الطول الموجي المختار. تقع قمة طيف الصبغة الافتراضية عند <bdi>525 nm</bdi>.</p>
+                  <p>يمثل المحور الأفقي الطول الموجي بالنانو متر، والعمودي الامتصاصية دون وحدة. تمثّل النقطة القراءة الحالية. الصبغة افتراضية بطيف غاوسي؛ القمة عند <bdi>525 nm</bdi>، ومعامل الامتصاص عندها <bdi>50,000 L·mol⁻¹·cm⁻¹</bdi>، والانحراف المعياري للطيف <bdi>30 nm</bdi>. ليست هذه بيانات طيف مقاس لصبغة حقيقية.</p>
                 </article>
                 <article class="formula-card">
                   <h2>قانون بير–لامبرت</h2>
                   <p class="formula" dir="ltr">A = ε × c × l</p>
-                  <p>تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يمثّل لون الشعاع وسطوعه القراءات بصورة تقريبية.</p>
+                  <p class="formula" dir="ltr">T = 10<sup>−A</sup> · %T = 100T</p>
+                  <p>في النموذج المثالي لوسط متجانس وضوء أحادي اللون، تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يُحوّل التركيز من <bdi>µmol/L</bdi> إلى <bdi>mol/L</bdi> قبل الحساب، وطول المسار بالسنتيمتر. الامتصاصية A بلا وحدة ولا تساوي نسبة الضوء الممتص.</p>
+                  <p>بافتراض إهمال الانعكاس والتشتت، تكون نسبة الضوء الممتص <bdi>100(1−T)%</bdi>. تصفير التركيز يمثل عينة مرجعية مثالية (لا معايرة لجهاز حقيقي). الألوان والسطوع وعرض العينة توضيحية، والمنازل العشرية لا تعبر عن دقة قياس فعلي.</p>
                   <a href="https://goldbook.iupac.org/terms/view/B00626" target="_blank" rel="noopener noreferrer">تعريف القانون في IUPAC</a>
                 </article>
               </aside>
