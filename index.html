@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b3b">
+  <meta name="description" content="مختبر الكيمياء العراقي التفاعلي: تعلّم واختبر واستكشف الكيمياء من السنة الأولى إلى الرابعة.">
+  <title>مختبر الكيمياء | تعلّم بالتجربة</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#home" aria-label="الصفحة الرئيسية">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>مختبر الكيمياء</strong><small>مسارك العلمي التفاعلي</small></span>
+      </a>
+
+      <div class="profile-card">
+        <div class="avatar">ك</div>
+        <div><strong>طالب الكيمياء</strong><small>المسار الجامعي العراقي</small></div>
+        <span class="online-dot" title="جاهز للتعلم"></span>
+      </div>
+
+      <p class="nav-label">مساحة التعلم</p>
+      <nav class="main-nav" aria-label="التنقل الرئيسي">
+        <button class="nav-link active" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
+        <button class="nav-link" data-view-target="courses"><span class="nav-icon">▤</span><span>المراحل والمواد</span></button>
+        <button class="nav-link" data-view-target="periodic"><span class="nav-icon">▦</span><span>الجدول الدوري</span><span class="nav-badge">118</span></button>
+        <button class="nav-link" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
+        <button class="nav-link" data-view-target="quiz"><span class="nav-icon">✎</span><span>الاختبارات</span></button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="side-tip">
+          <span class="tip-spark">✦</span>
+          <strong>خطوة صغيرة كل يوم</strong>
+          <p>التجربة والفهم يثبتان المعلومة أكثر من الحفظ وحده.</p>
+        </div>
+        <button class="nav-link muted-link" data-view-target="about"><span class="nav-icon">ⓘ</span><span>عن المنصة</span></button>
+        <div class="sidebar-footer"><span class="status-pulse"></span> نسخة تجريبية · 2026</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuToggle" aria-label="فتح القائمة">☰</button>
+        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle">الرئيسية</strong></div>
+        <div class="topbar-actions">
+          <span class="semester-pill"><span></span> محتوى تجريبي قابل للتحديث</span>
+          <button class="icon-button theme-button" id="themeToggle" aria-label="تغيير ألوان الواجهة">◐</button>
+        </div>
+      </header>
+
+      <div class="view-container">
+        <section class="view active" id="view-home">
+          <div class="hero-panel">
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> أهلاً بك في عالم الكيمياء</div>
+              <h1>افهم التفاعل،<br><em>واكتشف ما وراءه.</em></h1>
+              <p>مساحة واحدة تجمع مواد سنواتك الجامعية مع تجارب افتراضية واختبارات تساعدك على التعلّم بثقة.</p>
+              <div class="hero-actions">
+                <button class="primary-button" data-view-target="courses">ابدأ من مرحلتك <span>←</span></button>
+                <button class="text-button" data-view-target="periodic"><span class="play-icon">▶</span> استكشف العناصر</button>
+              </div>
+              <div class="hero-footnote"><span class="mini-check">✓</span> محتوى عربي · وحدات علمية واضحة · مسار مرن حسب الجامعة</div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+              <div class="orb orb-one"></div><div class="orb orb-two"></div>
+              <div class="atom-ring ring-one"><i></i></div>
+              <div class="atom-ring ring-two"><i></i></div>
+              <div class="atom-core">Na<small>11</small></div>
+              <div class="floating-chip chip-one">e⁻</div>
+              <div class="floating-chip chip-two">H₂O</div>
+              <div class="floating-chip chip-three">+  −</div>
+              <span class="art-star star-one">✦</span><span class="art-star star-two">·</span>
+            </div>
+            <div class="hero-index"><b>01</b><span>تعلم تفاعلي</span></div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="section-kicker">نظرة سريعة</span><h2>مسارك هذا الفصل</h2></div>
+            <button class="small-link" data-view-target="courses">عرض الخطة <span>←</span></button>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon teal">▤</span><span class="stat-trend">متابعة مستمرة</span></div>
+              <strong class="stat-number">٤</strong><span class="stat-label">مراحل جامعية</span>
+              <div class="stat-bottom"><span class="stat-bar"><i style="width:75%"></i></span><small>من التأسيس إلى التخصص</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon gold">▦</span><span class="stat-trend">موسوعة تفاعلية</span></div>
+              <strong class="stat-number" id="elementCount">١١٨</strong><span class="stat-label">عنصرًا كيميائيًا</span>
+              <div class="stat-bottom"><span class="stat-bar gold-bar"><i style="width:88%"></i></span><small>ابحث بالرمز أو الاسم</small></div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-top"><span class="stat-icon coral">⚗</span><span class="stat-trend">محاكاة آمنة</span></div>
+              <strong class="stat-number">١</strong><span class="stat-label">تجربة جاهزة الآن</span>
+              <div class="stat-bottom"><span class="stat-bar coral-bar"><i style="width:42%"></i></span><small>المزيد ضمن خارطة الطريق</small></div>
+            </article>
+          </div>
+
+          <div class="section-heading stage-heading">
+            <div><span class="section-kicker">اختر المرحلة</span><h2>أين أنت في رحلتك؟</h2></div>
+            <span class="subtle-note">تتغير الموضوعات حسب الخطة المعتمدة لجامعتك</span>
+          </div>
+          <div class="stage-grid" id="homeStageGrid"></div>
+
+          <div class="lower-grid">
+            <article class="continue-card">
+              <div class="continue-header"><div><span class="section-kicker">تابع الاستكشاف</span><h3>الجدول الدوري</h3></div><span class="circle-arrow">↗</span></div>
+              <p>تعرّف إلى عائلات العناصر وخواصها، ثم افتح بطاقة أي عنصر لاكتشاف معلوماته.</p>
+              <div class="periodic-preview" aria-hidden="true"><b>H</b><b class="preview-metal">Li</b><b class="preview-noble">Ne</b><b class="preview-metal">Fe</b><b class="preview-halogen">Cl</b><b class="preview-noble">Ar</b><b class="preview-gold">Au</b><b class="preview-metal">Cu</b><b class="preview-noble">Kr</b><b class="preview-halogen">Br</b><b class="preview-metal">Na</b><b class="preview-gold">Ag</b></div>
+              <button class="outline-button" data-view-target="periodic">افتح الجدول الدوري <span>←</span></button>
+            </article>
+            <article class="focus-card">
+              <div class="focus-orbit"><span>⚛</span></div>
+              <div class="focus-copy"><span class="section-kicker">مختبرك الافتراضي</span><h3>غيّر المتغيرات،<br>وراقب النتيجة.</h3><p>ابدأ بمحاكاة معايرة حمض وقاعدة وتابع تغير اللون ودرجة الحموضة.</p><button class="light-button" data-view-target="lab">ادخل المختبر <span>←</span></button></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="view" id="view-courses">
+          <div class="page-intro">
+            <div><span class="section-kicker">المسار الأكاديمي</span><h1>المراحل والمواد</h1><p>خريطة أولية لموضوعات الكيمياء الجامعية. اختر المرحلة لعرض محاورها.</p></div>
+            <div class="intro-mark">04<small>سنوات</small></div>
+          </div>
+          <div class="stage-selector" id="courseStageSelector"></div>
+          <div class="course-layout">
+            <div class="course-main" id="courseMap"></div>
+            <aside class="course-note">
+              <span class="note-icon">✦</span><h3>خطة جامعتك أولاً</h3>
+              <p>تختلف أسماء المواد وترتيبها بين الجامعات. هذه المحاور للتوجيه، وسيُضاف ربط تفصيلي لكل جامعة بعد مراجعة خطتها الرسمية.</p>
+              <div class="note-rule"></div><strong>ما الذي ستجده في كل مادة؟</strong>
+              <ul><li>أهداف تعلم واضحة</li><li>شرح للمفاهيم والمصطلحات</li><li>مسائل واختبارات قصيرة</li><li>تجارب ومحاكاة مرتبطة بالدرس</li></ul>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-periodic">
+          <div class="page-intro periodic-intro">
+            <div><span class="section-kicker">موسوعة العناصر</span><h1>الجدول الدوري</h1><p>اضغط على أي عنصر لعرض اسمه ورمزه وعدده الذري وتصنيفه.</p></div>
+            <div class="atomic-badge"><span>118</span><small>عنصرًا</small></div>
+          </div>
+          <div class="periodic-toolbar">
+            <label class="search-box"><span>⌕</span><input id="elementSearch" type="search" placeholder="ابحث عن عنصر أو رمز..." autocomplete="off"><kbd>بحث</kbd></label>
+            <label class="filter-box"><span>تصنيف العناصر</span><select id="elementFilter"><option value="all">كل العناصر</option><option value="alkali">الفلزات القلوية</option><option value="alkaline">الفلزات القلوية الترابية</option><option value="transition">الفلزات الانتقالية</option><option value="metalloid">أشباه الفلزات</option><option value="nonmetal">اللافلزات</option><option value="halogen">الهالوجينات</option><option value="noble">الغازات النبيلة</option><option value="lanthanoid">اللانثانيدات</option><option value="actinoid">الأكتينيدات</option></select></label>
+          </div>
+          <div class="periodic-legend">
+            <span><i class="legend-dot alkali-dot"></i>قلوية</span><span><i class="legend-dot transition-dot"></i>انتقالية</span><span><i class="legend-dot metalloid-dot"></i>شبه فلز</span><span><i class="legend-dot nonmetal-dot"></i>لافلز</span><span><i class="legend-dot halogen-dot"></i>هالوجين</span><span><i class="legend-dot noble-dot"></i>نبيل</span><span class="legend-note">الألوان للتصنيف ويمكن تغييرها دون التأثير في بيانات العنصر</span>
+          </div>
+          <div class="periodic-layout">
+            <div class="table-scroll"><div class="periodic-grid" id="periodicGrid" aria-label="جدول العناصر الدوري التفاعلي"></div></div>
+            <aside class="element-detail" id="elementDetail">
+              <div class="detail-placeholder"><div class="detail-atom">⚛</div><span class="section-kicker">بطاقة العنصر</span><h3>اختر عنصرًا من الجدول</h3><p>ستظهر هنا بيانات العنصر ورمزه وتصنيفه.</p><span class="detail-hint">ابدأ مثلًا بـ H أو Fe</span></div>
+            </aside>
+          </div>
+          <p class="data-note">الأسماء العربية هنا تسميات تعليمية أولية. تُراجع الصيغ والكتل والخواص والمصادر قبل اعتمادها في مقررات رسمية.</p>
+        </section>
+
+        <section class="view" id="view-lab">
+          <div class="page-intro">
+            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>غيّر حجم القاعدة المضافة وراقب نقطة التكافؤ وتغير لون الدليل.</p></div>
+            <div class="lab-status"><span class="status-pulse"></span> محاكاة تعليمية</div>
+          </div>
+          <div class="lab-banner"><span class="lab-banner-icon">⚗</span><div><strong>معايرة حمض قوي بقاعدة قوية</strong><p>نموذج حسابي مبسط عند 25°م، يفترض HCl وNaOH بتركيز 0.10 مول/لتر. لا يمثل تجربة عملية أو بديلًا عن إشراف المختبر.</p></div><span class="lab-step">التجربة 01</span></div>
+          <div class="lab-layout">
+            <article class="lab-workspace">
+              <div class="workspace-heading"><div><span class="section-kicker">منطقة العمل</span><h2>أضف محلول NaOH إلى العينة</h2></div><span class="live-tag"><i></i> تفاعل مباشر</span></div>
+              <div class="apparatus">
+                <div class="apparatus-label"><span>سحاحة</span><span>NaOH · 0.10 M</span></div>
+                <div class="burette"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop"></div></div>
+                <div class="beaker-wrap"><div class="beaker"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div><span class="beaker-mark mark-one">25 mL</span><span class="beaker-mark mark-two">50 mL</span></div><div class="beaker-base"></div><span class="sample-label">HCl · 25 mL · 0.10 M</span></div>
+                <div class="particle particle-a">H⁺</div><div class="particle particle-b">OH⁻</div><div class="particle particle-c">Na⁺</div>
+                <div class="color-key"><i id="indicatorDot"></i><span id="indicatorText">الدليل: عديم اللون</span></div>
+              </div>
+              <div class="range-control"><div class="range-labels"><label for="volumeRange">حجم NaOH المضاف</label><strong><span id="volumeValue">0.0</span> <small>mL</small></strong></div><input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0"><div class="range-scale"><span>0 mL</span><span>نقطة التكافؤ: 25 mL</span><span>50 mL</span></div></div>
+              <div class="lab-readouts"><div><span>قيمة pH التقريبية</span><strong id="phValue">1.30</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل نقطة التكافؤ</strong></div><div><span>المادة المتبقية</span><strong id="excessValue">H⁺ فائض</strong></div></div>
+            </article>
+            <aside class="lab-side">
+              <article class="formula-card"><span class="section-kicker">المعادلة الموزونة</span><div class="formula">HCl + NaOH <b>→</b> NaCl + H₂O</div><p>يتفاعل مول واحد من HCl مع مول واحد من NaOH.</p><div class="formula-stats"><span><small>قبل التكافؤ</small><b>حمض فائض</b></span><span><small>عند التكافؤ</small><b>pH ≈ 7</b></span><span><small>بعد التكافؤ</small><b>قاعدة فائضة</b></span></div></article>
+              <article class="observation-card"><div class="observation-title"><span>◎</span><strong>ماذا تلاحظ؟</strong></div><p id="observationText">ابدأ بإضافة القاعدة تدريجيًا. يتناقص تركيز +H حتى تقترب من نقطة التكافؤ.</p><div class="safety-chip"><span>✓</span> محاكاة آمنة — لا مواد حقيقية</div></article>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-quiz">
+          <div class="page-intro">
+            <div><span class="section-kicker">اختبر فهمك</span><h1>تدريب الكيمياء</h1><p>أسئلة قصيرة مع شرح الإجابة، ويمكن إضافة بنك أسئلة لكل مادة ومرحلة.</p></div>
+            <div class="quiz-score-badge"><span>✎</span><small>تدريب ذاتي</small></div>
+          </div>
+          <div class="quiz-layout">
+            <section class="quiz-main">
+              <div class="quiz-top"><div><span class="section-kicker">اختبار تمهيدي</span><h2>أساسيات الكيمياء</h2></div><span class="question-count" id="quizProgress">5 أسئلة</span></div>
+              <div id="quizArea" class="quiz-area">
+                <div class="quiz-welcome"><div class="quiz-illustration">?</div><h3>هل أنت مستعد؟</h3><p>ابدأ اختبارًا قصيرًا من خمسة أسئلة. ستظهر لك الإجابة الصحيحة وسببها بعد كل سؤال.</p><button class="primary-button" id="startQuiz">ابدأ الاختبار <span>←</span></button></div>
+              </div>
+            </section>
+            <aside class="quiz-aside"><div class="quiz-aside-icon">✦</div><span class="section-kicker">تعلّم من الخطأ</span><h3>الإجابة ليست نهاية السؤال.</h3><p>بعد كل محاولة، اقرأ التفسير ثم جرّب سؤالًا آخر. الهدف هو فهم الفكرة، لا جمع النقاط فقط.</p><div class="mini-progress"><span><i></i></span><small>تقدمك يبدأ مع أول سؤال</small></div></aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-about">
+          <div class="page-intro">
+            <div><span class="section-kicker">عن المشروع</span><h1>كيمياء أوضح، وتجربة أسهل</h1><p>منصة عربية قيد البناء لمساندة طالب الكيمياء في الجامعات العراقية.</p></div>
+            <div class="intro-mark">IQ<small>العراق</small></div>
+          </div>
+          <div class="about-grid">
+            <article class="about-card"><span class="about-number">01</span><h2>تعلم متدرج</h2><p>تبدأ الخريطة بالمفاهيم الأساسية وتتدرج نحو التحليل الآلي والتخصص ومشروع التخرج.</p></article>
+            <article class="about-card"><span class="about-number">02</span><h2>تفاعل بصري</h2><p>عناصر وجزيئات ورسوم ومحاكاة تساعد على رؤية التغيرات الكيميائية بدل الاكتفاء بوصفها.</p></article>
+            <article class="about-card"><span class="about-number">03</span><h2>منهج مرن</h2><p>تُربط المواد بخطة الجامعة والسنة الدراسية؛ فالتوزيع ليس واحدًا في جميع الجامعات.</p></article>
+          </div>
+          <div class="disclaimer-panel"><span>ⓘ</span><div><strong>مراجعة المحتوى جزء من بناء المنصة</strong><p>تحتاج الدروس والتجارب والبيانات إلى توثيق ومراجعة أكاديمية قبل اعتمادها للتدريس. المحاكاة الحالية للتعلم فقط.</p></div></div>
+        </section>
+
+        <footer class="page-footer"><span>مختبر الكيمياء العراقي التفاعلي</span><span>واجهة تجريبية · محتوى علمي قيد المراجعة</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
