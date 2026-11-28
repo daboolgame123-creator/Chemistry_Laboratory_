@@ -131,6 +131,14 @@ document.addEventListener("click",function(event){
     if (view === "courses") renderCourseMap();
     if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
+    if (target.hasAttribute("data-open-calibration")) {
+      $("#spectrumCalibration").open = true;
+      const heading = $("#spectrumCalibrationHeading");
+      requestAnimationFrame(() => {
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start", behavior:"instant"});
+      });
+    }
   }
 });
 $("#themeToggle").addEventListener("click",function(){
@@ -231,8 +239,9 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
+  const activityAttribute = lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
   const practice = lesson.practice
-    ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'"'+experimentAttribute+'>'+escapeHtml(lesson.practice.label)+'</button>'
+    ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'"'+experimentAttribute+activityAttribute+'>'+escapeHtml(lesson.practice.label)+'</button>'
     : "";
   return '<article class="course-card lesson-card">'+
     '<h2>'+escapeHtml(lesson.title)+'</h2>'+
@@ -1057,6 +1066,166 @@ $("#resetSpectrum").addEventListener("click", function(){
   renderSpectroscopy();
 });
 renderSpectroscopy();
+
+// BEGIN spectral calibration
+function fitSpectralCalibration(points) {
+  if (points.length < 3 || points.some(({c, a}) =>
+    !Number.isFinite(c) || c <= 0 || !Number.isFinite(a) || a < 0
+  ) || new Set(points.map(({c}) => c)).size !== points.length) return null;
+  const avg = key => points.reduce((sum, point) => sum + point[key], 0) / points.length;
+  const xc = avg("c"), ya = avg("a");
+  const variance = points.reduce((sum, {c}) => sum + (c - xc) ** 2, 0);
+  const slope = points.reduce((sum, {c, a}) => sum + (c - xc) * (a - ya), 0) / variance;
+  const intercept = ya - slope * xc;
+  if (!Number.isFinite(slope) || slope <= 0 || !Number.isFinite(intercept)) return null;
+  return {slope, intercept, min: Math.min(...points.map(({c}) => c)), max: Math.max(...points.map(({c}) => c))};
+}
+
+function estimateSpectralConcentration(fit, absorbance) {
+  if (!fit || !Number.isFinite(absorbance)) return null;
+  const estimate = (absorbance - fit.intercept) / fit.slope;
+  // Allow only floating-point round-off at either boundary, not extrapolation.
+  const tolerance = 1e-9;
+  return Number.isFinite(estimate) && estimate >= fit.min - tolerance && estimate <= fit.max + tolerance
+    ? Math.min(fit.max, Math.max(fit.min, estimate)) : null;
+}
+// END spectral calibration math
+
+const calibration = (function(){
+  const settings = {wavelength: 525, length: 1};
+  const choices = new Set(Array.from($("#calibrationStandard").options, option => Number(option.value)));
+  const points = new Map();
+  let blank = null, unknown = null, estimate = null;
+  const measure = concentration => Number(spectralAbsorbance(settings.wavelength, concentration, settings.length).toFixed(4));
+  const announce = message => { $("#calibrationStatus").textContent = message; };
+  const precision = value => value.toFixed(4);
+  const formatEquation = ({slope, intercept}) =>
+    "A = " + slope.toFixed(5) + "c " + (intercept < -0.000005 ? "− " : "+ ") + Math.abs(intercept).toFixed(5);
+
+  function draw(points, fit) {
+    const canvas = $("#calibrationChart");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const left = 49, right = 491, top = 16, bottom = 200;
+    const x = value => left + value / 20 * (right - left);
+    const y = value => bottom - value * (bottom - top);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "17px sans-serif";
+    ctx.fillStyle = "#385762";
+    ctx.strokeStyle = "#c1d0d0";
+    for (const label of [0, 0.25, 0.5, 0.75, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(left, y(label));
+      ctx.lineTo(right, y(label));
+      ctx.stroke();
+      ctx.fillText(String(label), 4, y(label) + 5);
+    }
+    for (const label of [0, 5, 10, 15, 20]) ctx.fillText(String(label), x(label) - 7, 224);
+    if (fit) {
+      ctx.strokeStyle = "#176a62";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x(fit.min), y(fit.slope * fit.min + fit.intercept));
+      ctx.lineTo(x(fit.max), y(fit.slope * fit.max + fit.intercept));
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    ctx.fillStyle = "#245b7c";
+    for (const {c, a} of points) {
+      ctx.beginPath();
+      ctx.arc(x(c), y(a), 5, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+    if (estimate !== null) {
+      const px = x(estimate), py = y(unknown);
+      ctx.fillStyle = "#923b71";
+      ctx.beginPath();
+      ctx.moveTo(px, py - 7);
+      ctx.lineTo(px + 7, py);
+      ctx.lineTo(px, py + 7);
+      ctx.lineTo(px - 7, py);
+      ctx.fill();
+    }
+  }
+
+  function render() {
+    const standards = Array.from(points, ([c, a]) => ({c, a})).sort((a, b) => a.c - b.c);
+    const fit = fitSpectralCalibration(standards);
+    $("#calibrationRows").replaceChildren(...standards.map(({c, a}) => {
+      const row = document.createElement("tr");
+      for (const value of [c, precision(a)]) {
+        const cell = document.createElement("td");
+        cell.dir = "ltr";
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    }));
+    $("#calibrationBlank").disabled = blank !== null;
+    $("#calibrationMeasureStandard").disabled = blank === null;
+    $("#calibrationMeasureUnknown").disabled = !fit;
+    $("#calibrationEquation").textContent = fit ? formatEquation(fit) : "—";
+    $("#calibrationUnknownA").textContent = unknown === null ? "—" : precision(unknown);
+    $("#calibrationEstimate").textContent = estimate === null ? "—" : estimate.toFixed(2) + " µmol/L";
+    draw(standards, fit);
+    return fit;
+  }
+
+  $("#calibrationBlank").addEventListener("click", function(){
+    if (blank !== null) return;
+    blank = measure(0);
+    render();
+    announce("صُفّر بالمذيب. اختر معيارًا وقِس امتصاصيته.");
+  });
+  $("#calibrationMeasureStandard").addEventListener("click", function(){
+    const c = Number($("#calibrationStandard").value);
+    if (blank === null || !choices.has(c)) return;
+    if (points.has(c)) {
+      announce("هذا المعيار مسجّل بالفعل؛ اختر تركيزًا مختلفًا.");
+      return;
+    }
+    points.set(c, measure(c) - blank);
+    unknown = estimate = null;
+    const fit = render();
+    announce(fit ? "الملاءمة جاهزة. قِس العيّنة أو أضف معيارًا آخر." : "سُجّل المعيار. تحتاج إلى ثلاث تراكيز مختلفة على الأقل.");
+  });
+  $("#calibrationMeasureUnknown").addEventListener("click", function(){
+    const fit = fitSpectralCalibration(Array.from(points, ([c, a]) => ({c, a})));
+    if (blank === null || !fit) return;
+    unknown = measure(11.3) - blank;
+    estimate = estimateSpectralConcentration(fit, unknown);
+    render();
+    announce(estimate === null ? "قراءة العيّنة خارج مجال المعايير. وسّع المجال ثم أعد قياسها." : "اكتمل تقدير التركيز ضمن مجال المعايير.");
+  });
+  $("#calibrationReset").addEventListener("click", function(){
+    points.clear();
+    blank = unknown = estimate = null;
+    $("#calibrationStandard").selectedIndex = 0;
+    render();
+    announce("بدأت سلسلة جديدة. صفّر بالمذيب أولًا.");
+  });
+  render();
+
+  return {
+    notebookReadings() {
+      if (!$("#spectrumCalibration").open || blank === null) return null;
+      const reading = (label, value) => ({label, value});
+      return [
+        reading("الطول الموجي للمعايرة", settings.wavelength + " nm"),
+        reading("طول المسار للمعايرة", settings.length + " cm"),
+        reading("امتصاصية المذيب", precision(blank)),
+        ...Array.from(points).sort(([a], [b]) => a - b).map(([c, a]) =>
+          reading("معيار بتركيز " + c + " µmol/L", precision(a))),
+        reading("معادلة المعايرة", $("#calibrationEquation").textContent),
+        reading("امتصاصية العيّنة U1", $("#calibrationUnknownA").textContent),
+        reading("تركيز العيّنة المقدّر", $("#calibrationEstimate").textContent),
+        reading("حالة السلسلة", estimate !== null ? "تقدير ضمن مجال المعايير" :
+            unknown !== null ? "خارج مجال المعايير؛ لم يُقدَّر التركيز" : "العيّنة لم تُقَس")
+      ];
+    }
+  };
+})();
+
 
 const dilutionStock = $("#dilutionStock");
 const dilutionButtons = $$("[data-dilution-water]");
