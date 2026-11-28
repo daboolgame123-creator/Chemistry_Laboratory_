@@ -106,6 +106,16 @@ async function exercise(browser, name, settings) {
     for (const [mode,,,readout] of experiments) {
       await select(mode);
       assert.equal(await page.locator(readout).textContent(),changed.get(mode),mode+" lost its state");
+      if (mode === "equilibrium") {
+        await act("[data-equilibrium-time='5']");
+        const bar = page.locator("#equilibriumBarB");
+        const visual = await bar.evaluate(node=>{
+          const style = getComputedStyle(node);
+          return {color:style.backgroundColor, width:parseFloat(style.width)};
+        });
+        assert.equal(visual.color,"rgb(240, 195, 100)","computed equilibrium B bar color");
+        assert.ok(visual.width>0,"the B bar must have a rendered width");
+      }
     }
     const records = await stored();
     assert.equal(records.length,16);
