@@ -23,7 +23,8 @@ const experiments = [
   ["equilibrium", "equilibrium", "[data-equilibrium-add='a']", "#equilibriumTotal", "حاصل التفاعل Q"],
   ["kinetics", "kinetics", "[data-kinetics-time='5']", "#kineticsTime", "المستهلك في الأول"],
   ["galvanic", "galvanic", "#cellBridge", "#cellVoltage", "جهد الخلية القياسي"],
-  ["spectroscopy", "spectroscopy", "#spectrumBlank", "#spectrumAbsorbance", "نسبة الضوء الممتص"]
+  ["spectroscopy", "spectroscopy", "#spectrumBlank", "#spectrumAbsorbance", "نسبة الضوء الممتص"],
+  ["dilution", "dilution", "[data-dilution-water='25']", "#dilutionConcentration", "التركيز بعد التخفيف"]
 ];
 const variants = [
   ["desktop", {viewport:{width:1280,height:900}}],
@@ -59,7 +60,7 @@ async function exercise(browser, name, settings) {
       assert.ok(sizes[1] <= sizes[0]+1, label+" horizontal overflow: "+sizes);
     };
     await page.goto(origin);
-    for (const [mode,,action] of experiments) {
+    for (const [mode,,action] of experiments.filter(([mode]) => mode !== "dilution")) {
       await select(mode);
       await act(mode === "titration" ? "[data-add-volume='1']" : action);
       await save("سجل الإصدار السابق "+mode);
@@ -170,6 +171,30 @@ async function exercise(browser, name, settings) {
     assert.deepEqual(await stored(),old);
     await act(".cell-comparison summary");
     console.log(name+": signed swap prediction, unchanged standard voltage and electrode roles, zero, disconnected and notebook");
+    if (name === "mobile") await act("#menuToggle");
+    await act('.nav-link[data-view-target="courses"]');
+    await page.locator("#curriculumSelect").selectOption("baghdad-csw-2025-2026");
+    await act("#courseMap .course-link[data-course-group='1'][data-course-index='0']");
+    await act('#courseLessons [data-lab-experiment="dilution"]');
+    assert.equal(await page.locator("#labExperiment").inputValue(),"dilution");
+    assert.equal(await text("#dilutionConcentration"),"0.2000 mol/L");
+    await act("[data-dilution-water='25']");
+    assert.equal(await text("#dilutionVolume"),"50 mL");
+    assert.equal(await text("#dilutionConcentration"),"0.1000 mol/L");
+    assert.equal(await text("#dilutionSolute"),"5.00 mmol");
+    const fluid = await page.locator("#dilutionFluid").evaluate(n=>[n.style.height,getComputedStyle(n).backgroundColor]);
+    assert.equal(fluid[0],"50%");
+    await act("[data-dilution-water='25']");
+    assert.notEqual(await page.locator("#dilutionFluid").evaluate(n=>getComputedStyle(n).backgroundColor),fluid[1]);
+    await act("[data-dilution-water='25']");
+    assert.equal(await text("#dilutionVolume"),"100 mL");
+    assert.equal(await page.locator("[data-dilution-water='5']").isDisabled(),true);
+    await page.locator("#dilutionStock").selectOption("0.4");
+    assert.equal(await text("#dilutionVolume"),"25 mL");
+    await page.locator("#dilutionStock").selectOption("0.2");
+    await act("#resetDilution");
+    await fit("dilution");
+    assert.deepEqual(await stored(),old);
     const changed = new Map();
     for (const [mode,panel,action,readout] of experiments) {
       await select(mode);
@@ -197,12 +222,12 @@ async function exercise(browser, name, settings) {
       }
     }
     const records = await stored();
-    assert.equal(records.length,16);
-    assert.deepEqual(records.slice(8),old);
+    assert.equal(records.length,17);
+    assert.deepEqual(records.slice(experiments.length),old);
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),16);
+    assert.equal(await page.locator("#notebookEntries details").count(),17);
     for (const [mode,,,,metric] of experiments) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
       await page.locator("#notebookChartMetric").selectOption(metric);
@@ -211,12 +236,12 @@ async function exercise(browser, name, settings) {
     }
     await act("#notebookEntries details:first-child summary");
     await act("#notebookEntries details:first-child .notebook-report-button");
-    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل spectroscopy/);
+    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل dilution/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
     const bytes = readFileSync(await download.path());
     assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
-    assert.match(bytes.toString("utf8"), /قراءة التكامل spectroscopy/);
+    assert.match(bytes.toString("utf8"), /قراءة التكامل dilution/);
     await page.emulateMedia({media:"print"});
     assert.equal(await page.locator(".notebook-report-sheet").isVisible(),true);
     assert.equal(await page.locator(".notebook-report-actions").isVisible(),false);
@@ -226,7 +251,7 @@ async function exercise(browser, name, settings) {
     await close();
     await fit("notebook");
     assert.deepEqual(errors,[]);
-    console.log(name+": 8 interactions and retained states, 8 baseline records, 16 persisted records, 8 chart metrics, TXT/PDF, no overflow or page errors");
+    console.log(name+": 9 interactions and retained states, 8 baseline records, 17 persisted records, 9 chart metrics, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }

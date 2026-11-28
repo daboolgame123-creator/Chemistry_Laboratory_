@@ -192,6 +192,7 @@
               <option value="kinetics">سرعة التفاعل · أثر الحرارة</option>
               <option value="galvanic">الكيمياء الكهربائية · خلية جلفانية</option>
               <option value="spectroscopy">التحليل الطيفي · امتصاص الضوء</option>
+              <option value="dilution">تحضير المحاليل · التخفيف بالماء</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -555,6 +556,41 @@
                   <p>في النموذج المثالي لوسط متجانس وضوء أحادي اللون، تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يُحوّل التركيز من <bdi>µmol/L</bdi> إلى <bdi>mol/L</bdi> قبل الحساب، وطول المسار بالسنتيمتر. الامتصاصية A بلا وحدة ولا تساوي نسبة الضوء الممتص.</p>
                   <p>بافتراض إهمال الانعكاس والتشتت، تكون نسبة الضوء الممتص <bdi>100(1−T)%</bdi>. تصفير التركيز يمثل عينة مرجعية مثالية (لا معايرة لجهاز حقيقي). الألوان والسطوع وعرض العينة توضيحية، والمنازل العشرية لا تعبر عن دقة قياس فعلي.</p>
                   <a href="https://goldbook.iupac.org/terms/view/B00626" target="_blank" rel="noopener noreferrer">تعريف القانون في IUPAC</a>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="dilutionExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">تحضير محلول بالتخفيف</h2>
+                <div class="lab-settings">
+                  <label for="dilutionStock"><span>تركيز المحلول الأصلي</span><select id="dilutionStock" dir="ltr"><option value="0.1">0.10 mol/L</option><option value="0.2" selected>0.20 mol/L</option><option value="0.4">0.40 mol/L</option></select></label>
+                </div>
+                <p>يبدأ الوعاء بـ <bdi id="dilutionInitialVolume">25 mL</bdi> من محلول افتراضي ملوّن. تغيير تركيز المحلول الأصلي يبدأ تجربة جديدة.</p>
+                <div class="apparatus reaction-apparatus" aria-hidden="true">
+                  <div class="reactor-glass"><div class="reactor-fluid dilution-fluid" id="dilutionFluid"></div></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" data-dilution-water="5">أضف <bdi>5 mL</bdi> ماءً</button>
+                  <button class="stage-tab" type="button" data-dilution-water="25">أضف <bdi>25 mL</bdi> ماءً</button>
+                  <button class="stage-tab" type="button" id="resetDilution">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts">
+                  <div><span>الماء المضاف</span><strong id="dilutionWater" dir="ltr"></strong></div>
+                  <div><span>الحجم الكلي</span><strong id="dilutionVolume" dir="ltr"></strong></div>
+                  <div><span>كمية المذاب</span><strong id="dilutionSolute" dir="ltr"></strong></div>
+                  <div><span>التركيز بعد التخفيف</span><strong id="dilutionConcentration" dir="ltr"></strong></div>
+                </div>
+                <p id="dilutionStatus" role="status"></p>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ما الذي يتغيّر؟</h2>
+                  <p>قارن الحجم والتركيز وكمية المذاب قبل إضافة الماء وبعدها. مضاعفة الحجم الكلي تخفّض التركيز إلى النصف ما دامت كمية المذاب ثابتة.</p>
+                  <p class="formula" dir="ltr">c₁V₁ = c₂V₂</p>
+                  <p>الحجم <bdi>V₂</bdi> هو الحجم الكلي بعد التخفيف، وليس حجم الماء المضاف. يفترض النموذج امتزاجًا تامًا، وجمع الأحجام، وعدم تفاعل المذاب مع الماء أو فقدانه. تدرّج اللون توضيحي وليس قياسًا طيفيًا.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity" target="_blank" rel="noopener noreferrer">التخفيف والتركيز المولي في OpenStax</a></p>
                 </article>
               </aside>
             </div>

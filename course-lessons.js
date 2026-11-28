@@ -15,7 +15,7 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء التحليلية النوعية": ["qualitative-analysis"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
-          "الكيمياء التحليلية الحجمية": ["volumetric-analysis"],
+          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution"],
           "الكيمياء اللاعضوية 2": ["ionic-bonding"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
@@ -309,6 +309,16 @@
         diagram: ["أيونات مذابة", "تكوّن مركب قليل الذوبان", "ظهور راسب"],
         practice: { view: "lab", experiment: "precipitation", label: "فتح تجربة الترسيب" },
         references: [{ title: "OpenStax Chemistry 2e · تفاعلات الترسيب (4.2)", url: referenceBook + "4-2-classifying-chemical-reactions" }]
+      },
+      "solution-dilution": {
+        title: "تخفيف المحاليل قبل القياس",
+        outcomes: ["تمييز الحجم الكلي عن حجم الماء المضاف.", "ملاحظة ثبات كمية المذاب وانخفاض تركيزه."],
+        explanation: "عند إضافة المذيب وحده تبقى كمية المذاب ثابتة إذا لم يتفاعل أو يُفقد، بينما تزداد كمية المحلول وينخفض تركيزه.",
+        formula: "c₁V₁ = c₂V₂",
+        notation: "استخدم وحدتَي حجم متماثلتين، ويمثل الحجم الثاني الحجم الكلي للمحلول بعد التخفيف.",
+        diagram: ["محلول أصلي", "إضافة المذيب", "حجم أكبر وتركيز أقل"],
+        practice: { view: "lab", experiment: "dilution", label: "افتح تجربة تخفيف المحلول" },
+        references: [{ title: "OpenStax Chemistry 2e · التركيز المولي والتخفيف (3.3)", url: referenceBook + "3-3-molarity" }]
       },
       "volumetric-analysis": {
         title: "التحليل الحجمي وحساب التركيز",

@@ -254,6 +254,7 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .reaction-materials strong { margin-inline-start: 6px; }
 .reaction-apparatus { display: grid; place-items: center; height: 216px; background: radial-gradient(ellipse at 50% 40%, #284e59, #19353f); }
 .reactor-glass { position: relative; isolation: isolate; width: 124px; height: 137px; overflow: hidden; border: 2px solid #a6c9ce; border-top: 0; border-radius: 2px 2px 17px 17px; box-shadow: inset 9px 0 0 #d7e8ea24; }
+.dilution-fluid.reactor-fluid { top: auto; background: rgb(86 199 232 / var(--dilution-tint, .5)); }
 .reactor-fluid { position: absolute; inset: 38% 0 0; background: #b5dde14f; border-top: 1px solid #e5f6f6a8; }
 .reactor-solid { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#fffefd, #cfdfde); transition: height .35s ease; }
 .reactor-bubbles span { position: absolute; bottom: 12px; left: 15%; width: 11px; height: 11px; border: 1px solid #e5fafc; border-radius: 50%; opacity: 0; box-shadow: inset 1px 1px 2px #e5fafc80; }
