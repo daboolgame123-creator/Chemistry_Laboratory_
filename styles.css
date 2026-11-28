@@ -369,9 +369,16 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 
 
 /* Compare indicators without relying on color alone. */
-.indicator-comparison summary { cursor: pointer; font-size: .95rem; font-weight: 700; line-height: 1.5; }
-#view-lab .indicator-comparison p { color: #34565f; font-size: .875rem; }
+:is(.indicator-comparison, .equilibrium-comparison) summary { cursor: pointer; font-size: .95rem; font-weight: 700; line-height: 1.5; }
+#view-lab :is(.indicator-comparison, .equilibrium-comparison) p { color: #34565f; font-size: .875rem; }
 .indicator-comparison dl { display: grid; gap: .375rem; margin: .625rem 0; }
 .indicator-comparison dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .5rem; border-radius: .375rem; background: #f3f7f6; font-size: .875rem; }
 .indicator-comparison dd { display: inline-flex; align-items: center; gap: .375rem; margin: 0; }
 .indicator-swatch { inline-size: 1rem; block-size: 1rem; border: 1px solid #557478; border-radius: 50%; }
+
+
+.equilibrium-comparison table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: .75rem; }
+.equilibrium-comparison caption { text-align: start; color: #34565f; margin-block-end: .25rem; }
+.equilibrium-comparison th, .equilibrium-comparison td { text-align: start; padding: .375rem .25rem; border-block-end: 1px solid #e8efed; overflow-wrap: anywhere; }
+.equilibrium-comparison bdi { font-variant-numeric: tabular-nums; }
+.equilibrium-comparison [role="status"]:empty { display: none; }

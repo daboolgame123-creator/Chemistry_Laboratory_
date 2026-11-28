@@ -551,6 +551,20 @@ const equilibriumRateTolerance = 0.005;
 const equilibriumDose = 2;
 const equilibriumAddButtons = $$("[data-equilibrium-add]");
 let equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
+let equilibriumReference = null;
+let equilibriumLive = null;
+
+function renderEquilibriumComparison() {
+  const reference = equilibriumReference;
+  const live = equilibriumLive;
+  $("#equilibriumReferenceQ").textContent = reference?.q ?? "—";
+  $("#equilibriumReferenceNet").textContent = reference?.net ?? "—";
+  $("#equilibriumLiveQ").textContent = live.q;
+  $("#equilibriumLiveNet").textContent = live.net;
+  $("#equilibriumCompareK").textContent = equilibriumConstant.toFixed(2);
+  $("#equilibriumClearReference").disabled = !reference;
+}
+
 
 function renderEquilibrium() {
   const total = equilibrium.a + equilibrium.b;
@@ -568,10 +582,14 @@ function renderEquilibrium() {
   $("#equilibriumAmountB").textContent = equilibrium.b.toFixed(2) + " mmol";
   $("#equilibriumForward").textContent = forward.toFixed(3) + " mmol/s";
   $("#equilibriumReverse").textContent = reverse.toFixed(3) + " mmol/s";
-  $("#equilibriumQuotient").textContent = Number.isFinite(quotient) ? quotient.toFixed(3) : "∞";
+  const displayedQuotient = Number.isFinite(quotient) ? quotient.toFixed(3) : "∞";
+  $("#equilibriumQuotient").textContent = displayedQuotient;
   $("#equilibriumConstant").textContent = equilibriumConstant.toFixed(2);
   const net = Number(difference.toFixed(3));
-  $("#equilibriumNet").textContent = (net > 0 ? "+" : "") + net.toFixed(3) + " mmol/s";
+  const displayedNet = (net > 0 ? "+" : "") + net.toFixed(3) + " mmol/s";
+  $("#equilibriumNet").textContent = displayedNet;
+  equilibriumLive = {q: displayedQuotient, net: displayedNet};
+  renderEquilibriumComparison();
   $("#equilibriumBarA").style.width = equilibrium.a / equilibriumLimit * 100 + "%";
   $("#equilibriumBarB").style.width = equilibrium.b / equilibriumLimit * 100 + "%";
   const blueShare = equilibrium.a / total;
@@ -605,7 +623,19 @@ equilibriumAddButtons.forEach(function(button){
     renderEquilibrium();
   });
 });
+$("#equilibriumPinReference").addEventListener("click", function(){
+  equilibriumReference = equilibriumLive;
+  $("#equilibriumReferenceStatus").textContent = "ثُبّتت القراءة الحالية للمقارنة.";
+  renderEquilibriumComparison();
+});
+$("#equilibriumClearReference").addEventListener("click", function(){
+  equilibriumReference = null;
+  $("#equilibriumReferenceStatus").textContent = "أُزيلت القراءة المرجعية.";
+  renderEquilibriumComparison();
+});
 $("#resetEquilibrium").addEventListener("click", function(){
+  equilibriumReference = null;
+  $("#equilibriumReferenceStatus").textContent = "";
   equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
   renderEquilibrium();
 });
