@@ -586,6 +586,8 @@ const kineticsVessels = ["A", "B"].map(function(id){
     label: $("#kineticsLabel" + id),
     fluid: $("#kineticsFluid" + id),
     remaining: $("#kineticsRemaining" + id),
+    consumed: $("#kineticsConsumed" + id),
+    instantaneous: $("#kineticsInstantaneous" + id),
     rate: $("#kineticsRate" + id),
     halfLife: $("#kineticsHalfLife" + id)
   };
@@ -606,16 +608,22 @@ function renderKinetics() {
     const remaining = Math.exp(-rate * kineticsTime);
     vessel.label.textContent = temperature + " °C";
     vessel.fluid.style.setProperty("--kinetics-intensity", remaining);
-    vessel.remaining.textContent = (remaining * 100).toFixed(1) + "%";
-    vessel.rate.textContent = rate.toFixed(3) + " s⁻¹";
-    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(1) + " s";
+    vessel.remaining.textContent = (remaining * 100).toFixed(4) + "%";
+    vessel.consumed.textContent = (-Math.expm1(-rate * kineticsTime) * 100 || 0).toFixed(4) + "%";
+    vessel.instantaneous.textContent = (100 * rate * remaining).toFixed(5) + " %/s";
+    vessel.rate.textContent = rate.toFixed(5) + " s⁻¹";
+    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(2) + " s";
   });
   $("#kineticsTime").textContent = kineticsTime + " s";
   let observation = "عند تساوي الحرارة تتطابق قراءات الوعاءين في هذا النموذج.";
   if (temperatures[0] !== temperatures[1]) {
     const warmer = temperatures[0] > temperatures[1] ? "الأول" : "الثاني";
     observation = "ثابت السرعة أكبر في الوعاء " + warmer + " لأن درجة حرارته أعلى.";
+    if (kineticsTime > 0) {
+      observation += " استُهلكت فيه نسبة أكبر، لكن معدل الاستهلاك اللحظي يعتمد أيضًا على المادة المتبقية.";
+    }
   }
+  if (kineticsTime >= kineticsTimeLimit) observation += " بلغ الزمن حد المحاكاة.";
   $("#kineticsObservation").textContent = observation;
   kineticsTimeButtons.forEach(function(button){button.disabled = kineticsTime >= kineticsTimeLimit;});
 }

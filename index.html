@@ -359,6 +359,7 @@
                   <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidB"></div></div><bdi id="kineticsLabelB">50 °C</bdi></div>
                 </div>
                 <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-kinetics-time="1">قدّم الزمن <bdi>1 s</bdi></button>
                   <button class="primary-button" type="button" data-kinetics-time="5">قدّم الزمن <bdi>5 s</bdi></button>
                   <button class="stage-tab" type="button" data-kinetics-time="15">قدّم الزمن <bdi>15 s</bdi></button>
                   <button class="stage-tab" type="button" id="resetKinetics">أعد التجربة</button>
@@ -374,16 +375,21 @@
                     <thead><tr><th scope="col">القياس</th><th scope="col">الأول</th><th scope="col">الثاني</th></tr></thead>
                     <tbody>
                       <tr><th scope="row">المادة المتبقية</th><td dir="ltr" id="kineticsRemainingA"></td><td dir="ltr" id="kineticsRemainingB"></td></tr>
+                      <tr><th scope="row">المادة المستهلكة</th><td dir="ltr" id="kineticsConsumedA"></td><td dir="ltr" id="kineticsConsumedB"></td></tr>
+                      <tr><th scope="row">معدل الاستهلاك اللحظي</th><td dir="ltr" id="kineticsInstantaneousA"></td><td dir="ltr" id="kineticsInstantaneousB"></td></tr>
                       <tr><th scope="row">ثابت السرعة</th><td dir="ltr" id="kineticsRateA"></td><td dir="ltr" id="kineticsRateB"></td></tr>
                       <tr><th scope="row">زمن النصف</th><td dir="ltr" id="kineticsHalfLifeA"></td><td dir="ltr" id="kineticsHalfLifeB"></td></tr>
                     </tbody>
                   </table>
                   <p id="kineticsObservation" role="status"></p>
-                  <p>يمثّل اللون تركيز مادة افتراضية يبهت لونها تدريجيًا مع استهلاكها. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير الحرارة.</p>
+                  <p>يمثّل اللون نسبة مادة افتراضية متبقية؛ يبهت لونها دون اختفاء المذيب أو تغيّر حجمه. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير حرارة أي وعاء لبدء مقارنة جديدة عند درجتين ثابتتين.</p>
+                  <p>المعدل اللحظي (%/s) هو النسبة المئوية من الكمية الابتدائية التي تُستهلك في وحدة الزمن، وليس ثابت السرعة نفسه. المنازل العشرية تحافظ على تفاصيل النموذج الرقمي ولا تعبّر عن دقة قياس حقيقي.</p>
                 </article>
                 <article class="formula-card">
                   <h2>النموذج</h2>
-                  <p>تفاعل افتراضي من الرتبة الأولى. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>.</p>
+                  <p>تفاعل افتراضي غير عكسي من الرتبة الأولى عند حجم ودرجة حرارة ثابتين لكل تشغيل. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>. تُحوّل الحرارة إلى كلفن للحساب.</p>
+                  <p class="formula" dir="ltr">f = exp(−kt) · t₁/₂ = ln(2)/k</p>
+                  <p>نسبة المتبقي هي <bdi>100f%</bdi>، ونسبة المستهلك هي <bdi>100(1−f)%</bdi>، والمعدل اللحظي <bdi>100kf %/s</bdi>. اللون توضيحي وليس قياسًا طيفيًا. الزمن محدود بـ <bdi>60 s</bdi> في هذه المحاكاة.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory" target="_blank" rel="noopener noreferrer">معادلة أرهينيوس في OpenStax</a></p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws" target="_blank" rel="noopener noreferrer">قوانين السرعة المتكاملة في OpenStax</a></p>
                 </article>
