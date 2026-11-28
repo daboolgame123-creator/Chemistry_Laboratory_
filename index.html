@@ -440,7 +440,7 @@
                     <div class="spectrum-sample"></div>
                     <div class="spectrum-beam spectrum-transmitted"></div>
                   </div>
-                  <div class="spectrum-labels" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
+                  <div class="spectrum-labels" id="spectrumPathLabel" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
                 </div>
                 <div class="range-control">
                   <div class="range-labels"><label for="spectrumWavelength">الطول الموجي</label><strong dir="ltr" id="spectrumWavelengthValue">525 nm</strong></div>
@@ -460,18 +460,22 @@
                 <div class="lab-readouts" aria-live="polite">
                   <div><span>الامتصاصية</span><strong id="spectrumAbsorbance" dir="ltr"></strong></div>
                   <div><span>الضوء النافذ</span><strong id="spectrumTransmittance" dir="ltr"></strong></div>
+                  <div><span>الضوء الممتص (نموذج مثالي)</span><strong id="spectrumAbsorbed" dir="ltr"></strong></div>
+                  <div><span>معامل الامتصاص المولي</span><strong id="spectrumCoefficient" dir="ltr"></strong></div>
                 </div>
               </article>
               <aside class="lab-side">
                 <article class="observation-card">
                   <h2>طيف الامتصاص</h2>
                   <canvas id="spectrumChart" width="520" height="230" dir="ltr" role="img" aria-label="طيف امتصاص محاكى، والطول الموجي المحدد معلّم على المنحنى"></canvas>
-                  <p>تمثّل النقطة قراءة الامتصاصية عند الطول الموجي المختار. تقع قمة طيف الصبغة الافتراضية عند <bdi>525 nm</bdi>.</p>
+                  <p>يمثل المحور الأفقي الطول الموجي بالنانو متر، والعمودي الامتصاصية دون وحدة. تمثّل النقطة القراءة الحالية. الصبغة افتراضية بطيف غاوسي؛ القمة عند <bdi>525 nm</bdi>، ومعامل الامتصاص عندها <bdi>50,000 L·mol⁻¹·cm⁻¹</bdi>، والانحراف المعياري للطيف <bdi>30 nm</bdi>. ليست هذه بيانات طيف مقاس لصبغة حقيقية.</p>
                 </article>
                 <article class="formula-card">
                   <h2>قانون بير–لامبرت</h2>
                   <p class="formula" dir="ltr">A = ε × c × l</p>
-                  <p>تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يمثّل لون الشعاع وسطوعه القراءات بصورة تقريبية.</p>
+                  <p class="formula" dir="ltr">T = 10<sup>−A</sup> · %T = 100T</p>
+                  <p>في النموذج المثالي لوسط متجانس وضوء أحادي اللون، تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يُحوّل التركيز من <bdi>µmol/L</bdi> إلى <bdi>mol/L</bdi> قبل الحساب، وطول المسار بالسنتيمتر. الامتصاصية A بلا وحدة ولا تساوي نسبة الضوء الممتص.</p>
+                  <p>بافتراض إهمال الانعكاس والتشتت، تكون نسبة الضوء الممتص <bdi>100(1−T)%</bdi>. تصفير التركيز يمثل عينة مرجعية مثالية (لا معايرة لجهاز حقيقي). الألوان والسطوع وعرض العينة توضيحية، والمنازل العشرية لا تعبر عن دقة قياس فعلي.</p>
                   <a href="https://goldbook.iupac.org/terms/view/B00626" target="_blank" rel="noopener noreferrer">تعريف القانون في IUPAC</a>
                 </article>
               </aside>
