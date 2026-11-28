@@ -309,8 +309,8 @@ function updateLab() {
   $("#labEquation").textContent = acid + " + " + base + " → " + salt + " + H₂O";
   $("#labBuretteLabel").textContent = base + " · " + baseConcentration.toFixed(2) + " M";
   $("#labSampleLabel").textContent = acid + " · " + acidVolumeMl + " mL · " + acidConcentration.toFixed(2) + " M";
-  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(1) + " mL";
-  $("#volumeValue").textContent = addedMl.toFixed(1);
+  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(3) + " mL";
+  $("#volumeValue").textContent = addedMl.toFixed(3);
   $("#phValue").textContent = pH.toFixed(2);
   $("#titrationState").textContent = readings[state][0];
   $("#observationText").textContent = readings[state][1];
@@ -370,8 +370,8 @@ const productExperiments = {
     reagent: "بيكربونات الصوديوم (NaHCO₃)",
     equation: "CH₃COOH(aq) + NaHCO₃(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)",
     explanation: "ينطلق ثاني أكسيد الكربون في صورة فقاعات. تُظهر القراءة كمية الغاز الناتج منذ بدء التجربة.",
-    appearance: "تكوّن غاز CO₂",
-    reference: "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-2/ch6-l2-activity-sheet-answers.pdf"
+    appearance: "غاز CO₂ ناتج",
+    reference: "https://www.acs.org/middleschoolchemistry/simulations/chapter6/lesson2.html"
   }
 };
 
@@ -411,9 +411,13 @@ function updateProductExperiment() {
   $("#productReference").href = experiment.reference;
   $("#reagentAdded").textContent = experiment.added.toFixed(1) + " mmol";
   $("#productAmount").textContent = quantity.toFixed(1) + " mmol";
-  const addedInExcess = experiment.added > initialReactant;
+  const remaining = initialReactant - quantity;
+  const excess = experiment.added - quantity;
+  $("#productRemaining").textContent = remaining.toFixed(1) + " mmol";
+  $("#productExcess").textContent = excess.toFixed(1) + " mmol";
   $("#productAppearance").textContent = quantity === 0 ? "بلا تغيّر" :
-    experiment.appearance + (addedInExcess ? " · فائض من المحلول المضاف" : "");
+    experiment.appearance + (remaining === 0 ? " · نفدت مادة الكأس" : "") +
+    (excess > 0 ? " · فائض من المحلول المضاف" : "");
   const precipitate = $("#precipitateLayer");
   precipitate.style.height = mode === "precipitation" ? quantity / initialReactant * 38 + "%" : "0";
   reagentButtons.forEach(function(button){button.disabled = experiment.added >= reagentLimit;});
@@ -481,7 +485,9 @@ function renderChromatography() {
   const rows = document.createDocumentFragment();
   chromDyes.forEach(function(dye, index){
     const present = index < dyeCount;
-    const distance = front * dye[solvent];
+    // Front advances in tenths of a cm; model R_F values are hundredths.
+    // Integer scaling retains all three decimal places of the simulated distance.
+    const distance = Math.round(front * 10) * Math.round(dye[solvent] * 100) / 1000;
     dye.spot.hidden = !present || !started;
     if (!present) return;
 
@@ -492,16 +498,18 @@ function renderChromatography() {
     label.textContent = dye.label;
     const travel = document.createElement("td");
     travel.dir = "ltr";
-    travel.textContent = distance.toFixed(2) + " cm";
+    travel.textContent = distance.toFixed(3) + " cm";
     const ratio = document.createElement("td");
-    ratio.textContent = started ? dye[solvent].toFixed(2) : "—";
+    ratio.textContent = started ? (distance / front).toFixed(2) : "—";
     row.append(label, travel, ratio);
     rows.append(row);
   });
   $("#chromReadings").replaceChildren(rows);
   $("#chromObservation").textContent = started
-    ? "تتحرك الأصباغ مسافات مختلفة تبعًا لتفاعلها مع الورقة والطور المتحرك."
-    : "قبل تحرّك الجبهة تتراكب الأصباغ على خط الانطلاق.";
+    ? (front >= maxDistance
+      ? "بلغت الجبهة نهاية مسار المحاكاة. قد تتراكب البقع المتقاربة؛ قارن المسافات وعوامل الإعاقة."
+      : "تتحرك الأصباغ مسافات مختلفة تبعًا لتفاعلها مع الورقة والطور المتحرك. قد تتراكب البقع المتقاربة.")
+    : "قبل تحرّك الجبهة تتراكب الأصباغ على خط الانطلاق. عامل الإعاقة غير معرّف عند مسافة جبهة صفرية.";
 }
 
 function resetChromatography() {
@@ -524,6 +532,9 @@ const equilibriumInitialAmount = 6;
 const equilibriumLimit = 12;
 const forwardConstant = 0.40;
 const reverseConstant = 0.20;
+const equilibriumConstant = forwardConstant / reverseConstant;
+const equilibriumRateTolerance = 0.005;
+const equilibriumDose = 2;
 const equilibriumAddButtons = $$("[data-equilibrium-add]");
 let equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
 
@@ -532,7 +543,8 @@ function renderEquilibrium() {
   const forward = forwardConstant * equilibrium.a;
   const reverse = reverseConstant * equilibrium.b;
   const difference = forward - reverse;
-  const state = Math.abs(difference) < .005 ? "قريب من الاتزان"
+  const quotient = equilibrium.a > 0 ? equilibrium.b / equilibrium.a : Infinity;
+  const state = Math.abs(difference) < equilibriumRateTolerance ? "قريب من الاتزان"
     : difference > 0 ? "يتكوّن المزيد من B" : "يتكوّن المزيد من A";
 
   $("#equilibriumTime").textContent = equilibrium.time + " s";
@@ -542,10 +554,18 @@ function renderEquilibrium() {
   $("#equilibriumAmountB").textContent = equilibrium.b.toFixed(2) + " mmol";
   $("#equilibriumForward").textContent = forward.toFixed(3) + " mmol/s";
   $("#equilibriumReverse").textContent = reverse.toFixed(3) + " mmol/s";
+  $("#equilibriumQuotient").textContent = Number.isFinite(quotient) ? quotient.toFixed(3) : "∞";
+  $("#equilibriumConstant").textContent = equilibriumConstant.toFixed(2);
+  const net = Number(difference.toFixed(3));
+  $("#equilibriumNet").textContent = (net > 0 ? "+" : "") + net.toFixed(3) + " mmol/s";
   $("#equilibriumBarA").style.width = equilibrium.a / equilibriumLimit * 100 + "%";
   $("#equilibriumBarB").style.width = equilibrium.b / equilibriumLimit * 100 + "%";
-  $("#equilibriumFluid").style.setProperty("--blue-share", equilibrium.a / total * 100 + "%");
-  equilibriumAddButtons.forEach(function(button){button.disabled = total >= equilibriumLimit - 1e-9;});
+  const blueShare = equilibrium.a / total;
+  const blue = [68, 126, 191];
+  const yellow = [240, 195, 100];
+  const rgb = blue.map((channel, i) => Math.round(channel * blueShare + yellow[i] * (1 - blueShare)));
+  $("#equilibriumFluid").style.backgroundColor = "rgb(" + rgb.join(", ") + ")";
+  equilibriumAddButtons.forEach(function(button){button.disabled = total + equilibriumDose > equilibriumLimit + 1e-9;});
 }
 
 function advanceEquilibrium(seconds) {
@@ -564,7 +584,10 @@ $$("[data-equilibrium-time]").forEach(function(button){
 });
 equilibriumAddButtons.forEach(function(button){
   button.addEventListener("click", function(){
-    equilibrium[button.dataset.equilibriumAdd] += 2;
+    const species = button.dataset.equilibriumAdd;
+    if ((species !== "a" && species !== "b") ||
+        equilibrium.a + equilibrium.b + equilibriumDose > equilibriumLimit + 1e-9) return;
+    equilibrium[species] += equilibriumDose;
     renderEquilibrium();
   });
 });
@@ -586,6 +609,8 @@ const kineticsVessels = ["A", "B"].map(function(id){
     label: $("#kineticsLabel" + id),
     fluid: $("#kineticsFluid" + id),
     remaining: $("#kineticsRemaining" + id),
+    consumed: $("#kineticsConsumed" + id),
+    instantaneous: $("#kineticsInstantaneous" + id),
     rate: $("#kineticsRate" + id),
     halfLife: $("#kineticsHalfLife" + id)
   };
@@ -606,16 +631,22 @@ function renderKinetics() {
     const remaining = Math.exp(-rate * kineticsTime);
     vessel.label.textContent = temperature + " °C";
     vessel.fluid.style.setProperty("--kinetics-intensity", remaining);
-    vessel.remaining.textContent = (remaining * 100).toFixed(1) + "%";
-    vessel.rate.textContent = rate.toFixed(3) + " s⁻¹";
-    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(1) + " s";
+    vessel.remaining.textContent = (remaining * 100).toFixed(4) + "%";
+    vessel.consumed.textContent = (-Math.expm1(-rate * kineticsTime) * 100 || 0).toFixed(4) + "%";
+    vessel.instantaneous.textContent = (100 * rate * remaining).toFixed(5) + " %/s";
+    vessel.rate.textContent = rate.toFixed(5) + " s⁻¹";
+    vessel.halfLife.textContent = (Math.log(2) / rate).toFixed(2) + " s";
   });
   $("#kineticsTime").textContent = kineticsTime + " s";
   let observation = "عند تساوي الحرارة تتطابق قراءات الوعاءين في هذا النموذج.";
   if (temperatures[0] !== temperatures[1]) {
     const warmer = temperatures[0] > temperatures[1] ? "الأول" : "الثاني";
     observation = "ثابت السرعة أكبر في الوعاء " + warmer + " لأن درجة حرارته أعلى.";
+    if (kineticsTime > 0) {
+      observation += " استُهلكت فيه نسبة أكبر، لكن معدل الاستهلاك اللحظي يعتمد أيضًا على المادة المتبقية.";
+    }
   }
+  if (kineticsTime >= kineticsTimeLimit) observation += " بلغ الزمن حد المحاكاة.";
   $("#kineticsObservation").textContent = observation;
   kineticsTimeButtons.forEach(function(button){button.disabled = kineticsTime >= kineticsTimeLimit;});
 }
@@ -648,13 +679,15 @@ function renderCell() {
   const left = cellLeft.value;
   const right = cellRight.value;
   const connected = cellBridge.checked;
-  const voltage = cellMetals[right].potential - cellMetals[left].potential;
-  const hasReaction = connected && left !== right;
+  const leftPotential = cellMetals[left].potential;
+  const rightPotential = cellMetals[right].potential;
+  const voltage = rightPotential - leftPotential;
+  const hasReaction = connected && voltage !== 0;
   const anode = voltage > 0 ? left : right;
   const cathode = voltage > 0 ? right : left;
 
-  $("#cellLeftMetal").textContent = left;
-  $("#cellRightMetal").textContent = right;
+  $("#cellLeftMetal").textContent = left + (hasReaction ? (voltage > 0 ? " (−)" : " (+)") : "");
+  $("#cellRightMetal").textContent = right + (hasReaction ? (voltage > 0 ? " (+)" : " (−)") : "");
   $("#cellLeftIon").textContent = left + "²⁺(aq)";
   $("#cellRightIon").textContent = right + "²⁺(aq)";
   $("#cellLeftRod").style.backgroundColor = cellMetals[left].color;
@@ -662,8 +695,19 @@ function renderCell() {
   $("#cellBridgeDiagram").classList.toggle("is-connected", connected);
   const prefix = voltage > 0 ? "+" : "";
   $("#cellVoltage").textContent = connected ? prefix + voltage.toFixed(2) + " V" : "—";
+  $("#cellLeftPotential").textContent = (leftPotential > 0 ? "+" : "") + leftPotential.toFixed(4) + " V";
+  $("#cellRightPotential").textContent = (rightPotential > 0 ? "+" : "") + rightPotential.toFixed(4) + " V";
+  $("#cellStandardVoltage").textContent = connected ? Math.abs(voltage).toFixed(4) + " V" : "—";
   $("#cellAnode").textContent = hasReaction ? anode : "—";
   $("#cellCathode").textContent = hasReaction ? cathode : "—";
+  $("#cellElectronDirection").textContent = hasReaction ? anode + " → " + cathode : "—";
+  $("#cellIonDirection").textContent = hasReaction
+    ? "الأنيونات نحو " + anode + "؛ الكاتيونات نحو " + cathode
+    : "—";
+  $("#cellAnodeReaction").textContent = hasReaction
+    ? anode + "(s) → " + anode + "²⁺(aq) + 2e⁻" : "—";
+  $("#cellCathodeReaction").textContent = hasReaction
+    ? cathode + "²⁺(aq) + 2e⁻ → " + cathode + "(s)" : "—";
   const reaction = $("#cellReaction");
   reaction.hidden = !hasReaction;
   reaction.textContent = hasReaction
@@ -671,8 +715,9 @@ function renderCell() {
     : "";
   let status = "صِل الجسر الملحي لإظهار قراءة الخلية في هذا النموذج.";
   if (connected) {
-    status = hasReaction ? "القطب الموجب في جهة " + (voltage > 0 ? "اليمين." : "اليسار.")
-      : "نصفا الخلية متماثلان، لذا فرق الجهد القياسي يساوي صفرًا.";
+    status = hasReaction ? "القطب الموجب في جهة " + (voltage > 0 ? "اليمين." : "اليسار.") +
+      " تعرض المحاكاة جهد الدائرة المفتوحة، لا تيارًا مستمرًا."
+      : "نصفا الخلية متماثلان في الظروف القياسية، لذا فرق الجهد يساوي صفرًا.";
   }
   $("#cellStatus").textContent = status;
 }
@@ -703,10 +748,24 @@ const spectralWidth = 30;
 const spectrumPeakCoefficient = 50000;
 const wavelengthColors = [[400, 275], [450, 225], [490, 190], [525, 130], [575, 55], [600, 28], [700, 0]];
 
-function spectralAbsorbance(wavelength, concentration, length) {
+function spectralCoefficient(wavelength) {
   const offset = (wavelength - spectrumPeak) / spectralWidth;
-  const coefficient = spectrumPeakCoefficient * Math.exp(-0.5 * offset * offset);
-  return coefficient * concentration / 1e6 * length;
+  return spectrumPeakCoefficient * Math.exp(-0.5 * offset * offset);
+}
+
+function spectralAbsorbance(wavelength, concentration, length) {
+  return spectralCoefficient(wavelength) * concentration / 1e6 * length;
+}
+
+// Retain nonzero readings in the far tails without scientific notation,
+// which also keeps the existing notebook's numeric chart parser compatible.
+function formatSpectralReading(value, digits, extraDigits, upperBound) {
+  const ordinary = value.toFixed(digits);
+  if ((value > 0 && Number(ordinary) === 0) ||
+      (upperBound !== undefined && value < upperBound && Number(ordinary) === upperBound)) {
+    return value.toFixed(extraDigits);
+  }
+  return ordinary;
 }
 
 function drawSpectrum(wavelength, concentration, length) {
@@ -733,7 +792,7 @@ function drawSpectrum(wavelength, concentration, length) {
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(x(400), y(spectralAbsorbance(400, concentration, length)));
-  for (let nm = 402; nm <= 700; nm += 2) {
+  for (let nm = 401; nm <= 700; nm += 1) {
     ctx.lineTo(x(nm), y(spectralAbsorbance(nm, concentration, length)));
   }
   ctx.stroke();
@@ -747,8 +806,10 @@ function renderSpectroscopy() {
   const wavelength = Number(spectrumWavelength.value);
   const concentration = Number(spectrumConcentration.value);
   const length = Number(spectrumLength.value);
+  const coefficient = spectralCoefficient(wavelength);
   const absorbance = spectralAbsorbance(wavelength, concentration, length);
   const transmittance = Math.pow(10, -absorbance);
+  const absorbed = -Math.expm1(-Math.LN10 * absorbance) || 0;
   const nextColor = wavelengthColors.findIndex(function(stop){return wavelength <= stop[0];});
   const [highWavelength, highHue] = wavelengthColors[nextColor];
   const [lowWavelength, lowHue] = wavelengthColors[Math.max(0, nextColor - 1)];
@@ -757,12 +818,16 @@ function renderSpectroscopy() {
 
   $("#spectrumWavelengthValue").textContent = wavelength + " nm";
   $("#spectrumConcentrationValue").textContent = concentration + " µmol/L";
-  $("#spectrumAbsorbance").textContent = absorbance.toFixed(3);
-  $("#spectrumTransmittance").textContent = (transmittance * 100).toFixed(1) + "%";
+  $("#spectrumAbsorbance").textContent = formatSpectralReading(absorbance, 4, 10);
+  $("#spectrumTransmittance").textContent = formatSpectralReading(transmittance * 100, 4, 8, 100) + "%";
+  $("#spectrumAbsorbed").textContent = formatSpectralReading(absorbed * 100, 4, 8, 100) + "%";
+  $("#spectrumCoefficient").textContent = formatSpectralReading(coefficient, 2, 6) + " L·mol⁻¹·cm⁻¹";
   const path = $("#spectrumPath");
   path.style.setProperty("--beam-color", "hsl(" + hue + " 90% 67%)");
   path.style.setProperty("--beam-output", transmittance);
   path.style.setProperty("--sample-tint", concentration / 25);
+  path.style.setProperty("--sample-width", (30 + length * 20) + "px");
+  $("#spectrumPathLabel").style.setProperty("--sample-width", (30 + length * 20) + "px");
   drawSpectrum(wavelength, concentration, length);
 }
 

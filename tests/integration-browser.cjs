@@ -1,0 +1,146 @@
+/* Run: node tests/integration-browser.cjs
+ * Requires Playwright externally; no application dependencies are installed.
+ * Optional: PLAYWRIGHT_MODULE and CHROMIUM_EXECUTABLE.
+ */
+"use strict";
+const assert = require("node:assert/strict");
+const {execFileSync} = require("node:child_process");
+const {readFileSync} = require("node:fs");
+const {join} = require("node:path");
+const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
+
+const root = join(__dirname, "..");
+const origin = "http://chemistry.test";
+const baseline = "22564e62f8371838c11d16588dc4375682f74673";
+const key = "chemistry-lab-notebook-v1";
+const files = {"index.html":"text/html","app.js":"text/javascript","curricula.js":"text/javascript",
+  "course-lessons.js":"text/javascript","lab-notebook.js":"text/javascript","styles.css":"text/css"};
+const experiments = [
+  ["titration", "titration", "[data-add-volume='0.001']", "#volumeValue", "حجم القاعدة المضاف"],
+  ["precipitation", "product", "[data-add-reagent='1']", "#productAmount", "المتبقي من مادة الكأس"],
+  ["gas", "product", "[data-add-reagent='0.5']", "#productAmount", "فائض المحلول المضاف"],
+  ["chromatography", "chromatography", "#advanceChrom", "#chromDistanceValue", "عامل الإعاقة R_F · بقعة ١ أحمر"],
+  ["equilibrium", "equilibrium", "[data-equilibrium-add='a']", "#equilibriumTotal", "حاصل التفاعل Q"],
+  ["kinetics", "kinetics", "[data-kinetics-time='5']", "#kineticsTime", "المستهلك في الأول"],
+  ["galvanic", "galvanic", "#cellBridge", "#cellVoltage", "جهد الخلية القياسي"],
+  ["spectroscopy", "spectroscopy", "#spectrumBlank", "#spectrumAbsorbance", "نسبة الضوء الممتص"]
+];
+const variants = [
+  ["desktop", {viewport:{width:1280,height:900}}],
+  ["mobile", {viewport:{width:360,height:800},isMobile:true,hasTouch:true,deviceScaleFactor:2}]
+];
+
+async function exercise(browser, name, settings) {
+  const context = await browser.newContext({...settings, reducedMotion:"reduce", acceptDownloads:true});
+  try {
+    let legacy = true;
+    const errors = [];
+    await context.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      const file = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+      if (url.origin !== origin || !Object.hasOwn(files,file)) return route.abort();
+      const body = legacy ? execFileSync("git",["show",baseline+":"+file],{cwd:root}) : readFileSync(join(root,file));
+      await route.fulfill({body,contentType:files[file]+"; charset=utf-8"});
+    });
+    const page = await context.newPage();
+    page.on("pageerror", error => errors.push(error.message));
+    const act = async selector => name === "mobile" ? page.locator(selector).tap() : page.locator(selector).click();
+    const save = async note => {
+      await page.locator("#notebookNote").fill(note);
+      await act("#notebookForm button");
+      await page.waitForFunction(() => document.querySelector("#notebookNote").value === "" &&
+        !document.querySelector("#notebookForm button").disabled);
+    };
+    const stored = async () => page.evaluate(k => JSON.parse(localStorage.getItem(k)),key);
+    const select = async mode => page.locator("#labExperiment").selectOption(mode);
+    const close = async () => act("#notebookReport form button");
+    const fit = async label => {
+      const sizes = await page.evaluate(() => [innerWidth,document.documentElement.scrollWidth]);
+      assert.ok(sizes[1] <= sizes[0]+1, label+" horizontal overflow: "+sizes);
+    };
+    await page.goto(origin);
+    for (const [mode,,action] of experiments) {
+      await select(mode);
+      await act(mode === "titration" ? "[data-add-volume='1']" : action);
+      await save("سجل الإصدار السابق "+mode);
+    }
+    const old = await stored();
+    assert.equal(old.length,8);
+    legacy = false;
+    await page.reload();
+    assert.deepEqual(await stored(),old);
+    await act("#notebookEntries details:first-child summary");
+    await act("#notebookEntries details:first-child .notebook-report-button");
+    assert.match(await page.locator("#notebookReportContent").innerText(), /سجل الإصدار السابق/);
+    await close();
+    const changed = new Map();
+    for (const [mode,panel,action,readout] of experiments) {
+      await select(mode);
+      assert.deepEqual(await page.locator("#view-lab > div[id$='Experiment']").evaluateAll(nodes => nodes.filter(n=>!n.hidden).map(n=>n.id)),[panel+"Experiment"],mode);
+      const before = await page.locator(readout).textContent();
+      await act(action);
+      const after = await page.locator(readout).textContent();
+      assert.notEqual(after,before,mode+" must change its reading");
+      changed.set(mode,after);
+      await fit(mode);
+      await save("قراءة التكامل "+mode);
+    }
+    for (const [mode,,,readout] of experiments) {
+      await select(mode);
+      assert.equal(await page.locator(readout).textContent(),changed.get(mode),mode+" lost its state");
+      if (mode === "equilibrium") {
+        await act("[data-equilibrium-time='5']");
+        const bar = page.locator("#equilibriumBarB");
+        const visual = await bar.evaluate(node=>{
+          const style = getComputedStyle(node);
+          return {color:style.backgroundColor, width:parseFloat(style.width)};
+        });
+        assert.equal(visual.color,"rgb(240, 195, 100)","computed equilibrium B bar color");
+        assert.ok(visual.width>0,"the B bar must have a rendered width");
+      }
+    }
+    const records = await stored();
+    assert.equal(records.length,16);
+    assert.deepEqual(records.slice(8),old);
+    assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
+    await page.reload();
+    assert.deepEqual(await stored(),records);
+    assert.equal(await page.locator("#notebookEntries details").count(),16);
+    for (const [mode,,,,metric] of experiments) {
+      await page.locator("#notebookChartExperiment").selectOption(mode);
+      await page.locator("#notebookChartMetric").selectOption(metric);
+      assert.equal(await page.locator("#notebookChart li").count(),["titration","chromatography"].includes(mode) ? 2 : 1,mode+" chart");
+      assert.ok(await page.locator("#notebookChart li bdi").first().innerText());
+    }
+    await act("#notebookEntries details:first-child summary");
+    await act("#notebookEntries details:first-child .notebook-report-button");
+    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل spectroscopy/);
+    const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
+    assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
+    const bytes = readFileSync(await download.path());
+    assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
+    assert.match(bytes.toString("utf8"), /قراءة التكامل spectroscopy/);
+    await page.emulateMedia({media:"print"});
+    assert.equal(await page.locator(".notebook-report-sheet").isVisible(),true);
+    assert.equal(await page.locator(".notebook-report-actions").isVisible(),false);
+    const pdf = await page.pdf();
+    assert.equal(pdf.subarray(0,5).toString(),"%PDF-");
+    await page.emulateMedia({media:"screen"});
+    await close();
+    await fit("notebook");
+    assert.deepEqual(errors,[]);
+    console.log(name+": 8 interactions and retained states, 8 baseline records, 16 persisted records, 8 chart metrics, TXT/PDF, no overflow or page errors");
+  } finally {
+    await context.close();
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE, headless:true});
+  try {
+    console.log("Chromium "+browser.version());
+    for (const [name,settings] of variants) await exercise(browser,name,settings);
+  } finally {
+    await browser.close();
+  }
+})().catch(error=>{console.error(error);process.exitCode=1;});
