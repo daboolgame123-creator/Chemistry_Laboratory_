@@ -481,7 +481,9 @@ function renderChromatography() {
   const rows = document.createDocumentFragment();
   chromDyes.forEach(function(dye, index){
     const present = index < dyeCount;
-    const distance = front * dye[solvent];
+    // Front advances in tenths of a cm; model R_F values are hundredths.
+    // Integer scaling retains all three decimal places of the simulated distance.
+    const distance = Math.round(front * 10) * Math.round(dye[solvent] * 100) / 1000;
     dye.spot.hidden = !present || !started;
     if (!present) return;
 
@@ -492,16 +494,18 @@ function renderChromatography() {
     label.textContent = dye.label;
     const travel = document.createElement("td");
     travel.dir = "ltr";
-    travel.textContent = distance.toFixed(2) + " cm";
+    travel.textContent = distance.toFixed(3) + " cm";
     const ratio = document.createElement("td");
-    ratio.textContent = started ? dye[solvent].toFixed(2) : "—";
+    ratio.textContent = started ? (distance / front).toFixed(2) : "—";
     row.append(label, travel, ratio);
     rows.append(row);
   });
   $("#chromReadings").replaceChildren(rows);
   $("#chromObservation").textContent = started
-    ? "تتحرك الأصباغ مسافات مختلفة تبعًا لتفاعلها مع الورقة والطور المتحرك."
-    : "قبل تحرّك الجبهة تتراكب الأصباغ على خط الانطلاق.";
+    ? (front >= maxDistance
+      ? "بلغت الجبهة نهاية مسار المحاكاة. قد تتراكب البقع المتقاربة؛ قارن المسافات وعوامل الإعاقة."
+      : "تتحرك الأصباغ مسافات مختلفة تبعًا لتفاعلها مع الورقة والطور المتحرك. قد تتراكب البقع المتقاربة.")
+    : "قبل تحرّك الجبهة تتراكب الأصباغ على خط الانطلاق. عامل الإعاقة غير معرّف عند مسافة جبهة صفرية.";
 }
 
 function resetChromatography() {

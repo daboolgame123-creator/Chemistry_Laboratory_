@@ -69,7 +69,8 @@
     gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
     chromatography: [
       ["chromDistanceValue", "cm"],
-      ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]
+      ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"],
+      ["عامل الإعاقة R_F · بقعة ١ أحمر", ""], ["عامل الإعاقة R_F · بقعة ٢ أزرق", ""], ["عامل الإعاقة R_F · بقعة ٣ أصفر", ""]
     ],
     equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
     kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
@@ -118,14 +119,21 @@
   }
 
   function chartPoints(mode, label, unit) {
+    const rfPrefix = "عامل الإعاقة R_F · ";
+    const isRf = mode === "chromatography" && !unit && label.startsWith(rfPrefix);
+    const readingLabel = isRf ? label.slice(rfPrefix.length) : label;
     return chartRecords.filter(record => record.experiment === mode).flatMap(function(record){
-      const reading = record.readings.find(item => item.label === label);
+      const reading = record.readings.find(item => item.label === readingLabel);
       if (!reading) return [];
-      const display = reading.value.split(" · R_F ")[0];
+      const parts = reading.value.split(" · R_F ");
+      if (isRf && parts.length !== 2) return [];
+      const display = isRf ? parts[1] : parts[0];
       if (unit && !display.endsWith(unit)) return [];
       const numeric = (unit ? display.slice(0, -unit.length) : display).trim();
       if (!/^[+-]?\d+(?:\.\d+)?$/.test(numeric) || !Number.isFinite(Number(numeric))) return [];
-      return [{value: Number(numeric), display, record}];
+      const value = Number(numeric);
+      if (isRf && (value < 0 || value >= 1)) return [];
+      return [{value, display, record}];
     }).sort((a, b) => Date.parse(b.record.recordedAt) - Date.parse(a.record.recordedAt));
   }
 
