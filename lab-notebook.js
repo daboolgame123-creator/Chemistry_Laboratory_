@@ -78,7 +78,7 @@
   };
 
   const chartMetrics = {
-    titration: [["phValue", ""], ["volumeValue", "mL"]],
+    titration: [["phValue", ""], ["volumeValue", "mL"], ["حجم النهاية المرصود", "mL"], ["تركيز الحمض المقدّر", "mol/L"]],
     precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     chromatography: [
@@ -104,10 +104,15 @@
   }
 
   function captureReadings(mode) {
-    const readings = experimentReadings[mode].map(function([label, id, unit]){
+    const unknown = mode === "titration" && document.getElementById("labUnknownSample")?.checked;
+    const readings = experimentReadings[mode].filter(([,id]) => !unknown || id !== "labEquivalence").map(function([label, id, unit]){
       const value = readField(id);
       return {label, value: unit ? value + " " + unit : value};
     });
+    if (unknown && readField("labObservedEndpoint") !== "—") {
+      readings.push({label: "حجم النهاية المرصود", value: readField("labObservedEndpoint")},
+        {label: "تركيز الحمض المقدّر", value: readField("labEstimatedConcentration")});
+    }
     if (mode === "chromatography") {
       document.querySelectorAll("#chromReadings tr").forEach(function(row){
         const [label, distance, ratio] = Array.from(row.cells, cell => cell.textContent.trim());

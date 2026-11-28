@@ -209,6 +209,7 @@
                   <label for="labConcentration"><span>تركيز القاعدة</span><select id="labConcentration" dir="ltr"><option value="0.10">0.10 mol/L</option><option value="0.20">0.20 mol/L</option></select></label>
                   <label for="labIndicator"><span>دليل اللون</span><select id="labIndicator"><option value="blue">أزرق البروموثيمول</option><option value="pink">الفينولفثالين</option><option value="none">بدون دليل</option></select></label>
                 </div>
+                <p><label class="cell-switch"><input type="checkbox" id="labUnknownSample"> عاير عينة مجهولة التركيز</label></p>
                 <div class="apparatus">
                   <div class="apparatus-label"><span>سحاحة</span><span id="labBuretteLabel" dir="ltr">NaOH · 0.10 M</span></div>
                   <div class="burette" aria-hidden="true"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop" id="labDrop"></div></div>
@@ -226,6 +227,16 @@
                   <input id="volumeRange" type="range" min="0" max="50" step="0.001" value="0" dir="ltr">
                   <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.000 mL</bdi><span>50 mL</span></div>
                 </div>
+                <article id="labUnknownPanel" class="observation-card" hidden>
+                  <h3>تسجيل نقطة النهاية المرصودة</h3>
+                  <p>اختر دليلًا وأضف القاعدة تدريجيًا. عندما تعتبر تغيّر اللون نقطة النهاية، ثبّت الحجم المرصود لتقدير التركيز. هذا تقديرك من اللون، وليس كشفًا لقيمة العينة أو تأكيدًا لوصولها إلى التكافؤ.</p>
+                  <button class="stage-tab" id="labMeasureEndpoint" type="button" disabled>ثبّت حجم النهاية الحالي</button>
+                  <p class="formula" dir="ltr">c<sub>acid</sub> ≈ c<sub>base</sub> × V<sub>end</sub> / V<sub>acid</sub></p>
+                  <div class="lab-readouts" aria-live="polite">
+                    <div><span>حجم النهاية المرصود</span><strong dir="ltr" id="labObservedEndpoint">—</strong></div>
+                    <div><span>تركيز الحمض المقدّر</span><strong dir="ltr" id="labEstimatedConcentration">—</strong></div>
+                  </div>
+                </article>
                 <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
               </article>
               <aside class="lab-side">

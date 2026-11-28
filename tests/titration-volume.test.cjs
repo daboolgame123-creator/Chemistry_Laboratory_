@@ -136,3 +136,42 @@ test('the same pH updates both indicator swatches independently of the chosen in
     }
   }
 });
+
+test('unknown sample hides theoretical equivalence and derives estimates only from a captured reading', () => {
+  const {select, update} = laboratory();
+  const control = select('#labUnknownSample');
+  const endpoint = select('#labMeasureEndpoint');
+  const volume = select('#volumeRange');
+  const read = id => select(id).textContent;
+  assert.equal(read('#labEquivalence'), 'التكافؤ عند 25.000 mL');
+  control.checked = true;
+  control.handlers.change();
+  assert.equal(read('#phValue'), '1.13');
+  assert.match(read('#labSampleLabel'), /مجهولة التركيز/);
+  assert.equal(select('#labEquivalence').hidden, true);
+  assert.equal(read('#labEquivalence'), '');
+  endpoint.handlers.click();
+  assert.equal(read('#labEstimatedConcentration'), '—');
+  volume.value = '20';
+  update();
+  endpoint.handlers.click();
+  assert.equal(read('#labEstimatedConcentration'), '0.0800 mol/L');
+  volume.value = '22';
+  update();
+  assert.equal(read('#labObservedEndpoint'), '20.000 mL');
+  select('#labConcentration').value = '0.20';
+  select('#labConcentration').handlers.change();
+  assert.equal(read('#labEstimatedConcentration'), '—');
+  volume.value = '9.2';
+  update();
+  assert.equal(read('#phValue'), '7.00');
+  assert.notEqual(read('#titrationState'), 'نقطة التكافؤ');
+  select('#labIndicator').value = 'none';
+  select('#labIndicator').handlers.change();
+  endpoint.handlers.click();
+  assert.equal(read('#labObservedEndpoint'), '—');
+  control.checked = false;
+  control.handlers.change();
+  assert.equal(select('#labUnknownPanel').hidden, true);
+  assert.equal(read('#labEquivalence'), 'التكافؤ عند 12.500 mL');
+});
