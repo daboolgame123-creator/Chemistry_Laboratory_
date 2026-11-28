@@ -131,6 +131,14 @@ document.addEventListener("click",function(event){
     if (view === "courses") renderCourseMap();
     if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
+    if (target.hasAttribute("data-open-formation")) {
+      $("#formationActivity").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#formationHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start", behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-chrom-polarity")) {
       $("#chromPolarity").open = true;
       requestAnimationFrame(() => {
@@ -249,7 +257,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
+  const activityAttribute = lesson.practice?.activity === "formation" ? " data-open-formation" :
+    lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
     lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
     lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
   const practice = lesson.practice
@@ -1735,4 +1744,67 @@ function coordinationModel(complex, site) {
   complex.addEventListener("change",render);
   chloride.addEventListener("change",render);
   render();
+})();
+
+
+// BEGIN complex formation model
+function complexFormationModel(ligandTotal) {
+  if (!Number.isFinite(ligandTotal) || ligandTotal < 0 || ligandTotal > 2) return null;
+  const metalTotal = 1; // mmol/L
+  const k = 2; // L/mmol, concentration form
+  const epsilon = 1; // L/(mmol·cm), fictional at fixed wavelength
+  const path = 1; // cm
+  const sum = metalTotal + ligandTotal;
+  const root = Math.sqrt((metalTotal - ligandTotal) ** 2 + 2 * sum / k + 1 / k ** 2);
+  // Stable form of the smaller quadratic root for x = K(M₀−x)(L₀−x).
+  const bound = 2 * metalTotal * ligandTotal / (sum + 1/k + root);
+  const absorbance = epsilon * path * bound;
+  return {metalTotal,ligandTotal,k,epsilon,path,bound,freeMetal:metalTotal-bound,
+    freeLigand:ligandTotal-bound,absorbance,transmitted:100*10**(-absorbance)};
+}
+// END complex formation model
+
+const formationActivity = (function(){
+  const ligand = $("#formationLigand");
+  const swatch = $("#formationSwatch");
+  const status = $("#formationStatus");
+  const readouts = [
+    ["#formationBound","تركيز المعقّد ML","bound"," mmol/L"],
+    ["#formationFreeMetal","تركيز الفلز الحر","freeMetal"," mmol/L"],
+    ["#formationFreeLigand","تركيز الليغاند الحر","freeLigand"," mmol/L"],
+    ["#formationAbsorbance","امتصاصية المعقّد","absorbance",""],
+    ["#formationTransmittance","الضوء النافذ","transmitted","%"]
+  ];
+  let measurement = null;
+  const current = () => ligand.value === "" ? null : complexFormationModel(Number(ligand.value));
+  const format = (reading,key,unit) => reading[key].toFixed(key === "transmitted" ? 2 : 3) + unit;
+  function render() {
+    const next = current();
+    swatch.style.setProperty("--complex-tint",String(next ? (1-next.transmitted/100) : 0));
+    for (const [selector,,key,unit] of readouts) {
+      $(selector).textContent = measurement ? format(measurement,key,unit) : "—";
+    }
+    status.textContent = !next ? "اختر تركيزًا صالحًا." :
+      !measurement ? "الإعداد جاهز؛ خذ قراءة لتسجيله." :
+        measurement.bound === 0 ? "لا يتكوّن معقّد دون ليغاند؛ هذه قراءة مرجعية صفرية للامتصاصية." :
+          "سُجّلت قراءة المعقّد عند الاتزان. احفظها من دفتر المختبر.";
+    $("#measureFormation").disabled = !next;
+  }
+  ligand.addEventListener("change",()=>{measurement=null;render();});
+  $("#measureFormation").addEventListener("click",()=>{measurement=current();render();});
+  $("#resetFormation").addEventListener("click",()=>{ligand.value="0";measurement=null;render();});
+  render();
+  return {
+    notebookReadings() {
+      if (!$("#formationActivity").open || !measurement) return null;
+      return [
+        {label:"تركيز الفلز الكلي",value:measurement.metalTotal.toFixed(2)+" mmol/L"},
+        {label:"تركيز الليغاند الكلي",value:measurement.ligandTotal.toFixed(2)+" mmol/L"},
+        {label:"ثابت التكوّن في النموذج",value:measurement.k.toFixed(2)+" L/mmol"},
+        {label:"طول المسار",value:measurement.path+" cm"},
+        {label:"معامل الامتصاص في النموذج",value:measurement.epsilon.toFixed(2)+" L·mmol⁻¹·cm⁻¹"},
+        ...readouts.map(([,label,key,unit])=>({label,value:format(measurement,key,unit)}))
+      ];
+    }
+  };
 })();

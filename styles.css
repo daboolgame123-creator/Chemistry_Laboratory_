@@ -451,3 +451,9 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .chrom-polarity summary { font-weight: 700; cursor: pointer; }
 .chrom-polarity-table { width: 100%; max-width: 520px; }
 .chrom-polarity .lab-readouts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); }
+
+
+.formation-activity { margin-block-start: 16px; min-width: 0; }
+.formation-activity summary { font-weight: 700; cursor: pointer; }
+.formation-swatch { width: min(100%, 84px); height: 76px; margin-block: .75rem; border: 1px solid #a9a3bb; border-radius: 6px 6px 14px 14px; background: rgb(103 48 143 / var(--complex-tint, 0)); }
+.formation-activity .lab-readouts strong { overflow-wrap: anywhere; }

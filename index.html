@@ -896,6 +896,33 @@
                 </article>
               </aside>
             </div>
+            <details id="formationActivity" class="lab-workspace formation-activity">
+              <summary id="formationHeading">تكوّن معقّد: ارفع تركيز الليغاند وقِس الامتصاصية</summary>
+              <p>هذه محاكاة مستقلة عن أمثلة البلاتين والكوبالت أعلاه. يرمز <bdi>M</bdi> و<bdi>L</bdi> إلى نوعين افتراضيين. ابدأ بلا ليغاند وقِس الإشارة، ثم غيّر التركيز الكلي لليغاند وقِس مجددًا عند الاتزان. تبقى بقية الشروط ثابتة.</p>
+              <p class="formula" dir="ltr">M + L ⇌ ML</p>
+              <div class="lab-settings">
+                <label for="formationLigand"><span>التركيز الكلي لليغاند</span>
+                  <select id="formationLigand" dir="ltr"><option value="0">0 mmol/L</option><option value="0.25">0.25 mmol/L</option><option value="0.5">0.50 mmol/L</option><option value="1">1.00 mmol/L</option><option value="2">2.00 mmol/L</option></select>
+                </label>
+              </div>
+              <div class="formation-swatch" id="formationSwatch" aria-hidden="true"></div>
+              <p>تزداد شدة اللون التوضيحي بزيادة كمية المعقّد. اللون ليس طيفًا حقيقيًا ولا دليلًا وحيدًا على الهوية.</p>
+              <div class="lab-actions">
+                <button class="primary-button" id="measureFormation" type="button">قِس القراءة عند الاتزان</button>
+                <button class="stage-tab" id="resetFormation" type="button">أعد النموذج إلى البداية</button>
+              </div>
+              <p id="formationStatus" role="status"></p>
+              <div class="lab-readouts">
+                <div><span>المعقّد <bdi>ML</bdi></span><strong id="formationBound" dir="ltr">—</strong></div>
+                <div><span>الفلز الحر <bdi>M</bdi></span><strong id="formationFreeMetal" dir="ltr">—</strong></div>
+                <div><span>الليغاند الحر <bdi>L</bdi></span><strong id="formationFreeLigand" dir="ltr">—</strong></div>
+                <div><span>الامتصاصية <bdi>A</bdi> بلا وحدة</span><strong id="formationAbsorbance" dir="ltr">—</strong></div>
+                <div><span>الضوء النافذ</span><strong id="formationTransmittance" dir="ltr">—</strong></div>
+              </div>
+              <p>في هذا النموذج، تركيز الفلز الكلي <bdi>1.00 mmol/L</bdi> وثابت التكوّن بدلالة التركيز <bdi>2.00 L/mmol</bdi>. يفترض النموذج أن <bdi>ML</bdi> وحده يمتص عند الطول المختار افتراضيًا، بطول مسار <bdi>1 cm</bdi> ومعامل <bdi>1.00 L·mmol⁻¹·cm⁻¹</bdi>. جميع القيم التعليمية مختارة، لا مستخرجة من بيانات مادة. لا نحاكي زمن التكوّن أو الحموضة أو التداخلات.</p>
+              <p>احفظ القراءة من الدفتر وهذا القسم مفتوح بعد القياس، ثم قارنها بقراءة أخرى. لا يغيّر قياس هذا النشاط طاولة المطياف أو التجربة البنيوية.</p>
+              <p><a href="https://doi.org/10.1351/goldbook.F02485" target="_blank" rel="noopener noreferrer">ثابت التكوّن في IUPAC</a> · <a href="https://doi.org/10.1351/goldbook.B00626" target="_blank" rel="noopener noreferrer">قانون بير–لامبرت</a></p>
+            </details>
           </div>
           <section class="lab-notebook lab-workspace" id="labNotebook" aria-labelledby="notebookTitle">
             <h2 class="lab-workspace-title" id="notebookTitle">دفتر المختبر</h2>
