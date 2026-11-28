@@ -131,10 +131,12 @@
 
   function captureReadings(mode) {
     const unknown = mode === "titration" && document.getElementById("labUnknownSample")?.checked;
+    const observing = mode === "titration" && document.getElementById("titrationObserve")?.checked;
+    const exploratoryFields = ["phValue","labEquivalence","titrationState"];
     const trials = unknown ? document.querySelectorAll("#labTrialRows tr") : [];
     const singleOnlyFields = ["volumeValue", "phValue", "titrationState", "labColorValue"];
     const readings = experimentReadings[mode].filter(([,id]) =>
-      (!unknown || id !== "labEquivalence") && (!trials.length || !singleOnlyFields.includes(id))
+      (!unknown || id !== "labEquivalence") && (!observing || !exploratoryFields.includes(id)) && (!trials.length || !singleOnlyFields.includes(id))
     ).map(function([label, id, unit]){
       const value = readField(id);
       return {label, value: unit ? value + " " + unit : value};
@@ -371,6 +373,7 @@
       const formationReadings = mode === "coordination" ? formationActivity.notebookReadings() : null;
       const readings = calibrationReadings || formationReadings || captureReadings(mode);
       if (mode === "chromatography") readings.push(...chromPolarity.notebookReadings());
+      if (mode === "titration") readings.push(...titrationBench.notebookReadings());
       const record = {
         experiment: mode,
         title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" :

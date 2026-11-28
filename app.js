@@ -136,6 +136,14 @@ document.addEventListener("click",function(event){
     if (view === "courses") renderCourseMap();
     if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
+    if (target.hasAttribute("data-open-titration-observe")) {
+      titrationBench.enable();
+      requestAnimationFrame(() => {
+        const input = $("#titrationObserve");
+        input.focus({preventScroll:true});
+        input.scrollIntoView({block:"center",behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-formation")) {
       $("#formationActivity").open = true;
       requestAnimationFrame(() => {
@@ -262,7 +270,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "formation" ? " data-open-formation" :
+  const activityAttribute = lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
+    lesson.practice?.activity === "formation" ? " data-open-formation" :
     lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
     lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
     lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
@@ -1907,4 +1916,80 @@ function filterExperimentCatalog(entries, query, category) {
     focus($("#notebookTitle"));
   });
   render();
+})();
+
+
+// BEGIN burette math
+function simulatedBuretteReading(added) {
+  if (!Number.isFinite(added) || added < 0 || added > 50) return null;
+  const reading = Math.round(added*1000) / 1000;
+  return {reading, remaining:50-reading, scalePosition:(reading/50)*100};
+}
+// END burette math
+
+const titrationBench = (function(){
+  const toggle = $("#titrationObserve");
+  const bench = $("#titrationExperiment");
+  const rows = $("#titrationEvidenceRows");
+  const capture = $("#titrationRecordObservation");
+  const status = $("#titrationEvidenceStatus");
+  const volumeValue = $("#volumeValue");
+  const observations = [];
+  const limit = 12;
+  const current = () => simulatedBuretteReading(Number(labVolume.value));
+  const format = n => n.toFixed(3) + " mL";
+  function syncInstrument() {
+    const reading = current();
+    $("#titrationDial").textContent = reading ? reading.reading.toFixed(3) : "—";
+    const level = reading?.scalePosition ?? 0;
+    $("#titrationMeniscus").style.top = level+"%";
+    $("#titrationBuretteLiquid").style.height = 100-level+"%";
+    capture.disabled = !reading || observations.length>=limit || observations.at(-1)?.reading===reading.reading;
+  }
+  function renderRows() {
+    rows.replaceChildren(...observations.map(({reading,color})=>{
+      const item=document.createElement("li");
+      const value=document.createElement("bdi");
+      value.textContent=format(reading);
+      item.append(value, " · "+color);
+      return item;
+    }));
+    syncInstrument();
+  }
+  function reset() {
+    observations.length = 0;
+    status.textContent = "ابدأ بتثبيت قراءة البداية، ثم سجّل التغيّرات التي تلاحظها.";
+    renderRows();
+  }
+  function setMode() {
+    bench.classList.toggle("titration-observing",toggle.checked);
+    $("#titrationEvidence").hidden=!toggle.checked;
+  }
+  toggle.addEventListener("change",setMode);
+  capture.addEventListener("click",()=>{
+    const reading=current();
+    if(!toggle.checked || !reading || capture.disabled) return;
+    observations.push({reading:reading.reading,color:$("#labColorValue").textContent});
+    renderRows();
+    status.textContent=observations.length>=limit ? "بلغت حدّ 12 قراءة. احفظ السجل قبل بدء محاولة جديدة." :
+      "سُجّلت قراءة: "+format(reading.reading)+".";
+  });
+  labVolume.addEventListener("input",()=>{
+    if (observations.at(-1)?.reading > Number(labVolume.value)) reset();
+  });
+  for(const control of titrationSetup)control.addEventListener("change",reset);
+  $("#resetLab").addEventListener("click",reset);
+  $("#labAddTrial").addEventListener("click",reset);
+  // Observe the existing rendered volume; do not hook into the chemistry model.
+  new MutationObserver(syncInstrument).observe(volumeValue,{childList:true,characterData:true,subtree:true});
+  reset();
+  setMode();
+  return {
+    enable() {toggle.checked=true;setMode();},
+    notebookReadings() {
+      return toggle.checked ? observations.map(({reading,color},i)=>({
+        label:"رصد السحّاحة "+(i+1),value:format(reading)+" · "+color
+      })) : [];
+    }
+  };
 })();
