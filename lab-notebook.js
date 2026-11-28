@@ -42,7 +42,8 @@
       ["الزمن المحاكى", "equilibriumTime"], ["مجموع المادتين", "equilibriumTotal"],
       ["كمية A", "equilibriumAmountA"], ["كمية B", "equilibriumAmountB"],
       ["سرعة A → B", "equilibriumForward"], ["سرعة B → A", "equilibriumReverse"],
-      ["حالة المزيج", "equilibriumState"]
+      ["صافي سرعة تكوّن B", "equilibriumNet"], ["حاصل التفاعل Q", "equilibriumQuotient"],
+      ["ثابت الاتزان K", "equilibriumConstant"], ["حالة المزيج", "equilibriumState"]
     ],
     kinetics: [
       ["زمن الوعاءين", "kineticsTime"], ["حرارة الوعاء الأول", "kineticsTempA"],
@@ -71,7 +72,7 @@
       ["chromDistanceValue", "cm"],
       ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]
     ],
-    equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
+    equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"], ["equilibriumNet", "mmol/s"], ["equilibriumQuotient", ""]],
     kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
     galvanic: [["cellVoltage", "V"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
