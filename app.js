@@ -57,7 +57,7 @@ function position(z) {
   if (z >= 89 && z <= 103) return {row:9,group:z-86,period:7};
   return {row:7,group:z-100,period:7};
 }
-const navNames = {home:"الرئيسية",courses:"المراحل والمواد",periodic:"الجدول الدوري",lab:"المختبر الافتراضي",quiz:"الاختبارات",about:"عن المنصة"};
+const navNames = {home:"الرئيسية",courses:"المراحل والمواد",periodic:"الجدول الدوري",lab:"المختبر الافتراضي",about:"عن المنصة"};
 let selectedYear = 1;
 let toastTimer;
 const $ = function(selector,root) { return (root || document).querySelector(selector); };
@@ -190,7 +190,6 @@ function lessonMarkup(lesson) {
     '<h3>شرح المفهوم</h3><p>'+escapeHtml(lesson.explanation)+'</p>'+
     formula+
     '<figure class="lesson-diagram"><figcaption>مخطط الفكرة</figcaption><ol>'+lessonList(lesson.diagram)+'</ol></figure>'+
-    '<h3>مثال محلول</h3><p>'+escapeHtml(lesson.question)+'</p><ol>'+lessonList(lesson.steps)+'</ol>'+
     practice+'<h3>المراجع العلمية</h3><ul>'+references+'</ul></article>';
 }
 
@@ -283,58 +282,3 @@ function updateLab() {
 }
 volume.addEventListener("input",updateLab);
 updateLab();
-
-const questionBank=[
-  {q:"ما الجسيم الذي يحدد هوية العنصر الكيميائي؟",options:["عدد البروتونات","عدد النيوترونات","عدد الإلكترونات فقط","عدد مستويات الطاقة"],answer:0,why:"هوية العنصر يحددها العدد الذري، أي عدد البروتونات في النواة."},
-  {q:"ما وحدة قياس كمية المادة في النظام الدولي؟",options:["الغرام","المول","اللتر","الكلفن"],answer:1,why:"المول هو وحدة النظام الدولي لكمية المادة."},
-  {q:"أي رمز يمثل عنصر الصوديوم؟",options:["S","So","Na","N"],answer:2,why:"رمز الصوديوم هو Na، مشتق من اسمه اللاتيني Natrium."},
-  {q:"أي رابطة تنشأ غالبًا من مشاركة أزواج إلكترونية؟",options:["أيونية","تساهمية","فلزية","هيدروجينية فقط"],answer:1,why:"الرابطة التساهمية تنتج من مشاركة ذرتين زوجًا أو أكثر من الإلكترونات."},
-  {q:"عند نقطة التكافؤ في معايرة حمض قوي بقاعدة قوية عند 25°م، تكون قيمة pH قريبة من:",options:["1","5","7","13"],answer:2,why:"في نموذج حمض قوي وقاعدة قوية تتساوى مولات الحمض والقاعدة عند التكافؤ ويكون pH قريبًا من 7."},
-  {q:"ما عدد الذري للحديد Fe؟",options:["24","26","28","30"],answer:1,why:"العدد الذري للحديد هو 26."},
-  {q:"ما اسم الطريقة التي تفصل مكونات الخليط بحسب اختلاف انجذابها لطورين؟",options:["المعايرة","الكروماتوغرافيا","التسامي فقط","التبلور"],answer:1,why:"تعتمد الكروماتوغرافيا على اختلاف توزع مكونات الخليط بين طور متحرك وطور ثابت."},
-  {q:"ما الجسيم ذو الشحنة السالبة في الذرة؟",options:["البروتون","النيوترون","الإلكترون","النواة"],answer:2,why:"الإلكترون يحمل شحنة سالبة."},
-  {q:"أي صيغة تمثل الماء؟",options:["H₂O","HO₂","H₂O₂","OH"],answer:0,why:"يتكون جزيء الماء من ذرتي هيدروجين وذرة أكسجين."},
-  {q:"أي أداة تستخدم عادة لإضافة حجم معلوم بدقة في المعايرة؟",options:["السحاحة","الكأس الزجاجي","الملعقة","أنبوب الاختبار"],answer:0,why:"تسمح السحاحة بإضافة المحلول تدريجيًا وقراءة الحجم المصروف بدقة مناسبة."}
-];
-let quizQuestions=[];
-let questionIndex=0;
-let score=0;
-function startQuiz() {
-  quizQuestions=questionBank.slice().sort(function(){return Math.random()-0.5;}).slice(0,5);
-  questionIndex=0; score=0;
-  renderQuestion();
-}
-function renderQuestion() {
-  const area=$("#quizArea");
-  if(questionIndex>=quizQuestions.length) {
-    const percent=Math.round((score/quizQuestions.length)*100);
-    area.innerHTML='<div class="result-panel"><div class="result-ring">'+score+'/5</div><span class="section-kicker" style="justify-content:center">اكتمل التدريب</span><h3>'+(percent>=80?"أحسنت، أساسك قوي":"خطوة جيدة نحو فهم أعمق")+'</h3><p>أجبت إجابة صحيحة عن '+score+' من '+quizQuestions.length+' أسئلة. راجع التفسيرات ثم جرّب مرة أخرى.</p><button class="primary-button" id="restartQuiz">إعادة المحاولة <span>↻</span></button></div>';
-    $("#quizProgress").textContent="النتيجة "+score+" / 5";
-    $("#restartQuiz").addEventListener("click",startQuiz);
-    $(".mini-progress i").style.width="100%";
-    return;
-  }
-  const item=quizQuestions[questionIndex];
-  $("#quizProgress").textContent="السؤال "+(questionIndex+1)+" من "+quizQuestions.length;
-  $(".mini-progress i").style.width=(questionIndex/quizQuestions.length*100)+"%";
-  area.innerHTML='<article class="question-card"><div class="question-meta"><span>أساسيات الكيمياء</span><span>'+(questionIndex+1)+' / '+quizQuestions.length+'</span></div><h3>'+item.q+'</h3><div class="answer-list">'+item.options.map(function(option,index){return '<button class="answer-option" data-answer="'+index+'">'+option+'</button>';}).join("")+'</div><div class="answer-feedback" id="answerFeedback" aria-live="polite"></div><div class="question-next"><button id="nextQuestion" hidden>'+(questionIndex===quizQuestions.length-1?"عرض النتيجة":"السؤال التالي")+' ←</button></div></article>';
-  $$(".answer-option").forEach(function(button){
-    button.addEventListener("click",function(){
-      if(button.disabled) return;
-      const chosen=Number(button.dataset.answer);
-      $$(".answer-option").forEach(function(option){option.disabled=true;});
-      const correct=$('.answer-option[data-answer="'+item.answer+'"]');
-      correct.classList.add("correct");
-      if(chosen===item.answer) {
-        score++;
-        $("#answerFeedback").textContent="إجابة صحيحة. "+item.why;
-      } else {
-        button.classList.add("incorrect");
-        $("#answerFeedback").textContent="ليست الإجابة الصحيحة. "+item.why;
-      }
-      $("#nextQuestion").hidden=false;
-    });
-  });
-  $("#nextQuestion").addEventListener("click",function(){questionIndex++;renderQuestion();});
-}
-$("#startQuiz").addEventListener("click",startQuiz);
