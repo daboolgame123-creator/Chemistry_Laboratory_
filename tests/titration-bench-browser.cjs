@@ -37,6 +37,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE || "playwright");
    await act('[data-add-volume="0.001"]');
    assert.equal(await text("#titrationDial"),"18.401");
    assert.equal(await text("#labColorValue"),"وردي فاتح");
+   const instrumentClear=await loc(".titration-apparatus").evaluate(box=>
+     box.querySelector(".burette").getBoundingClientRect().bottom <= box.querySelector(".beaker").getBoundingClientRect().top+1);
+   assert.ok(instrumentClear,"vessel must not cover the scale");
    const level=await loc("#titrationMeniscus").evaluate(x=>parseFloat(x.style.top));
    assert.ok(Math.abs(level-36.802)<1e-9);
    await act("#titrationRecordObservation");

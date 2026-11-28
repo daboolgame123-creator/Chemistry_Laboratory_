@@ -548,6 +548,6 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .titration-observe-only, #titrationExperiment.titration-observing .titration-explore-only { display: none; }
 #titrationExperiment.titration-observing .titration-observe-only { display: inline; }
 @media (max-width: 550px) {
-  .titration-apparatus { height: 330px; }
-  .titration-apparatus .beaker-wrap { bottom: 67px; }
+  .titration-apparatus { height: 390px; }
+  .titration-apparatus .beaker-wrap { bottom: 95px; }
 }
