@@ -306,6 +306,7 @@
         formula: "Ca²⁺(aq) + CO₃²⁻(aq) → CaCO₃(s)",
         notation: "يشير (aq) إلى نوع مذاب في الماء، ويشير (s) إلى مادة صلبة.",
         diagram: ["أيونات مذابة", "تكوّن مركب قليل الذوبان", "ظهور راسب"],
+        practice: { view: "lab", experiment: "precipitation", label: "فتح تجربة الترسيب" },
         references: [{ title: "OpenStax Chemistry 2e · تفاعلات الترسيب (4.2)", url: referenceBook + "4-2-classifying-chemical-reactions" }]
       },
       "volumetric-analysis": {
@@ -318,7 +319,7 @@
         formula: "n = c × V",
         notation: "n كمية المادة بوحدة mol، وc التركيز بوحدة mol/L، وV الحجم بوحدة L.",
         diagram: ["حجم وتركيز معلومان", "حساب المولات عند التكافؤ", "حساب التركيز المجهول"],
-        practice: { view: "lab", label: "فتح محاكاة المعايرة" },
+        practice: { view: "lab", experiment: "titration", label: "فتح محاكاة المعايرة" },
         references: [
           { title: "OpenStax Chemistry 2e · التركيز المولي (3.3)", url: referenceBook + "3-3-molarity" },
           { title: "OpenStax Chemistry 2e · معايرات الحمض والقاعدة (14.7)", url: referenceBook + "14-7-acid-base-titrations" }

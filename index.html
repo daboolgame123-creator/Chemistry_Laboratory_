@@ -177,44 +177,84 @@
 
         <section class="view active" id="view-lab">
           <div class="page-intro">
-            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر الحمض والقاعدة والدليل، ثم أضف القاعدة وراقب لون المزيج ودرجة حموضته.</p></div>
+            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر تجربة، وأضف المحلول إلى الكأس، وراقب ما يتكوّن.</p></div>
             <div class="lab-status"><span class="status-pulse"></span> محاكاة تعليمية</div>
           </div>
-          <div class="lab-banner">
-            <span class="lab-banner-icon" aria-hidden="true">⚗</span>
-            <div><strong>خلط حمض قوي مع قاعدة قوية</strong><p>محاكاة مائية مبسّطة عند 25 °م، بحجم عينة ابتدائي 25 mL.</p></div>
+          <label class="lab-experiment-picker" for="labExperiment">
+            <span>التجربة</span>
+            <select id="labExperiment">
+              <option value="titration">تغيّر اللون · حمض وقاعدة</option>
+              <option value="precipitation">تكوّن راسب · كربونات الكالسيوم</option>
+              <option value="gas">تصاعد غاز · ثاني أكسيد الكربون</option>
+            </select>
+          </label>
+          <div id="titrationExperiment">
+            <div class="lab-banner">
+              <span class="lab-banner-icon" aria-hidden="true">⚗</span>
+              <div><strong>خلط حمض قوي مع قاعدة قوية</strong><p>محاكاة مائية مبسّطة عند 25 °م، بحجم عينة ابتدائي 25 mL.</p></div>
+            </div>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">طاولة التجربة</h2>
+                <div class="lab-settings">
+                  <label for="labAcid"><span>الحمض في الكأس</span><select id="labAcid"><option value="HCl">حمض الهيدروكلوريك (HCl)</option><option value="HBr">حمض الهيدروبروميك (HBr)</option></select></label>
+                  <label for="labBase"><span>القاعدة في السحاحة</span><select id="labBase"><option value="Na">هيدروكسيد الصوديوم (NaOH)</option><option value="K">هيدروكسيد البوتاسيوم (KOH)</option></select></label>
+                  <label for="labConcentration"><span>تركيز القاعدة</span><select id="labConcentration" dir="ltr"><option value="0.10">0.10 mol/L</option><option value="0.20">0.20 mol/L</option></select></label>
+                  <label for="labIndicator"><span>دليل اللون</span><select id="labIndicator"><option value="blue">أزرق البروموثيمول</option><option value="pink">الفينولفثالين</option><option value="none">بدون دليل</option></select></label>
+                </div>
+                <div class="apparatus">
+                  <div class="apparatus-label"><span>سحاحة</span><span id="labBuretteLabel" dir="ltr">NaOH · 0.10 M</span></div>
+                  <div class="burette" aria-hidden="true"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop" id="labDrop"></div></div>
+                  <div class="beaker-wrap"><div class="beaker" aria-hidden="true"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div></div><div class="beaker-base"></div><span class="sample-label" id="labSampleLabel" dir="ltr">HCl · 25 mL · 0.10 M</span></div>
+                  <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
+                </div>
+                <div class="lab-actions">
+                  <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
+                  <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
+                  <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.0</span> <small>mL</small></strong></div>
+                  <input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0" dir="ltr">
+                  <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.0 mL</bdi><span>50 mL</span></div>
+                </div>
+                <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="labEquation" dir="ltr">HCl + NaOH → NaCl + H₂O</p><p>يتفاعل مول واحد من الحمض مع مول واحد من القاعدة. ينشأ لون المزيج من الدليل المختار.</p></article>
+                <article class="observation-card"><h2>الملاحظة</h2><p id="observationText"></p><p id="labIndicatorNote"></p><a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">مرجع النموذج في OpenStax</a></article>
+              </aside>
+            </div>
           </div>
-          <div class="lab-layout">
-            <article class="lab-workspace">
-              <h2 class="lab-workspace-title">طاولة التجربة</h2>
-              <div class="lab-settings">
-                <label for="labAcid"><span>الحمض في الكأس</span><select id="labAcid"><option value="HCl">حمض الهيدروكلوريك (HCl)</option><option value="HBr">حمض الهيدروبروميك (HBr)</option></select></label>
-                <label for="labBase"><span>القاعدة في السحاحة</span><select id="labBase"><option value="Na">هيدروكسيد الصوديوم (NaOH)</option><option value="K">هيدروكسيد البوتاسيوم (KOH)</option></select></label>
-                <label for="labConcentration"><span>تركيز القاعدة</span><select id="labConcentration" dir="ltr"><option value="0.10">0.10 mol/L</option><option value="0.20">0.20 mol/L</option></select></label>
-                <label for="labIndicator"><span>دليل اللون</span><select id="labIndicator"><option value="blue">أزرق البروموثيمول</option><option value="pink">الفينولفثالين</option><option value="none">بدون دليل</option></select></label>
-              </div>
-              <div class="apparatus">
-                <div class="apparatus-label"><span>سحاحة</span><span id="labBuretteLabel" dir="ltr">NaOH · 0.10 M</span></div>
-                <div class="burette" aria-hidden="true"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop" id="labDrop"></div></div>
-                <div class="beaker-wrap"><div class="beaker" aria-hidden="true"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div></div><div class="beaker-base"></div><span class="sample-label" id="labSampleLabel" dir="ltr">HCl · 25 mL · 0.10 M</span></div>
-                <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
-              </div>
-              <div class="lab-actions">
-                <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
-                <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
-                <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
-              </div>
-              <div class="range-control">
-                <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.0</span> <small>mL</small></strong></div>
-                <input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0" dir="ltr">
-                <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.0 mL</bdi><span>50 mL</span></div>
-              </div>
-              <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
-            </article>
-            <aside class="lab-side">
-              <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="labEquation" dir="ltr">HCl + NaOH → NaCl + H₂O</p><p>يتفاعل مول واحد من الحمض مع مول واحد من القاعدة. ينشأ لون المزيج من الدليل المختار.</p></article>
-              <article class="observation-card"><h2>الملاحظة</h2><p id="observationText"></p><p id="labIndicatorNote"></p><a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">مرجع النموذج في OpenStax</a></article>
-            </aside>
+          <div id="productExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title" id="productTitle"></h2>
+                <p class="reaction-materials">في الكأس <strong id="productSample"></strong></p>
+                <p class="reaction-materials">المحلول المضاف <strong id="productReagent"></strong></p>
+                <div class="apparatus reaction-apparatus" aria-hidden="true">
+                  <div class="reactor-glass">
+                    <div class="reactor-fluid"></div>
+                    <div class="reactor-solid" id="precipitateLayer"></div>
+                    <div class="reactor-bubbles" id="productBubbles"><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <button type="button" class="primary-button" data-add-reagent="0.5">أضف <bdi>0.5 mmol</bdi></button>
+                  <button type="button" class="primary-button" data-add-reagent="1">أضف <bdi>1.0 mmol</bdi></button>
+                  <button type="button" class="stage-tab" id="resetProduct">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts" aria-live="polite">
+                  <div><span>الكمية المضافة</span><strong id="reagentAdded"></strong></div>
+                  <div><span>كمية الناتج التراكمية</span><strong id="productAmount"></strong></div>
+                  <div><span>الملاحظة</span><strong id="productAppearance"></strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="productEquation" dir="ltr"></p><p id="productExplanation"></p></article>
+                <article class="observation-card"><h2>النموذج</h2><p>تبدأ التجربة بكمية 2.0 mmol من المادة في الكأس. يعرض النموذج حسابًا نظريًا مبسطًا بنسبة مولية 1 إلى 1.</p><a id="productReference" target="_blank" rel="noopener noreferrer">مرجع التفاعل</a></article>
+              </aside>
+            </div>
           </div>
         </section>
 

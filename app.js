@@ -82,6 +82,7 @@ document.addEventListener("click",function(event){
   if (target) {
     const view = target.dataset.viewTarget;
     if (view === "courses") renderCourseMap();
+    if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
   }
 });
@@ -181,8 +182,11 @@ function lessonMarkup(lesson) {
   const formula = lesson.formula
     ? '<p class="lesson-formula" dir="ltr">'+escapeHtml(lesson.formula)+'</p><p>'+escapeHtml(lesson.notation)+'</p>'
     : "";
+  const experimentAttribute = lesson.practice?.experiment
+    ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
+    : "";
   const practice = lesson.practice
-    ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'">'+escapeHtml(lesson.practice.label)+'</button>'
+    ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'"'+experimentAttribute+'>'+escapeHtml(lesson.practice.label)+'</button>'
     : "";
   return '<article class="course-card lesson-card">'+
     '<h2>'+escapeHtml(lesson.title)+'</h2>'+
@@ -341,3 +345,107 @@ labAddButtons.forEach(function(button){
   });
 });
 updateLab();
+
+const experimentSelector = $("#labExperiment");
+const reagentButtons = $$("[data-add-reagent]");
+const initialReactant = 2;
+const reagentLimit = 4;
+const productBubbles = $("#productBubbles");
+const bubbles = $$("span", productBubbles);
+const productExperiments = {
+  precipitation: {
+    added: 0,
+    title: "ترسيب كربونات الكالسيوم",
+    sample: "كلوريد الكالسيوم (CaCl₂)",
+    reagent: "كربونات الصوديوم (Na₂CO₃)",
+    equation: "CaCl₂(aq) + Na₂CO₃(aq) → CaCO₃(s) + 2 NaCl(aq)",
+    explanation: "تتحد أيونات الكالسيوم والكربونات لتكوّن كربونات الكالسيوم الصلبة. يبقى الراسب الأبيض في الكأس.",
+    appearance: "راسب أبيض",
+    reference: "https://www.colorado.edu/lab/lecture-demo-manual/general-reactions/s130-chemical-rxns-precipitation-cacl2-na2co3-caco3"
+  },
+  gas: {
+    added: 0,
+    title: "تكوّن ثاني أكسيد الكربون",
+    sample: "حمض الأسيتيك (CH₃COOH)",
+    reagent: "بيكربونات الصوديوم (NaHCO₃)",
+    equation: "CH₃COOH(aq) + NaHCO₃(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)",
+    explanation: "ينطلق ثاني أكسيد الكربون في صورة فقاعات. تُظهر القراءة كمية الغاز الناتج منذ بدء التجربة.",
+    appearance: "تكوّن غاز CO₂",
+    reference: "https://www.acs.org/content/dam/acsorg/msc/downloads/chapter-6/lesson-2/ch6-l2-activity-sheet-answers.pdf"
+  }
+};
+
+function stopBubbles() {
+  bubbles.forEach(function(bubble){
+    bubble.getAnimations().forEach(function(animation){animation.cancel();});
+  });
+  productBubbles.classList.remove("bubbles-still");
+}
+
+function showBubbles() {
+  stopBubbles();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    productBubbles.classList.add("bubbles-still");
+    return;
+  }
+  bubbles.forEach(function(bubble, index){
+    bubble.animate([
+      {opacity: 0, transform: "translateY(0) scale(.6)"},
+      {opacity: 1, offset: .3},
+      {opacity: 0, transform: "translateY(-82px) scale(1.12)"}
+    ], {duration: 1050, delay: index * 110});
+  });
+}
+
+function updateProductExperiment() {
+  const mode = experimentSelector.value;
+  const experiment = productExperiments[mode];
+  if (!experiment) return;
+
+  const quantity = Math.min(experiment.added, initialReactant);
+  $("#productTitle").textContent = experiment.title;
+  $("#productSample").textContent = experiment.sample;
+  $("#productReagent").textContent = experiment.reagent;
+  $("#productEquation").textContent = experiment.equation;
+  $("#productExplanation").textContent = experiment.explanation;
+  $("#productReference").href = experiment.reference;
+  $("#reagentAdded").textContent = experiment.added.toFixed(1) + " mmol";
+  $("#productAmount").textContent = quantity.toFixed(1) + " mmol";
+  const addedInExcess = experiment.added > initialReactant;
+  $("#productAppearance").textContent = quantity === 0 ? "بلا تغيّر" :
+    experiment.appearance + (addedInExcess ? " · فائض من المحلول المضاف" : "");
+  const precipitate = $("#precipitateLayer");
+  precipitate.style.height = mode === "precipitation" ? quantity / initialReactant * 38 + "%" : "0";
+  reagentButtons.forEach(function(button){button.disabled = experiment.added >= reagentLimit;});
+}
+
+function selectLabExperiment(name) {
+  experimentSelector.value = name;
+  const isTitration = name === "titration";
+  $("#titrationExperiment").hidden = !isTitration;
+  $("#productExperiment").hidden = isTitration;
+  stopBubbles();
+  updateProductExperiment();
+}
+
+experimentSelector.addEventListener("change", function(){selectLabExperiment(experimentSelector.value);});
+
+reagentButtons.forEach(function(button){
+  button.addEventListener("click", function(){
+    const mode = experimentSelector.value;
+    const experiment = productExperiments[mode];
+    const canProduce = experiment.added < initialReactant;
+    experiment.added = Math.min(experiment.added + Number(button.dataset.addReagent), reagentLimit);
+    updateProductExperiment();
+    if (mode === "gas") {
+      if (canProduce) showBubbles();
+      else stopBubbles();
+    }
+  });
+});
+
+$("#resetProduct").addEventListener("click", function(){
+  productExperiments[experimentSelector.value].added = 0;
+  stopBubbles();
+  updateProductExperiment();
+});

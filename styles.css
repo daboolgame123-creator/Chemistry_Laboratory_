@@ -246,3 +246,20 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 #view-lab .observation-card p { min-height: 0; }
 @media (max-width: 480px) { .lab-settings { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #view-lab .liquid { transition: none; } }
+
+.lab-experiment-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-bottom: 14px; color: #315966; font-size: 14px; font-weight: 700; }
+.lab-experiment-picker select { max-width: 100%; min-height: 42px; padding: 6px 10px; color: #285560; background: #fff; border: 1px solid #b9d4ce; border-radius: 8px; font: inherit; }
+.lab-experiment-picker select:focus-visible { outline: 2px solid #176a62; outline-offset: 2px; }
+.reaction-materials { margin: 6px 0; color: #486973; font-size: 13px; }
+.reaction-materials strong { margin-inline-start: 6px; }
+.reaction-apparatus { display: grid; place-items: center; height: 216px; background: radial-gradient(ellipse at 50% 40%, #284e59, #19353f); }
+.reactor-glass { position: relative; isolation: isolate; width: 124px; height: 137px; overflow: hidden; border: 2px solid #a6c9ce; border-top: 0; border-radius: 2px 2px 17px 17px; box-shadow: inset 9px 0 0 #d7e8ea24; }
+.reactor-fluid { position: absolute; inset: 38% 0 0; background: #b5dde14f; border-top: 1px solid #e5f6f6a8; }
+.reactor-solid { position: absolute; inset: auto 0 0; height: 0; background: linear-gradient(#fffefd, #cfdfde); transition: height .35s ease; }
+.reactor-bubbles span { position: absolute; bottom: 12px; left: 15%; width: 11px; height: 11px; border: 1px solid #e5fafc; border-radius: 50%; opacity: 0; box-shadow: inset 1px 1px 2px #e5fafc80; }
+.reactor-bubbles span:nth-child(2) { left: 30%; bottom: 23px; width: 8px; height: 8px; }
+.reactor-bubbles span:nth-child(3) { left: 44%; bottom: 17px; width: 14px; height: 14px; }
+.reactor-bubbles span:nth-child(4) { left: 61%; bottom: 34px; width: 9px; height: 9px; }
+.reactor-bubbles span:nth-child(5) { left: 73%; bottom: 18px; }
+.reactor-bubbles.bubbles-still span { opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .reactor-solid { transition: none; } }
