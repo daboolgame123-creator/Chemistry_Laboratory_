@@ -256,6 +256,16 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .reactor-glass { position: relative; isolation: isolate; width: 124px; height: 137px; overflow: hidden; border: 2px solid #a6c9ce; border-top: 0; border-radius: 2px 2px 17px 17px; box-shadow: inset 9px 0 0 #d7e8ea24; }
 .dilution-fluid.reactor-fluid { top: auto; background: rgb(86 199 232 / var(--dilution-tint, .5)); }
 .reactor-fluid { position: absolute; inset: 38% 0 0; background: #b5dde14f; border-top: 1px solid #e5f6f6a8; }
+.calorimetry-station { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .35rem; padding: .65rem; }
+.calorimetry-cup { display: grid; justify-items: center; gap: .5rem; color: #f2f8f8; }
+.calorimetry-cup .reactor-glass { inline-size: min(62px, 100%); block-size: 100px; }
+.calorimetry-cup .reactor-fluid { top: auto; height: var(--cal-fill); }
+.cal-fluid-hot { background: #e6a176; }
+.cal-fluid-cold { background: #70aed1; }
+.cal-mix .reactor-fluid { background: var(--cal-mix-color, #b2a08d); }
+.cal-mix .reactor-fluid, .calorimetry-station.is-mixed :is(.cal-fluid-hot,.cal-fluid-cold) { visibility: hidden; }
+.calorimetry-station.is-mixed .cal-mix .reactor-fluid { visibility: visible; }
+#calPrediction { box-sizing: border-box; max-inline-size: 100%; min-inline-size: 0; }
 .gravimetry-station { height: auto; min-height: 216px; padding: .75rem; gap: .5rem; }
 .gravimetry-station .reactor-fluid, .gravimetry-solid { display: none; }
 .gravimetry-station:is([data-stage="2"], [data-stage="3"]) .reactor-fluid { display: block; }

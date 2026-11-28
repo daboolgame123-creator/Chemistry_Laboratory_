@@ -549,6 +549,7 @@ function selectLabExperiment(name) {
   $("#dilutionExperiment").hidden = name !== "dilution";
   $("#qualitativeExperiment").hidden = name !== "qualitative";
   $("#gravimetryExperiment").hidden = name !== "gravimetry";
+  $("#calorimetryExperiment").hidden = name !== "calorimetry";
   stopBubbles();
   updateProductExperiment();
 }
@@ -1162,3 +1163,70 @@ $("#resetGravimetry").addEventListener("click", function(){
   gravSample.focus();
 });
 renderGravimetry();
+
+const calHotMass = $("#calHotMass");
+const calColdMass = $("#calColdMass");
+const calHotTemp = $("#calHotTemp");
+const calColdTemp = $("#calColdTemp");
+const calVesselCapacity = $("#calVesselCapacity");
+const calPrediction = $("#calPrediction");
+const calControls = [calHotMass, calColdMass, calHotTemp, calColdTemp, calVesselCapacity];
+const calWaterSpecificHeat = 4.184;
+let calResult = null;
+
+function calorimetryBalance(hotMass, coldMass, hotTemp, coldTemp, vesselCapacity) {
+  const hotCapacity = hotMass * calWaterSpecificHeat;
+  const coldCapacity = coldMass * calWaterSpecificHeat;
+  const t = coldTemp + (hotTemp - coldTemp) * hotCapacity / (hotCapacity + coldCapacity + vesselCapacity);
+  return {t, hot: hotCapacity * (t - hotTemp), cold: coldCapacity * (t - coldTemp), vessel: vesselCapacity * (t - coldTemp)};
+}
+
+function formatCalorimetry(value, unit, signed = false) {
+  const amount = Number(value.toFixed(2));
+  return (signed && amount > 0 ? "+" : "") + amount.toFixed(2) + " " + unit;
+}
+
+function renderCalorimetry() {
+  const mixed = calResult !== null;
+  const [hotMass, coldMass, , coldTemp] = calControls.map(control => Number(control.value));
+  const station = $("#calStation");
+  station.classList.toggle("is-mixed", mixed);
+  station.style.setProperty("--cal-mix-color", "hsl(" + (215 - (mixed ? calResult.t : coldTemp) * 2.5) + " 65% 65%)");
+  station.querySelector(".cal-fluid-hot").style.setProperty("--cal-fill", hotMass / 3 + "%");
+  station.querySelector(".cal-fluid-cold").style.setProperty("--cal-fill", coldMass / 3 + "%");
+  station.querySelector(".cal-mix .reactor-fluid").style.setProperty("--cal-fill", (hotMass+coldMass) / 3 + "%");
+  for (const control of [...calControls, calPrediction]) control.disabled = mixed;
+  $("#calMix").disabled = mixed;
+  const predicted = mixed && calResult.prediction !== null;
+  const readings = mixed ? {
+    calFinalTemp: formatCalorimetry(calResult.t, "°C"),
+    calRecordedPrediction: predicted ? formatCalorimetry(calResult.prediction, "°C") : "—",
+    calPredictionDelta: predicted ? formatCalorimetry(calResult.t-calResult.prediction, "°C", true) : "—",
+    calQHot: formatCalorimetry(calResult.hot, "J", true),
+    calQCold: formatCalorimetry(calResult.cold, "J", true),
+    calQVessel: formatCalorimetry(calResult.vessel, "J", true),
+    calQTotal: formatCalorimetry(calResult.hot + calResult.cold + calResult.vessel, "J", true)
+  } : {};
+  for (const id of ["calFinalTemp","calRecordedPrediction","calPredictionDelta","calQHot","calQCold","calQVessel","calQTotal"]) {
+    $("#" + id).textContent = readings[id] ?? "—";
+  }
+  $("#calStatus").textContent = mixed
+    ? "بلغ المزيج الاتزان الحراري. احفظ القياس في الدفتر قبل بدء قياس آخر."
+    : "العيّنتان منفصلتان. اضبط القيم ثم امزجهما.";
+}
+
+calControls.forEach(control => control.addEventListener("change", renderCalorimetry));
+$("#calMix").addEventListener("click", function(){
+  if (calResult || !calPrediction.reportValidity()) return;
+  calResult = calorimetryBalance(...calControls.map(control => Number(control.value)));
+  calResult.prediction = calPrediction.value === "" ? null : Number(calPrediction.value);
+  renderCalorimetry();
+  $("#calStatus").focus();
+});
+$("#resetCalorimetry").addEventListener("click", function(){
+  calResult = null;
+  calPrediction.value = "";
+  renderCalorimetry();
+  calHotMass.focus();
+});
+renderCalorimetry();

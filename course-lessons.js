@@ -133,7 +133,9 @@
         formula: "q = mcΔT     |     ΔT = T(final) − T(initial)",
         notation: "q كمية الحرارة بوحدة J، وm الكتلة بوحدة g، وc السعة الحرارية النوعية بوحدة J/(g·°C)، وΔT فرق درجة الحرارة بوحدة °C.",
         diagram: ["احسب فرق درجة الحرارة", "اضرب في الكتلة والسعة الحرارية النوعية", "فسّر إشارة النتيجة"],
-        references: [{ title: "OpenStax Chemistry 2e · أساسيات الطاقة (5.1)", url: referenceBook + "5-1-energy-basics" }]
+        practice: { view: "lab", experiment: "calorimetry", label: "افتح تجربة المسعر الافتراضي" },
+        references: [{ title: "OpenStax Chemistry 2e · أساسيات الطاقة (5.1)", url: referenceBook + "5-1-energy-basics" },
+          { title: "OpenStax Chemistry 2e · القياس الحراري (5.2)", url: referenceBook + "5-2-calorimetry" }]
       },
       "precipitation-gravimetry": {
         title: "حساب كمية المادة بالتحليل الوزني بالترسيب",
