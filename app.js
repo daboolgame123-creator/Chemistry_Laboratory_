@@ -115,7 +115,12 @@ function showView(name) {
   const moveViewFocus = currentView?.id !== "view-"+name && currentView?.contains(document.activeElement);
   $$(".view").forEach(function(view){view.classList.toggle("active",view.id === "view-"+name);});
   const navSection = name === "course-detail" ? "courses" : name;
-  $$(".nav-link[data-view-target]").forEach(function(link){link.classList.toggle("active",link.dataset.viewTarget === navSection);});
+  $$(".nav-link[data-view-target]").forEach(function(link){
+    const isCurrent = link.dataset.viewTarget === navSection;
+    link.classList.toggle("active",isCurrent);
+    if (isCurrent) link.setAttribute("aria-current","page");
+    else link.removeAttribute("aria-current");
+  });
   const pageTitle = $("#pageTitle");
   pageTitle.textContent = navNames[navSection] || "مساحة الطالب";
   const moveDrawerFocus = drawerViewport.matches && sidebar.contains(document.activeElement);
@@ -1807,4 +1812,99 @@ const formationActivity = (function(){
       ];
     }
   };
+})();
+
+
+// BEGIN experiment catalog filter
+function normalizeExperimentSearch(value) {
+  return value.normalize("NFKD").toLowerCase().replace(/\p{M}/gu,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ـ/g,"")
+    .replace(/[^\p{L}\p{N}]+/gu," ").trim();
+}
+function filterExperimentCatalog(entries, query, category) {
+  const words = normalizeExperimentSearch(query).split(" ").filter(Boolean);
+  return entries.filter(entry => {
+    if (category && entry.category !== category) return false;
+    const text = normalizeExperimentSearch(entry.title+" "+entry.description+" "+entry.aliases);
+    return words.every(word => text.includes(word));
+  });
+}
+// END experiment catalog filter
+
+(function setupExperimentCatalog(){
+  const catalog = $("#experimentCatalog");
+  const search = $("#experimentSearch");
+  const category = $("#experimentCategory");
+  const list = $("#experimentCards");
+  const status = $("#experimentCatalogStatus");
+  const domains = {solutions:"المحاليل والتفاعلات",analysis:"القياس والفصل",physical:"الطاقة والاتزان"};
+  const info = {
+    titration:["solutions","تابع تغيّر اللون ودرجة الحموضة قرب التكافؤ.","معايرة حمض قاعدة pH"],
+    precipitation:["solutions","راقب ظهور الراسب وحدِّد المادة المحدِّدة للتفاعل.","راسب كربونات"],
+    gas:["solutions","راقب الفقاعات واحسب كمية الغاز المتوقعة في النموذج.","غاز فقاعات ثاني اكسيد الكربون"],
+    chromatography:["analysis","قارن مواضع البقع عند تغيير الطور المتحرك.","كروماتوغرافيا قطبية فصل rf"],
+    equilibrium:["physical","غيّر المزيج وقارن اتجاه التفاعل بالاتزان.","اتزان Q K توازن"],
+    kinetics:["physical","قارن زمن النصف عند تغيير درجة الحرارة.","حركية سرعة أرهينيوس"],
+    galvanic:["physical","بدّل الأقطاب وتابع إشارة الجهد.","خلية فولتميتر مصعد مهبط كهربائية"],
+    spectroscopy:["analysis","قس الامتصاص وابنِ خط معايرة لعينة مجهولة.","مطياف بير لامبرت معايرة UV Vis"],
+    dilution:["solutions","أضف الماء وراقب تغير التركيز مع ثبات كمية المذاب.","تخفيف محلول تركيز"],
+    qualitative:["analysis","قارن استجابة العينة والمراجع في خانات مستقلة.","نوعي ايونات راسب مجهولة"],
+    gravimetry:["analysis","قارن تقدير الكالسيوم من كتلة الراسب الجاف.","وزني ميزان كتلة كالسيوم"],
+    calorimetry:["physical","قس أثر كتلة الماء وسعة الوعاء في الاتزان الحراري.","مسعر حرارة طاقة"],
+    coordination:["solutions","قارن الروابط وقس إشارة امتصاص معقّد افتراضي.","تناسقية معقد ليغاند ارتباط"]
+  };
+  const entries = Array.from(experimentSelector.options, option => {
+    const [category,description,aliases] = info[option.value] || ["","",""];
+    return {mode:option.value,title:option.textContent.trim(),category,description,aliases};
+  });
+  const focus = element => {
+    element.focus({preventScroll:true});
+    element.scrollIntoView({block:"start",behavior:"instant"});
+  };
+  function render() {
+    const found = filterExperimentCatalog(entries,search.value,category.value);
+    const description = found.length
+      ? arabicDigits(found.length)+" من "+arabicDigits(entries.length)+" تجربة"
+      : "لا توجد تجارب مطابقة. غيّر البحث أو امسح الفلاتر.";
+    if(status.textContent!==description) status.textContent=description;
+    $("#clearExperimentFilters").disabled = !search.value && !category.value;
+    list.replaceChildren(...found.map(entry => {
+      const li = document.createElement("li");
+      const tag = document.createElement("span");
+      tag.className = "experiment-domain";
+      tag.textContent = domains[entry.category] || "مختبر";
+      const title = document.createElement("h3");
+      title.textContent = entry.title;
+      const body = document.createElement("p");
+      body.textContent = entry.description;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "experiment-open";
+      button.dataset.catalogMode = entry.mode;
+      button.textContent = "افتح التجربة ←";
+      button.setAttribute("aria-label","افتح: "+entry.title);
+      li.append(tag,title,body,button);
+      return li;
+    }));
+  }
+  $("#openExperimentCatalog").addEventListener("click",()=>{catalog.open=true;focus(search);});
+  search.addEventListener("input",render);
+  category.addEventListener("change",render);
+  $("#clearExperimentFilters").addEventListener("click",()=>{
+    search.value=category.value="";
+    render();
+    focus(search);
+  });
+  list.addEventListener("click",event=>{
+    const button = event.target.closest("[data-catalog-mode]");
+    if (!button || !entries.some(x=>x.mode===button.dataset.catalogMode)) return;
+    selectLabExperiment(button.dataset.catalogMode);
+    catalog.open=false;
+    focus($("#labBenchTitle"));
+  });
+  $(".notebook-link").addEventListener("click",event=>{
+    event.preventDefault();
+    focus($("#notebookTitle"));
+  });
+  render();
 })();
