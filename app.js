@@ -729,6 +729,10 @@ const cellMetals = {
   Mg: {potential: -2.372, color: "#c2c6ce"}
 };
 
+function formatCellMeter(voltage) {
+  return (voltage > 0 ? "+" : "") + voltage.toFixed(2) + " V";
+}
+
 function renderCell() {
   const left = cellLeft.value;
   const right = cellRight.value;
@@ -747,11 +751,15 @@ function renderCell() {
   $("#cellLeftRod").style.backgroundColor = cellMetals[left].color;
   $("#cellRightRod").style.backgroundColor = cellMetals[right].color;
   $("#cellBridgeDiagram").classList.toggle("is-connected", connected);
-  const prefix = voltage > 0 ? "+" : "";
-  $("#cellVoltage").textContent = connected ? prefix + voltage.toFixed(2) + " V" : "—";
+  const meter = connected ? formatCellMeter(voltage) : "—";
+  const standard = connected ? Math.abs(voltage).toFixed(4) + " V" : "—";
+  $("#cellVoltage").textContent = meter;
+  $("#cellCompareCurrent").textContent = meter;
+  $("#cellCompareSwapped").textContent = connected ? formatCellMeter(-voltage) : "—";
+  $("#cellCompareStandard").textContent = standard;
   $("#cellLeftPotential").textContent = (leftPotential > 0 ? "+" : "") + leftPotential.toFixed(4) + " V";
   $("#cellRightPotential").textContent = (rightPotential > 0 ? "+" : "") + rightPotential.toFixed(4) + " V";
-  $("#cellStandardVoltage").textContent = connected ? Math.abs(voltage).toFixed(4) + " V" : "—";
+  $("#cellStandardVoltage").textContent = standard;
   $("#cellAnode").textContent = hasReaction ? anode : "—";
   $("#cellCathode").textContent = hasReaction ? cathode : "—";
   $("#cellElectronDirection").textContent = hasReaction ? anode + " → " + cathode : "—";
