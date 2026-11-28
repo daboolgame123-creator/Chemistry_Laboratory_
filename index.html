@@ -28,7 +28,7 @@
 
       <p class="nav-label">مساحة التعلم</p>
       <nav class="main-nav" aria-label="التنقل الرئيسي">
-        <button class="nav-link active" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
+        <button class="nav-link active" aria-current="page" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
         <button class="nav-link" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
         <button class="nav-link" data-view-target="courses"><span class="nav-icon">▤</span><span>المراحل والمواد</span></button>
         <button class="nav-link" data-view-target="periodic"><span class="nav-icon">▦</span><span>الجدول الدوري</span><span class="nav-badge">118</span></button>
@@ -177,10 +177,39 @@
         </section>
 
         <section class="view active" id="view-lab">
-          <div class="page-intro">
-            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر تجربة، وأضف المحلول إلى الكأس، وراقب ما يتكوّن.</p></div>
-            <a class="stage-tab notebook-link" href="#labNotebook">دفتر المختبر</a>
-          </div>
+          <header class="lab-studio" aria-labelledby="labStudioTitle">
+            <div class="lab-studio-copy">
+              <p class="lab-studio-kicker"><span aria-hidden="true">●</span> مساحة الطالب · مختبر الكيمياء العراقي</p>
+              <h1 id="labStudioTitle">المختبر الافتراضي</h1>
+              <p>اختر تجربة، غيّر المتغيرات، ثم احفظ قراءتك. من التخفيف والمعايرة إلى التحليل الطيفي والتناسقية.</p>
+              <div class="lab-studio-actions">
+                <button class="lab-studio-primary" id="openExperimentCatalog" type="button">استكشف التجارب <span aria-hidden="true">←</span></button>
+                <a class="lab-studio-secondary notebook-link" href="#labNotebook">اذهب إلى الدفتر</a>
+              </div>
+            </div>
+            <ol class="lab-studio-steps" aria-label="خطوات العمل">
+              <li><span aria-hidden="true">١</span><div><strong>اختر التجربة</strong><small>ابحث بالاسم أو المجال</small></div></li>
+              <li><span aria-hidden="true">٢</span><div><strong>نفّذ المحاكاة</strong><small>غيّر المتغيرات وسجّل ما تلاحظه</small></div></li>
+              <li><span aria-hidden="true">٣</span><div><strong>احفظ القراءة</strong><small>قارن النتائج أو صدّر تقريرًا</small></div></li>
+            </ol>
+          </header>
+          <details class="experiment-catalog" id="experimentCatalog">
+            <summary>فهرس التجارب</summary>
+            <div class="experiment-catalog-body">
+              <div class="experiment-filters">
+                <label for="experimentSearch">ابحث عن تجربة<input id="experimentSearch" type="search" placeholder="مثال: المطياف أو التخفيف" autocomplete="off"></label>
+                <label for="experimentCategory">المجال<select id="experimentCategory">
+                  <option value="">كل المجالات</option>
+                  <option value="solutions">المحاليل والتفاعلات</option>
+                  <option value="analysis">القياس والفصل</option>
+                  <option value="physical">الطاقة والاتزان</option>
+                </select></label>
+                <button id="clearExperimentFilters" class="stage-tab" type="button">امسح الفلاتر</button>
+              </div>
+              <p id="experimentCatalogStatus" role="status"></p>
+              <ul class="experiment-cards" id="experimentCards"></ul>
+            </div>
+          </details>
           <details class="observation-card pilot-start">
             <summary>كيف أبدأ وأحفظ قراءاتي؟</summary>
             <ol>
@@ -190,8 +219,10 @@
             </ol>
           </details>
           <p class="pilot-local-note">الدفتر محفوظ في هذا المتصفح فقط. لا مزامنة بين الأجهزة، والملفات المصدّرة تقارير لا تستعيد السجلات. هذه تجارب تعليمية افتراضية وليست تعليمات مختبرية فعلية.</p>
+          <div class="lab-bench-bar" id="labBench">
+          <h2 id="labBenchTitle" tabindex="-1">طاولة التجربة</h2>
           <label class="lab-experiment-picker" for="labExperiment">
-            <span>التجربة</span>
+            <span>تبديل التجربة</span>
             <select id="labExperiment">
               <option value="titration">تغيّر اللون · حمض وقاعدة</option>
               <option value="precipitation">تكوّن راسب · كربونات الكالسيوم</option>
@@ -208,6 +239,7 @@
               <option value="coordination">الكيمياء التناسقية · هندسة المعقّدات والروابط</option>
             </select>
           </label>
+          </div>
           <div id="titrationExperiment">
             <div class="lab-banner">
               <span class="lab-banner-icon" aria-hidden="true">⚗</span>
@@ -925,7 +957,7 @@
             </details>
           </div>
           <section class="lab-notebook lab-workspace" id="labNotebook" aria-labelledby="notebookTitle">
-            <h2 class="lab-workspace-title" id="notebookTitle">دفتر المختبر</h2>
+            <h2 class="lab-workspace-title" id="notebookTitle" tabindex="-1">دفتر المختبر</h2>
             <p>احفظ إعدادات التجربة وقراءاتها المحاكية. تُحفظ السجلات في هذا المتصفح.</p>
             <form id="notebookForm">
               <label for="notebookNote">ملاحظة <span>اختيارية</span></label>
