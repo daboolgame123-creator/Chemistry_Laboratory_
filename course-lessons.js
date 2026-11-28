@@ -330,7 +330,7 @@
         formula: "n = c × V",
         notation: "n كمية المادة بوحدة mol، وc التركيز بوحدة mol/L، وV الحجم بوحدة L.",
         diagram: ["حجم وتركيز معلومان", "حساب المولات عند التكافؤ", "حساب التركيز المجهول"],
-        practice: { view: "lab", experiment: "titration", label: "فتح محاكاة المعايرة" },
+        practice: { view: "lab", experiment: "titration", label: "افتح المعايرة وجرّب العينة مجهولة التركيز" },
         references: [
           { title: "OpenStax Chemistry 2e · التركيز المولي (3.3)", url: referenceBook + "3-3-molarity" },
           { title: "OpenStax Chemistry 2e · معايرات الحمض والقاعدة (14.7)", url: referenceBook + "14-7-acid-base-titrations" }

@@ -264,7 +264,10 @@ const labConcentration = $("#labConcentration");
 const labIndicator = $("#labIndicator");
 const labAddButtons = $$("[data-add-volume]");
 const acidVolumeMl = 25;
-const acidConcentration = 0.10;
+const knownAcidConcentration = 0.10;
+const unknownAcidConcentration = 0.0736;
+const unknownSample = $("#labUnknownSample");
+let observedEndpointMl = null;
 
 const labIndicators = {
   blue: {
@@ -297,6 +300,8 @@ function renderIndicatorComparison(pH) {
 function updateLab() {
   const addedMl = Number(labVolume.value);
   const baseConcentration = Number(labConcentration.value);
+  const unknown = unknownSample.checked;
+  const acidConcentration = unknown ? unknownAcidConcentration : knownAcidConcentration;
   const acidMoles = acidConcentration * acidVolumeMl / 1000;
   const baseMoles = baseConcentration * addedMl / 1000;
   const excessMoles = acidMoles - baseMoles;
@@ -321,12 +326,21 @@ function updateLab() {
 
   $("#labEquation").textContent = acid + " + " + base + " → " + salt + " + H₂O";
   $("#labBuretteLabel").textContent = base + " · " + baseConcentration.toFixed(2) + " M";
-  $("#labSampleLabel").textContent = acid + " · " + acidVolumeMl + " mL · " + acidConcentration.toFixed(2) + " M";
-  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(3) + " mL";
+  $("#labSampleLabel").textContent = acid + " · " + acidVolumeMl + " mL · " +
+    (unknown ? "عينة مجهولة التركيز" : acidConcentration.toFixed(2) + " M");
+  $("#labEquivalence").hidden = !!unknown;
+  $("#labEquivalence").textContent = unknown ? "" : "التكافؤ عند " + equivalenceMl.toFixed(3) + " mL";
+  $("#labUnknownPanel").hidden = !unknown;
+  $("#labMeasureEndpoint").disabled = !unknown || addedMl <= 0 || labIndicator.value === "none";
+  $("#labObservedEndpoint").textContent = observedEndpointMl === null ? "—" : observedEndpointMl.toFixed(3) + " mL";
+  $("#labEstimatedConcentration").textContent = observedEndpointMl === null ? "—" :
+    (baseConcentration * observedEndpointMl / acidVolumeMl).toFixed(4) + " mol/L";
   $("#volumeValue").textContent = addedMl.toFixed(3);
   $("#phValue").textContent = pH.toFixed(2);
-  $("#titrationState").textContent = readings[state][0];
-  $("#observationText").textContent = readings[state][1];
+  $("#titrationState").textContent = unknown ? "استدلّ من القراءات" : readings[state][0];
+  $("#observationText").textContent = unknown
+    ? "راقب لون الدليل وقدّر نقطة النهاية. تركيز العينة وحجم التكافؤ النظري مخفيان في هذا الوضع."
+    : readings[state][1];
   $("#labIndicatorNote").textContent = indicator.note;
   $("#indicatorText").textContent = colorName;
   $("#labColorValue").textContent = colorName;
@@ -338,13 +352,23 @@ function updateLab() {
 }
 
 function resetLab() {
+  observedEndpointMl = null;
   labVolume.value = "0";
   updateLab();
 }
 
 labVolume.addEventListener("input", updateLab);
-labIndicator.addEventListener("change", updateLab);
-[labAcid, labBase, labConcentration].forEach(function(control){
+labIndicator.addEventListener("change", function(){
+  observedEndpointMl = null;
+  updateLab();
+});
+$("#labMeasureEndpoint").addEventListener("click", function(){
+  const volume = Number(labVolume.value);
+  if (!unknownSample.checked || volume <= 0 || labIndicator.value === "none") return;
+  observedEndpointMl = volume;
+  updateLab();
+});
+[labAcid, labBase, labConcentration, unknownSample].forEach(function(control){
   control.addEventListener("change", resetLab);
 });
 $("#resetLab").addEventListener("click", resetLab);

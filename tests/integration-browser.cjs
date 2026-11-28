@@ -221,21 +221,56 @@ async function exercise(browser, name, settings) {
         assert.ok(visual.width>0,"the B bar must have a rendered width");
       }
     }
+    await select("titration");
+    await page.locator("#labUnknownSample").check();
+    assert.equal(await page.locator("#labEquivalence").isHidden(),true);
+    assert.equal(await page.locator("#labEquivalence").textContent(),"");
+    assert.match(await text("#labSampleLabel"),/مجهولة التركيز/);
+    assert.equal(await page.locator("#labMeasureEndpoint").isDisabled(),true);
+    await page.locator("#volumeRange").fill("20");
+    await page.locator("#labIndicator").selectOption("none");
+    assert.equal(await page.locator("#labMeasureEndpoint").isDisabled(),true);
+    await page.locator("#labIndicator").selectOption("pink");
+    assert.equal(await text("#labColorValue"),"وردي");
+    await act("#labMeasureEndpoint");
+    assert.equal(await text("#labObservedEndpoint"),"20.000 mL");
+    assert.equal(await text("#labEstimatedConcentration"),"0.0800 mol/L");
+    await page.locator("#volumeRange").fill("21");
+    assert.equal(await text("#labObservedEndpoint"),"20.000 mL");
+    await fit("unknown titration");
+    await save("قراءة العينة المجهولة");
+    const unknown = (await stored())[0];
+    assert.equal(unknown.readings.find(r=>r.label==="تركيز الحمض المقدّر").value,"0.0800 mol/L");
+    assert.equal(unknown.readings.find(r=>r.label==="حجم النهاية المرصود").value,"20.000 mL");
+    assert.equal(unknown.readings.some(r=>r.label==="حجم التكافؤ"),false);
+    assert.equal(unknown.readings.some(r=>r.value.includes("0.0736")),false);
+    await page.locator("#labConcentration").selectOption("0.20");
+    assert.equal(await text("#labObservedEndpoint"),"—");
+    await page.locator("#labUnknownSample").uncheck();
+    assert.equal(await page.locator("#labUnknownPanel").isHidden(),true);
+    assert.match(await text("#labEquivalence"),/12.500 mL/);
     const records = await stored();
-    assert.equal(records.length,17);
-    assert.deepEqual(records.slice(experiments.length),old);
+    assert.equal(records.length,18);
+    assert.deepEqual(records.slice(experiments.length+1),old);
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),17);
+    assert.equal(await page.locator("#notebookEntries details").count(),18);
     for (const [mode,,,,metric] of experiments) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
       await page.locator("#notebookChartMetric").selectOption(metric);
-      assert.equal(await page.locator("#notebookChart li").count(),["titration","chromatography"].includes(mode) ? 2 : 1,mode+" chart");
+      assert.equal(await page.locator("#notebookChart li").count(),mode==="titration" ? 3 : mode==="chromatography" ? 2 : 1,mode+" chart");
       assert.ok(await page.locator("#notebookChart li bdi").first().innerText());
     }
+    await page.locator("#notebookChartExperiment").selectOption("titration");
+    await page.locator("#notebookChartMetric").selectOption("تركيز الحمض المقدّر");
+    assert.equal(await page.locator("#notebookChart li").count(),1);
     await act("#notebookEntries details:first-child summary");
     await act("#notebookEntries details:first-child .notebook-report-button");
+    assert.match(await page.locator("#notebookReportContent").innerText(),/0\.0800 mol\/L/);
+    await close();
+    await act("#notebookEntries details:nth-child(2) summary");
+    await act("#notebookEntries details:nth-child(2) .notebook-report-button");
     assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل dilution/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
@@ -251,7 +286,7 @@ async function exercise(browser, name, settings) {
     await close();
     await fit("notebook");
     assert.deepEqual(errors,[]);
-    console.log(name+": 9 interactions and retained states, 8 baseline records, 17 persisted records, 9 chart metrics, TXT/PDF, no overflow or page errors");
+    console.log(name+": 9 interactions and retained states, unknown titration, 8 baseline records, 18 persisted records, charts, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }
