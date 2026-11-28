@@ -178,6 +178,9 @@ function lessonMarkup(lesson) {
   const references = lesson.references.map(function(reference){
     return '<li><a href="'+escapeHtml(reference.url)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(reference.title)+'</a></li>';
   }).join("");
+  const formula = lesson.formula
+    ? '<p class="lesson-formula" dir="ltr">'+escapeHtml(lesson.formula)+'</p><p>'+escapeHtml(lesson.notation)+'</p>'
+    : "";
   const practice = lesson.practice
     ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'">'+escapeHtml(lesson.practice.label)+'</button>'
     : "";
@@ -185,7 +188,7 @@ function lessonMarkup(lesson) {
     '<h2>'+escapeHtml(lesson.title)+'</h2>'+
     '<h3>مخرجات التعلم</h3><ul>'+lessonList(lesson.outcomes)+'</ul>'+
     '<h3>شرح المفهوم</h3><p>'+escapeHtml(lesson.explanation)+'</p>'+
-    '<p class="lesson-formula" dir="ltr">'+escapeHtml(lesson.formula)+'</p><p>'+escapeHtml(lesson.notation)+'</p>'+
+    formula+
     '<figure class="lesson-diagram"><figcaption>مخطط الفكرة</figcaption><ol>'+lessonList(lesson.diagram)+'</ol></figure>'+
     '<h3>مثال محلول</h3><p>'+escapeHtml(lesson.question)+'</p><ol>'+lessonList(lesson.steps)+'</ol>'+
     practice+'<h3>المراجع العلمية</h3><ul>'+references+'</ul></article>';
