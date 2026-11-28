@@ -548,6 +548,7 @@ function selectLabExperiment(name) {
   $("#spectroscopyExperiment").hidden = name !== "spectroscopy";
   $("#dilutionExperiment").hidden = name !== "dilution";
   $("#qualitativeExperiment").hidden = name !== "qualitative";
+  $("#gravimetryExperiment").hidden = name !== "gravimetry";
   stopBubbles();
   updateProductExperiment();
 }
@@ -1092,3 +1093,72 @@ $("#resetQualitative").addEventListener("click", function(){
   renderQualitative();
 });
 renderQualitative();
+
+const gravSample = $("#gravSample");
+const gravTransfer = $("#gravTransfer");
+const gravActions = $$("[data-grav-step]");
+const gravSteps = ["tare", "precipitate", "filter", "dry", "confirm", "calculate"];
+const gravStages = [
+  "ابدأ بوزن الوعاء الفارغ.",
+  "سُجّلت كتلة الوعاء. كوّن راسب كربونات الكالسيوم.",
+  "تكوّن الراسب. افصله وانقله إلى وعاء الوزن.",
+  "ظهرت كتلة الراسب الرطب مع الوعاء. لا تُستخدم لحساب كمية الكالسيوم.",
+  "هذه القراءة الجافة الأولى. أعد الوزن للتحقق من الثبات.",
+  "تطابقت القراءتان الجافتان. احسب كمية الكالسيوم من كتلة الراسب وحده.",
+  "اكتمل التقدير. احفظ القياس في الدفتر وقارنه بقياس آخر للعينة نفسها."
+];
+const gravFormulaMass = 100.086; // Ca + C + 3 × O, abridged CIAAW values
+const gravCalciumMolarMass = 40.078;
+const gravSampleAmounts = {a: 2, b: 3.5, c: 5};
+let gravStage = 0;
+
+// Work in hundredths of a milligram on the synthetic balance.
+// 1 mmol × g/mol gives mg; use the measured net mass for inference.
+function renderGravimetry() {
+  const tare = 125000;
+  const recovery = gravTransfer.value === "loss" ? 0.90 : 1;
+  const recovered = Math.round(gravSampleAmounts[gravSample.value] * gravFormulaMass * recovery * 100);
+  const dryGross = tare + recovered;
+  const wetGross = dryGross + 2000; // fixed simulated retained moisture, not a measured property
+  const measuredNetMg = (dryGross - tare) / 100;
+  const amountMmol = measuredNetMg / gravFormulaMass;
+  const calciumMg = amountMmol * gravCalciumMolarMass;
+  const displayMass = hundredths => (hundredths / 100).toFixed(2) + " mg";
+  const readings = {
+    gravTareMass: [1, displayMass(tare)],
+    gravWetMass: [3, displayMass(wetGross)],
+    gravDryFirst: [4, displayMass(dryGross)],
+    gravDrySecond: [5, displayMass(dryGross)],
+    gravDryNet: [5, displayMass(dryGross - tare)],
+    gravCalciumAmount: [6, amountMmol.toFixed(3) + " mmol"],
+    gravCalciumMass: [6, calciumMg.toFixed(2) + " mg"]
+  };
+  for (const [id, [since, value]] of Object.entries(readings)) {
+    $("#" + id).textContent = gravStage >= since ? value : "—";
+  }
+  $("#gravBalance").textContent = gravStage >= 4 ? displayMass(dryGross) :
+    gravStage === 3 ? displayMass(wetGross) : gravStage === 1 ? displayMass(tare) : "—";
+  const station = $("#gravStation");
+  station.dataset.stage = String(gravStage);
+  station.style.setProperty("--grav-solid", (gravSampleAmounts[gravSample.value] * 5 * (gravStage >= 3 ? recovery : 1)) + "%");
+  $("#gravStage").textContent = gravStages[gravStage];
+  gravSample.disabled = gravStage > 0;
+  gravTransfer.disabled = gravStage > 0;
+  gravActions.forEach(button => {button.disabled = button.dataset.gravStep !== gravSteps[gravStage];});
+}
+
+gravActions.forEach(function(button){
+  button.addEventListener("click", function(){
+    if (button.dataset.gravStep !== gravSteps[gravStage]) return;
+    gravStage += 1;
+    renderGravimetry();
+    (gravActions.find(next => !next.disabled) || $("#resetGravimetry")).focus();
+  });
+});
+[gravSample, gravTransfer].forEach(control => control.addEventListener("change", renderGravimetry));
+$("#resetGravimetry").addEventListener("click", function(){
+  gravStage = 0;
+  renderGravimetry();
+  gravSample.focus();
+});
+renderGravimetry();

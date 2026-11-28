@@ -145,6 +145,7 @@
         formula: "m(Ca) = m(CaCO₃) × M(Ca) ÷ M(CaCO₃)",
         notation: "m الكتلة بوحدة g، وM الكتلة المولية بوحدة g/mol. تحتوي وحدة الصيغة من كربونات الكالسيوم على ذرة كالسيوم واحدة.",
         diagram: ["كتلة الراسب", "كمية الراسب بالمولات", "كمية الكالسيوم ثم كتلته"],
+        practice: { view: "lab", experiment: "gravimetry", label: "افتح تجربة التحليل الوزني بالترسيب" },
         references: [{
           title: "David Harvey · التحليل الوزني بالترسيب (8.2)",
           url: "https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_Volume_I_%28Harvey%29/08%3A_Gravimetric_Methods/8.02%3A_Precipitation_Gravimetry"

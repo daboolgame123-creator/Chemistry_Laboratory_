@@ -65,6 +65,13 @@
       ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
     qualitative: [["رمز العينة المجهولة", "qualitativeSample"]],
+    gravimetry: [
+      ["العيّنة", "gravSample"], ["حالة النقل الافتراضي", "gravTransfer"], ["مرحلة القياس", "gravStage"],
+      ["كتلة الوعاء الفارغ", "gravTareMass"], ["الوعاء والراسب الرطب", "gravWetMass"],
+      ["الوزن الجاف الأول", "gravDryFirst"], ["الوزن الجاف الثاني", "gravDrySecond"],
+      ["كتلة الراسب الجاف", "gravDryNet"], ["كمية الكالسيوم المقدّرة", "gravCalciumAmount"],
+      ["كتلة الكالسيوم المقدّرة", "gravCalciumMass"]
+    ],
     dilution: [
       ["تركيز المحلول الأصلي", "dilutionStock"], ["الحجم الابتدائي", "dilutionInitialVolume"],
       ["الماء المضاف", "dilutionWater"], ["الحجم الكلي", "dilutionVolume"],
@@ -93,6 +100,7 @@
       ["kineticsConsumedA", "%"], ["kineticsConsumedB", "%"], ["kineticsInstantaneousA", "%/s"], ["kineticsInstantaneousB", "%/s"],
       ["kineticsHalfLifeA", "s"], ["kineticsHalfLifeB", "s"]],
     galvanic: [["cellVoltage", "V"], ["cellStandardVoltage", "V"], ["cellLeftPotential", "V"], ["cellRightPotential", "V"]],
+    gravimetry: [["gravDryNet", "mg"], ["gravCalciumAmount", "mmol"], ["gravCalciumMass", "mg"]],
     dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
       ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"]]
