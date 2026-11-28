@@ -472,6 +472,7 @@ function selectLabExperiment(name) {
   $("#galvanicExperiment").hidden = name !== "galvanic";
   $("#spectroscopyExperiment").hidden = name !== "spectroscopy";
   $("#dilutionExperiment").hidden = name !== "dilution";
+  $("#qualitativeExperiment").hidden = name !== "qualitative";
   stopBubbles();
   updateProductExperiment();
 }
@@ -973,3 +974,46 @@ dilutionButtons.forEach(function(button){
   });
 });
 renderDilution();
+
+const qualitativeSample = $("#qualitativeSample");
+const qualitativeTests = $$("[data-qualitative-well]");
+const qualitativePatterns = {
+  chloride: {calcium: false, silver: true},
+  carbonate: {calcium: true, silver: true},
+  nitrate: {calcium: false, silver: false}
+};
+const qualitativeUnknowns = {a: "carbonate", b: "nitrate", c: "chloride"};
+const qualitativeObservations = new Map();
+
+function renderQualitative() {
+  qualitativeTests.forEach(function(button){
+    const id = button.dataset.qualitativeWell;
+    const observation = $("#" + id);
+    const measured = qualitativeObservations.has(id);
+    const precipitate = qualitativeObservations.get(id) === true;
+    observation.textContent = !measured ? "لم يُختبر" : precipitate ? "ظهر راسب" : "لم يظهر راسب";
+    observation.classList.toggle("qualitative-tested", measured);
+    observation.classList.toggle("qualitative-precipitate", precipitate);
+    button.disabled = measured;
+  });
+}
+
+qualitativeTests.forEach(function(button){
+  button.addEventListener("click", function(){
+    const {qualitativeWell, sample, reagent} = button.dataset;
+    if (qualitativeObservations.has(qualitativeWell)) return;
+    const ion = sample === "unknown" ? qualitativeUnknowns[qualitativeSample.value] : sample;
+    qualitativeObservations.set(qualitativeWell, qualitativePatterns[ion][reagent]);
+    renderQualitative();
+  });
+});
+qualitativeSample.addEventListener("change", function(){
+  qualitativeTests.filter(button => button.dataset.sample === "unknown")
+    .forEach(button => qualitativeObservations.delete(button.dataset.qualitativeWell));
+  renderQualitative();
+});
+$("#resetQualitative").addEventListener("click", function(){
+  qualitativeObservations.clear();
+  renderQualitative();
+});
+renderQualitative();

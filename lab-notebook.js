@@ -64,6 +64,7 @@
       ["اتجاه الأيونات عند مرور التيار", "cellIonDirection"], ["نصف تفاعل الأكسدة", "cellAnodeReaction"],
       ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
+    qualitative: [["رمز العينة المجهولة", "qualitativeSample"]],
     dilution: [
       ["تركيز المحلول الأصلي", "dilutionStock"], ["الحجم الابتدائي", "dilutionInitialVolume"],
       ["الماء المضاف", "dilutionWater"], ["الحجم الكلي", "dilutionVolume"],
@@ -112,6 +113,11 @@
     if (unknown && readField("labObservedEndpoint") !== "—") {
       readings.push({label: "حجم النهاية المرصود", value: readField("labObservedEndpoint")},
         {label: "تركيز الحمض المقدّر", value: readField("labEstimatedConcentration")});
+    }
+    if (mode === "qualitative") {
+      document.querySelectorAll("#qualitativeExperiment [data-observation-label]").forEach(function(node){
+        readings.push({label: node.dataset.observationLabel, value: node.textContent.trim()});
+      });
     }
     if (mode === "chromatography") {
       document.querySelectorAll("#chromReadings tr").forEach(function(row){
@@ -205,8 +211,10 @@
     renderChart();
   }
 
-  chartExperiment.replaceChildren(...Array.from(experiment.options, option => new Option(option.text, option.value)));
-  chartExperiment.value = experiment.value;
+  chartExperiment.replaceChildren(...Array.from(experiment.options)
+    .filter(option => Object.hasOwn(chartMetrics, option.value))
+    .map(option => new Option(option.text, option.value)));
+  if (Object.hasOwn(chartMetrics, experiment.value)) chartExperiment.value = experiment.value;
   chartExperiment.addEventListener("change", selectChartExperiment);
   chartMetric.addEventListener("change", renderChart);
 

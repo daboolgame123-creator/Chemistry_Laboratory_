@@ -23,7 +23,9 @@ test("dilution conserves solute, lowers concentration and rejects additions beyo
   const stock = $("#dilutionStock");
   const [small, big] = [5, 25].map(value => Object.assign(new Element(), {dataset:{dilutionWater:String(value)}}));
   stock.value = "0.2";
-  new Function("$", "$$", app.slice(start))($, () => [small,big]);
+  const end = app.indexOf("\nrenderDilution();", start);
+  assert.ok(end > start);
+  new Function("$", "$$", app.slice(start, end) + "\nrenderDilution();")($, () => [small,big]);
   const text = name => $("#dilution" + name).textContent;
   const set = value => {stock.value = String(value); stock.handlers.change();};
   for (const concentration of [0.1, 0.2, 0.4]) {

@@ -277,6 +277,13 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .chrom-spot[hidden] { display: none; }
 .lab-readings-table { width: 100%; border-collapse: collapse; color: #345560; font-size: 12px; }
 .lab-readings-table :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
+.qualitative-matrix { table-layout: fixed; }
+.qualitative-matrix .stage-tab { min-block-size: 2.5rem; padding-inline: .5rem; }
+.qualitative-observation { display: block; margin-block-start: .25rem; }
+.qualitative-observation::before { content: ""; display: block; inline-size: 1.4rem; block-size: 1.15rem; margin: .25rem auto; border: 1px solid #7898a0; border-block-start: 0; border-radius: 0 0 .5rem .5rem; }
+.qualitative-tested::before { background: linear-gradient(transparent 30%, #c9eef4 30%); }
+.qualitative-precipitate::before { box-shadow: inset 0 -5px #a4a9a3; }
+.qualitative-precipitate { color: #1e4b40; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .chrom-wet, .chrom-front, .chrom-spot { transition: none; } }
 
 .equilibrium-fluid { background-color: #447ebf; transition: background-color .35s ease; }
