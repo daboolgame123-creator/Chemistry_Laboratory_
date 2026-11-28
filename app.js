@@ -606,6 +606,7 @@ function selectLabExperiment(name) {
   $("#qualitativeExperiment").hidden = name !== "qualitative";
   $("#gravimetryExperiment").hidden = name !== "gravimetry";
   $("#calorimetryExperiment").hidden = name !== "calorimetry";
+  $("#coordinationExperiment").hidden = name !== "coordination";
   stopBubbles();
   updateProductExperiment();
 }
@@ -1446,3 +1447,82 @@ $("#resetCalorimetry").addEventListener("click", function(){
   calHotMass.focus();
 });
 renderCalorimetry();
+
+
+// BEGIN coordination model
+function coordinationModel(complex, site) {
+  if (complex === "platinum" && [1, 2, 3].includes(site)) {
+    const trans = site === 2;
+    return {
+      metal: "Pt", formula: "[Pt(NH₃)₂Cl₂]", geometry: "مربع مستوٍ", angle: trans ? 180 : 90,
+      arrangement: trans ? "متقابل (trans)" : "متجاور (cis)",
+      ligands: Array.from({length:4}, (_, i) => ({label: i === 0 || i === site ? "Cl" : "NH₃", sites:[i]}))
+    };
+  }
+  if (complex === "cobalt-ammine" || complex === "cobalt-en") {
+    const chelated = complex === "cobalt-en";
+    return {
+      metal: "Co", formula: chelated ? "[Co(en)₃]³⁺" : "[Co(NH₃)₆]³⁺", geometry: "ثماني السطوح",
+      angle: null, arrangement: null,
+      ligands: chelated
+        ? [[0, 2], [1, 4], [3, 5]].map(sites => ({label:"N", sites}))
+        : Array.from({length:6}, (_, i) => ({label:"NH₃", sites:[i]}))
+    };
+  }
+  return null;
+}
+// END coordination model
+
+(function setupCoordination(){
+  const complex = $("#coordinationComplex");
+  const chloride = $("#coordinationChlorideSite");
+  const diagram = $("#coordinationDiagram");
+  const center = [170,114];
+  const planar = [[278,114],[170,194],[62,114],[170,34]];
+  // Opposed octahedral site pairs: 0/1, 2/3, 4/5.
+  const octahedral = [[257,78],[83,150],[233,171],[107,57],[170,33],[170,195]];
+  function add(tag, values, label) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.entries(values).forEach(([name,value]) => node.setAttribute(name,value));
+    if (label) node.textContent = label;
+    diagram.append(node);
+  }
+  function atom([x,y], label, kind) {
+    add("circle",{cx:x,cy:y,r:22,class:kind});
+    add("text",{x,y:y+6,"text-anchor":"middle"},label);
+  }
+  function render() {
+    const model = coordinationModel(complex.value,Number(chloride.value));
+    if (!model) return;
+    $("#coordinationChlorideControl").hidden = !model.arrangement;
+    chloride.disabled = !model.arrangement;
+    const donors = model.ligands.reduce((sum,ligand) => sum + ligand.sites.length,0);
+    const arrangement = model.arrangement ? model.arrangement + " · " + model.angle + "°" : "غير منطبق";
+    $("#coordinationFormula").textContent = model.formula;
+    $("#coordinationGeometry").textContent = model.geometry;
+    $("#coordinationNumber").textContent = donors;
+    $("#coordinationLigandCount").textContent = model.ligands.length;
+    $("#coordinationArrangement").textContent = arrangement;
+    $("#coordinationObservation").textContent = model.arrangement
+      ? "تغيير الموضع يغيّر العلاقة بين الكلوريدين، لا الصيغة ولا عدد الروابط."
+      : model.ligands.length + " ليغاندات تشغل " + donors + " مواقع ارتباط حول الكوبالت.";
+    diagram.replaceChildren();
+    diagram.setAttribute("aria-label",model.geometry + "، العدد التناسقي " + donors + "، " + arrangement);
+    const sites = model.arrangement ? planar : octahedral;
+    for (const [x,y] of sites) add("line",{x1:center[0],y1:center[1],x2:x,y2:y,class:"coordination-bond"});
+    for (const {sites:indices} of model.ligands) {
+      if (indices.length !== 2) continue;
+      const [[x,y],[u,v]] = indices.map(i => sites[i]);
+      const cx = center[0] + ((x+u)/2-center[0])*1.55;
+      const cy = center[1] + ((y+v)/2-center[1])*1.55;
+      add("path",{d:"M "+x+" "+y+" Q "+cx+" "+cy+" "+u+" "+v,class:"coordination-chelate"});
+    }
+    atom(center,model.metal,"coordination-metal");
+    for (const {label,sites:indices} of model.ligands) {
+      for (const i of indices) atom(sites[i],label,label === "Cl" ? "coordination-chloride" : "coordination-donor");
+    }
+  }
+  complex.addEventListener("change",render);
+  chloride.addEventListener("change",render);
+  render();
+})();

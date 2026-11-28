@@ -85,6 +85,11 @@
       ["الماء المضاف", "dilutionWater"], ["الحجم الكلي", "dilutionVolume"],
       ["كمية المذاب", "dilutionSolute"], ["التركيز بعد التخفيف", "dilutionConcentration"]
     ],
+    coordination: [
+      ["صيغة المعقّد", "coordinationFormula"], ["الهندسة", "coordinationGeometry"],
+      ["عدد الليغاندات", "coordinationLigandCount"], ["العدد التناسقي", "coordinationNumber"],
+      ["وضع الكلوريدين والزاوية", "coordinationArrangement"]
+    ],
     spectroscopy: [
       ["الطول الموجي", "spectrumWavelengthValue"], ["تركيز الصبغة", "spectrumConcentrationValue"],
       ["طول المسار", "spectrumLength"], ["الامتصاصية", "spectrumAbsorbance"],
@@ -111,6 +116,7 @@
     calorimetry: [["calFinalTemp", "°C"], ["calQHot", "J"], ["calQCold", "J"], ["calQVessel", "J"], ["calPredictionDelta", "°C"]],
     gravimetry: [["gravDryNet", "mg"], ["gravCalciumAmount", "mmol"], ["gravCalciumMass", "mg"]],
     dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
+    coordination: [["coordinationNumber", ""], ["coordinationLigandCount", ""]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
       ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"],
       ["تركيز العيّنة المقدّر", "µmol/L"]]

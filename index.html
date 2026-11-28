@@ -205,6 +205,7 @@
               <option value="qualitative">التحليل النوعي · مقارنة الترسيب</option>
               <option value="gravimetry">التحليل الوزني · ترسيب الكالسيوم ووزنه</option>
               <option value="calorimetry">الديناميكا الحرارية · المسعر الافتراضي</option>
+              <option value="coordination">الكيمياء التناسقية · هندسة المعقّدات والروابط</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -799,6 +800,45 @@
                   <p>السالب يعني أن الجزء يفقد حرارة، والموجب يعني أنه يكتسبها. يبدأ الوعاء عند درجة الماء البارد، ويُحسب ما يكتسبه بضرب سعته الحرارية في تغير حرارته. لا تُعدّ حرارة الوعاء فقدًا إلى الخارج.</p>
                   <p>النموذج يعزل النظام عن المحيط، ويفترض ثبات السعة الحرارية النوعية للماء عند <bdi>4.184 J/(g·K)</bdi> وعدم التبخر. سعة الوعاء غير الصفرية قيمة افتراضية. القراءات وتقريبها تمثيل تعليمي لا دقة جهاز حقيقي.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry" target="_blank" rel="noopener noreferrer">مرجع القياس الحراري في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="coordinationExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">هندسة المعقّدات والروابط التناسقية</h2>
+                <p>افحص الروابط حول الفلز. في نموذج البلاتين، حرّك الكلوريد الثاني لترى الفرق بين الوضعين المتجاور والمتقابل. ثم قارن معقّدي الكوبالت: هل يعني نقص عدد الليغاندات نقص عدد الروابط؟</p>
+                <div class="lab-settings">
+                  <label for="coordinationComplex"><span>المعقّد</span><select id="coordinationComplex">
+                    <option value="platinum">البلاتين: أمونيا وكلوريد</option>
+                    <option value="cobalt-ammine">الكوبالت: ستة ليغاندات أمونيا</option>
+                    <option value="cobalt-en">الكوبالت: ثلاثة ليغاندات ثنائية السن</option>
+                  </select></label>
+                  <label for="coordinationChlorideSite" id="coordinationChlorideControl"><span>موضع الكلوريد الثاني</span><select id="coordinationChlorideSite">
+                    <option value="1">أسفل المركز</option><option value="2">عكس الكلوريد الأول</option><option value="3">أعلى المركز</option>
+                  </select></label>
+                </div>
+                <figure class="coordination-figure">
+                  <svg id="coordinationDiagram" viewBox="0 0 340 228" role="img" aria-label="تمثيل تخطيطي للروابط حول الفلز"></svg>
+                  <figcaption>رسم إسقاطي؛ الخطوط المتصلة بالفلز تمثّل الروابط. الأقواس المتقطعة في نموذج <bdi>en</bdi> تربط طرفَي الليغاند الواحد، ولا تمثّل روابط إضافية مع الفلز.</figcaption>
+                </figure>
+                <div class="lab-readouts" aria-live="polite">
+                  <div><span>الصيغة</span><strong id="coordinationFormula" dir="ltr"></strong></div>
+                  <div><span>الهندسة المثالية</span><strong id="coordinationGeometry"></strong></div>
+                  <div><span>عدد الليغاندات</span><strong id="coordinationLigandCount" dir="ltr"></strong></div>
+                  <div><span>العدد التناسقي</span><strong id="coordinationNumber" dir="ltr"></strong></div>
+                  <div><span>وضع الكلوريدَين والزاوية</span><strong id="coordinationArrangement"></strong></div>
+                </div>
+                <p id="coordinationObservation"></p>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ليغاند واحد قد يشغل موقعين</h2>
+                  <p>الأمونيا والكلوريد أحاديا السن في هذه الأمثلة. الليغاند <bdi>en</bdi> (إيثيلين ثنائي الأمين) يتصل بذرتَي نيتروجين، لذلك يشغل موقعين. العدد التناسقي يحصي روابط الفلز مع الذرات المانحة هنا، لا عدد جزيئات الليغاند أو أيوناته.</p>
+                  <p>هذه أمثلة بنيوية محددة. الرسم لا يحاكي تحضير المركبات أو تفاعلاتها أو ألوانها، ولا يستنتج الهندسة من العدد التناسقي وحده. زوايا البلاتين الموضّحة مثالية.</p>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/19-2-coordination-chemistry-of-transition-metals" target="_blank" rel="noopener noreferrer">المعقّدات والهندسة التناسقية في OpenStax</a>
+                  <a href="https://doi.org/10.1351/goldbook.D01594" target="_blank" rel="noopener noreferrer">تعريف عدد مواقع الارتباط في IUPAC</a>
                 </article>
               </aside>
             </div>
