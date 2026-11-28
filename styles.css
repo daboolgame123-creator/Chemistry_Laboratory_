@@ -208,3 +208,24 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
   .curriculum-select { width: 100%; }
   .curriculum-select select { max-width: 67%; }
 }
+
+.course-link { width: 100%; min-height: 44px; text-align: start; cursor: pointer; }
+.course-link:hover { background: #e8f6f2; border-color: #9fc9c0; }
+.course-link i { flex: none; }
+.course-action { margin-inline-start: auto; color: #176a62; font-weight: 700; white-space: nowrap; }
+.course-link:focus-visible, .course-back:focus-visible, .lesson-card :is(button, a):focus-visible { outline: 2px solid #176a62; outline-offset: 3px; }
+.course-back { margin-block-end: 14px; }
+#courseDetailContext, #courseDetailSource { font-size: 13px; }
+.course-disclaimer { color: #4c6872; font-size: 13px; margin-block: 12px; }
+.lesson-card { max-width: 780px; padding: clamp(16px, 3vw, 28px); font-size: 15px; line-height: 1.8; }
+.lesson-card h2 { margin: 0 0 14px; font-size: 22px; }
+.lesson-card h3 { margin: 16px 0 4px; font-size: 16px; }
+.lesson-card p, .lesson-card ul, .lesson-card ol { margin: 0 0 8px; }
+.lesson-card ul, .lesson-card ol { padding-inline-start: 24px; }
+.lesson-card a { color: #176a62; text-decoration: underline; }
+.lesson-card .lesson-formula { background: #e5f3f0; padding: 10px; border-radius: 8px; text-align: center; overflow-wrap: anywhere; }
+.lesson-diagram { margin: 14px 0; }
+.lesson-diagram figcaption { font-weight: 700; }
+.lesson-diagram ol { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; padding-inline-start: 0; counter-reset: lesson-diagram; }
+.lesson-diagram li { display: flex; align-items: baseline; gap: 8px; background: #f0f7f5; padding: 5px 10px; border-radius: 8px; }
+.lesson-diagram li::before { counter-increment: lesson-diagram; content: counter(lesson-diagram, arabic-indic); color: #176a62; font-weight: 700; }

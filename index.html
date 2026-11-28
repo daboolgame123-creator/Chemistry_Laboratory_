@@ -8,6 +8,7 @@
   <title>مختبر الكيمياء | تعلّم بالتجربة</title>
   <link rel="stylesheet" href="styles.css">
   <script src="curricula.js" defer></script>
+  <script src="course-lessons.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -135,10 +136,23 @@
             <aside class="course-note">
               <span class="note-icon">✦</span><h3>مصدر الخطة يحدد شكلها</h3>
               <p>اختر الخطة المنشورة للجامعة عند توفرها. ما زال عدد الخطط المضافة محدودًا، والمسار العام للتوجيه فقط ولا يمثل منهجًا وطنيًا موحدًا.</p>
-              <div class="note-rule"></div><strong>ما الذي ستجده في كل مادة؟</strong>
-              <ul><li>أهداف تعلم واضحة</li><li>شرح للمفاهيم والمصطلحات</li><li>مسائل واختبارات قصيرة</li><li>تجارب ومحاكاة مرتبطة بالدرس</li></ul>
+              <div class="note-rule"></div><strong>الدروس المتاحة</strong>
+              <p>اختر «فتح الدروس» في المقررات التي أضيف لها محتوى تمهيدي.</p>
             </aside>
           </div>
+        </section>
+
+        <section class="view" id="view-course-detail" aria-labelledby="courseDetailTitle">
+          <button class="stage-tab course-back" id="courseDetailBack" type="button">العودة إلى المقررات</button>
+          <div class="page-intro">
+            <div>
+              <h1 id="courseDetailTitle" tabindex="-1"></h1>
+              <p id="courseDetailContext"></p>
+            </div>
+          </div>
+          <p class="course-source" id="courseDetailSource"></p>
+          <p class="course-disclaimer">دروس تمهيدية من إعداد المنصة، بانتظار المراجعة الأكاديمية.</p>
+          <div class="course-main" id="courseLessons"></div>
         </section>
 
         <section class="view" id="view-periodic">
