@@ -14,6 +14,8 @@
   const formationPractice = {view:"lab",experiment:"coordination",activity:"formation",label:"افتح نشاط إشارة تكوّن المعقّد"};
   const formationReference = {title:"IUPAC · ثابت التكوّن",url:"https://doi.org/10.1351/goldbook.F02485"};
 
+  const burettePractice = {view:"lab",experiment:"titration",activity:"titration-observe",label:"افتح المعايرة في وضع الرصد"};
+  const titrationReference = {title:"OpenStax · المعايرة ونقطة النهاية",url:referenceBook+"14-7-acid-base-titrations"};
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -26,7 +28,7 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
-          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation"],
+          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation", "burette-observe-foundation"],
           "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
@@ -59,7 +61,7 @@
         },
         "baghdad-csw-2025-2026": {
           "الكيمياء العضوية 1": ["functional-groups", "chrom-polarity-structure", "complex-formation-donor"],
-          "التحليل الوزني": ["precipitation-gravimetry"],
+          "التحليل الوزني": ["precipitation-gravimetry", "burette-observe-measurements"],
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
           "المعادلات التفاضلية": ["exponential-decay"],
@@ -76,19 +78,43 @@
       3: {
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
-          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control"],
+          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
         }
       },
       4: {
         "baghdad-csw-2025-2026": {
-          "التحليل الآلي 1": ["spectral-calibration"],
+          "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint"],
           "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical"]
         }
       }
     },
     lessons: {
+      "burette-observe-foundation": {
+        title:"قراءة السحّاحة وملاحظة اللون",
+        outcomes:["تمييز القراءة والحجم المضاف عن لون الدليل."],
+        explanation:"سجّل قراءة البداية، ثم غيّر الحجم داخل المحاكاة وسجّل قراءةً أخرى. تابع نزول سطح السائل وزيادة قراءة السحّاحة. الحجم المضاف هو الفرق بين القراءتين.",
+        diagram:["اقرأ البداية","أضف في المحاكاة","سجّل الحجم واللون"],practice:burettePractice,references:[titrationReference]
+      },
+      "burette-observe-measurements": {
+        title:"القراءة الخام: حجم في المعايرة وكتلة في التحليل الوزني",
+        outcomes:["تمييز القراءة الخام من النتيجة المستنتجة في طريقتين للقياس."],
+        explanation:"في المعايرة تُقرأ السحّاحة بالمليلتر، بينما يعتمد نشاط التحليل الوزني على قراءات الميزان. دوّن حجمًا ولونًا من وضع الرصد دون تحويل الملاحظة مباشرةً إلى تركيز.",
+        diagram:["قراءة الجهاز","ملاحظة مستقلة","استنتاج بتفسير معلن"],practice:burettePractice,references:[titrationReference]
+      },
+      "burette-observe-repetition": {
+        title:"تكرار رصد نقطة النهاية تحت شروط ثابتة",
+        outcomes:["تسجيل اختلاف تقديرات نقطة النهاية مع توضيح سبب اختيارها."],
+        explanation:"استخدم العيّنة المجهولة، وثبّت حجم النهاية اعتمادًا على اللون، واحفظ مشاهداتك قبل بدء المحاولة التالية. لا تغيّر إعدادات سلسلة المحاولات ولا تعتبر تكرار القيمة دليلًا كافيًا على صحتها.",
+        diagram:["ثبّت الشروط","ارصد وسجّل","كرّر وقارن"],practice:burettePractice,references:[titrationReference]
+      },
+      "burette-observe-endpoint": {
+        title:"فصل نقطة النهاية المرصودة عن التكافؤ النظري",
+        outcomes:["مقارنة دليل اللون الفردي بنموذج التكافؤ دون كشفه أثناء الرصد."],
+        explanation:"في وضع الرصد اختر لحظة النهاية وسجّلها مع اللون. بعدها بدّل إلى الاستكشاف للمقارنة مع الحسابات المتاحة. في العيّنة المجهولة لا تعرض المحاكاة التكافؤ النظري؛ يبقى تقدير التركيز مبنيًا على الحجم الذي اخترته.",
+        diagram:["رصد اللون","تثبيت حجم النهاية","تمييز الحساب عن الرصد"],practice:burettePractice,references:[titrationReference]
+      },
       "complex-formation-foundation": {
         title:"ملاحظة الإشارة قبل وجود الليغاند وبعده",
         outcomes:["تمييز قراءة المقارنة الصفرية من قراءة المحلول بعد تكوّن نوع جديد في المحاكاة."],

@@ -525,3 +525,29 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .sidebar :is(button,a):focus-visible { outline: 2px solid #a3e3d4; outline-offset: 2px; }
 .topbar .icon-button { width: 44px; height: 44px; }
 .topbar .breadcrumb strong { font-size: .875rem; }
+
+/* Titration bench: the ruler is schematic; the numerical reading is explicit. */
+.titration-apparatus { height: 300px; }
+.titration-apparatus .burette { top: 34px; left: calc(50% - 11px); width: 22px; height: 112px; }
+.titration-apparatus .burette:after { display: none; }
+#view-lab .titration-apparatus .burette-liquid { background: linear-gradient(#a4dcd4,#65bfaf); height: 100%; }
+.titration-apparatus .burette-meniscus { position: absolute; left: 1px; right: 1px; height: 3px; border-block-end: 2px solid #216c66; border-radius: 0 0 50% 50%; transform: translateY(-50%); }
+.titration-apparatus .burette-scale { position: absolute; list-style: none; margin: 0; padding: 0; left: calc(100% + 4px); top: -5px; bottom: -5px; display: flex; flex-direction: column; justify-content: space-between; color: #244d57; font: 9px/10px ui-monospace,monospace; }
+.titration-apparatus .burette-scale li::before { content: ""; display: inline-block; border-block-start: 1px solid #597d80; width: 5px; margin-inline-end: 3px; vertical-align: middle; }
+.titration-apparatus .burette-tap { left: -3px; }
+.titration-apparatus .drop { left: 6px; animation: none; opacity: 0; }
+.titration-apparatus .beaker-wrap { bottom: 27px; }
+.titration-instrument { position: absolute; inset: auto .65rem .6rem auto; display: grid; gap: 4px; padding: .45rem .55rem; border: 1px solid #9fc5bb; border-radius: 8px; background: #f7fcfa; color: #234d54; font-size: .7rem; }
+.titration-instrument strong { color: #10584f; font: 800 1.1rem ui-monospace,monospace; }
+.titration-instrument small { font-size: .65rem; }
+.titration-mode { margin-block: .75rem; }
+.titration-mode label { min-height: 44px; }
+.titration-evidence { border: 1px solid #c4dcd6; border-radius: 10px; padding: .75rem; margin: 1rem 0; background: #f5fbf9; }
+.titration-evidence-list { font-size: .9rem; padding-inline-start: 1.2rem; }
+.titration-evidence-list li { padding-block: .2rem; }
+.titration-observe-only, #titrationExperiment.titration-observing .titration-explore-only { display: none; }
+#titrationExperiment.titration-observing .titration-observe-only { display: inline; }
+@media (max-width: 550px) {
+  .titration-apparatus { height: 390px; }
+  .titration-apparatus .beaker-wrap { bottom: 95px; }
+}
