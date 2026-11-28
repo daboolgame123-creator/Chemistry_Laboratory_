@@ -609,7 +609,7 @@ const productExperiments = {
     sample: "حمض الأسيتيك (CH₃COOH)",
     reagent: "بيكربونات الصوديوم (NaHCO₃)",
     equation: "CH₃COOH(aq) + NaHCO₃(aq) → CH₃COONa(aq) + H₂O(l) + CO₂(g)",
-    explanation: "ينطلق ثاني أكسيد الكربون في صورة فقاعات. تُظهر القراءة كمية الغاز الناتج منذ بدء التجربة.",
+    explanation: "تمثّل الفقاعات تصاعد ثاني أكسيد الكربون. القراءة كمية CO₂ النظرية من حساب المتفاعلات؛ لا تقيس الغاز الذي غادر المحلول فعليًا.",
     appearance: "غاز CO₂ ناتج",
     reference: "https://www.acs.org/middleschoolchemistry/simulations/chapter6/lesson2.html"
   }
