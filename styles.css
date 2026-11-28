@@ -329,3 +329,22 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .notebook-entry dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 12px; color: #385762; font-size: 13px; }
 .notebook-entry dt { font-weight: 700; }
 .notebook-entry dd { margin: 0; overflow-wrap: anywhere; }
+
+.notebook-report-button { min-height: 42px; font-size: 13px; }
+#notebookReport { box-sizing: border-box; width: min(620px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: clamp(14px, 4vw, 24px); color: #24434d; background: #fff; border: 1px solid #b9d4ce; border-radius: 14px; }
+#notebookReport::backdrop { background: #102e39aa; }
+.notebook-report-sheet h2 { margin: 0 0 12px; font-size: 21px; }
+.notebook-report-sheet h3 { margin: 14px 0 8px; font-size: 16px; }
+.notebook-report-sheet p { margin: 7px 0; font-size: 14px; }
+.notebook-report-sheet dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 8px 12px; font-size: 14px; }
+.notebook-report-sheet dd { margin: 0; overflow-wrap: anywhere; }
+.notebook-report-sheet dt { font-weight: 700; }
+
+@media print {
+  body:has(#notebookReport[open]) { background: #fff; }
+  body:has(#notebookReport[open]) > :not(#notebookReport) { display: none !important; }
+  #notebookReport[open] { position: static; width: auto; max-width: none; max-height: none; margin: 0; padding: 0; overflow: visible; border: 0; border-radius: 0; color: #000; }
+  #notebookReport::backdrop { display: none; }
+  .notebook-report-actions { display: none; }
+  .notebook-report-sheet :is(h2, h3) { break-after: avoid; }
+}

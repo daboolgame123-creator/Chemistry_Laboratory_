@@ -507,6 +507,17 @@
       </div>
     </main>
   </div>
+  <dialog id="notebookReport" aria-labelledby="notebookReportTitle">
+    <article class="notebook-report-sheet">
+      <h2 id="notebookReportTitle">تقرير تجربة محاكاة</h2>
+      <div id="notebookReportContent"></div>
+    </article>
+    <div class="lab-actions notebook-report-actions">
+      <button class="primary-button" type="button" id="downloadNotebookReport">نزّل النص (TXT)</button>
+      <button class="stage-tab" type="button" id="printNotebookReport">اطبع أو احفظ PDF</button>
+      <form method="dialog"><button class="stage-tab" type="submit">إغلاق</button></form>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>

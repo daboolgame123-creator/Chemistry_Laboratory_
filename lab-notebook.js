@@ -7,6 +7,11 @@
   const note = document.getElementById("notebookNote");
   const entries = document.getElementById("notebookEntries");
   const status = document.getElementById("notebookStatus");
+  const report = document.getElementById("notebookReport");
+  const reportContent = document.getElementById("notebookReportContent");
+  const reportTitle = "تقرير تجربة محاكاة";
+  const reportSource = "المصدر: قراءات من محاكاة مختبر الكيمياء الافتراضي.";
+  let reportRecord;
   const experiment = document.getElementById("labExperiment");
 
   const productReadings = [
@@ -92,6 +97,62 @@
     return node;
   }
 
+  function renderReadings(record) {
+    const readings = document.createElement("dl");
+    record.readings.forEach(function(reading){
+      const value = element("dd", reading.value);
+      value.dir = "auto";
+      readings.append(element("dt", reading.label), value);
+    });
+    return readings;
+  }
+
+  function recordDate(record) {
+    return dateFormatter.format(new Date(record.recordedAt));
+  }
+
+  function openReport(record) {
+    reportRecord = record;
+    const title = element("h3", record.title);
+    const date = element("p", "تاريخ التسجيل: " + recordDate(record));
+    const readingsHeading = element("h3", "الإعدادات والقراءات");
+    reportContent.replaceChildren(title, date, element("p", reportSource), readingsHeading, renderReadings(record));
+    if (record.note) {
+      const noteText = element("p", record.note);
+      noteText.className = "notebook-entry-note";
+      noteText.dir = "auto";
+      reportContent.append(element("h3", "ملاحظة الطالب"), noteText);
+    }
+    report.showModal();
+  }
+
+  document.getElementById("downloadNotebookReport").addEventListener("click", function(){
+    const record = reportRecord;
+    const lines = [
+      reportTitle,
+      record.title,
+      "تاريخ التسجيل: " + recordDate(record),
+      reportSource,
+      "",
+      "الإعدادات والقراءات",
+      ...record.readings.map(reading => reading.label + ": " + reading.value)
+    ];
+    if (record.note) lines.push("", "ملاحظة الطالب", record.note);
+    const file = new Blob(["\uFEFF", lines.join("\r\n"), "\r\n"], {type: "text/plain;charset=utf-8"});
+    const url = URL.createObjectURL(file);
+    const link = document.createElement("a");
+    link.href = url;
+    const date = new Date(record.recordedAt).toISOString().slice(0, 10);
+    link.download = "chemistry-lab-report-" + date + ".txt";
+    report.append(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);}, 1000);
+  });
+
+  document.getElementById("printNotebookReport").addEventListener("click", function(){window.print();});
+  report.addEventListener("close", function(){reportRecord = undefined;});
+
   function renderEntries(saved, showNewest = false) {
     if (saved.length === 0) {
       entries.replaceChildren(element("p", "لا توجد قراءات محفوظة بعد."));
@@ -103,7 +164,7 @@
       entry.className = "notebook-entry";
       entry.open = showNewest && index === 0;
       const summary = element("summary", record.title + " · ");
-      const date = element("time", dateFormatter.format(new Date(record.recordedAt)));
+      const date = element("time", recordDate(record));
       date.dateTime = record.recordedAt;
       summary.append(date);
       entry.append(summary);
@@ -113,13 +174,11 @@
         noteText.dir = "auto";
         entry.append(noteText);
       }
-      const readings = document.createElement("dl");
-      record.readings.forEach(function(reading){
-        const value = element("dd", reading.value);
-        value.dir = "auto";
-        readings.append(element("dt", reading.label), value);
-      });
-      entry.append(readings);
+      const reportButton = element("button", "عرض التقرير");
+      reportButton.className = "stage-tab notebook-report-button";
+      reportButton.type = "button";
+      reportButton.addEventListener("click", function(){openReport(record);});
+      entry.append(renderReadings(record), reportButton);
       fragment.append(entry);
     });
     entries.replaceChildren(fragment);
