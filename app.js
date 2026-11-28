@@ -447,6 +447,7 @@ function selectLabExperiment(name) {
   $("#kineticsExperiment").hidden = name !== "kinetics";
   $("#galvanicExperiment").hidden = name !== "galvanic";
   $("#spectroscopyExperiment").hidden = name !== "spectroscopy";
+  $("#dilutionExperiment").hidden = name !== "dilution";
   stopBubbles();
   updateProductExperiment();
 }
@@ -907,3 +908,44 @@ $("#resetSpectrum").addEventListener("click", function(){
   renderSpectroscopy();
 });
 renderSpectroscopy();
+
+const dilutionStock = $("#dilutionStock");
+const dilutionButtons = $$("[data-dilution-water]");
+const dilutionInitialVolume = 25;
+const dilutionCapacity = 100;
+let dilutionWater = 0;
+
+function renderDilution() {
+  const stock = Number(dilutionStock.value);
+  const volume = dilutionInitialVolume + dilutionWater;
+  // mol/L × mL gives mmol; mmol / mL gives mol/L.
+  const solute = stock * dilutionInitialVolume;
+  const concentration = solute / volume;
+  $("#dilutionWater").textContent = dilutionWater + " mL";
+  $("#dilutionVolume").textContent = volume + " mL";
+  $("#dilutionSolute").textContent = solute.toFixed(2) + " mmol";
+  $("#dilutionConcentration").textContent = concentration.toFixed(4) + " mol/L";
+  $("#dilutionFluid").style.height = (100 * volume / dilutionCapacity) + "%";
+  $("#dilutionFluid").style.setProperty("--dilution-tint", 0.15 + 0.75 * concentration / 0.4);
+  const free = dilutionCapacity - volume;
+  dilutionButtons.forEach(button => {button.disabled = Number(button.dataset.dilutionWater) > free;});
+  $("#dilutionStatus").textContent = free === 0 ? "بلغت سعة الوعاء." :
+    dilutionWater ? "زاد الحجم وخفّ التركيز، ولم تتغيّر كمية المذاب." : "أضف الماء وقارن القراءات.";
+}
+
+function resetDilution() {
+  dilutionWater = 0;
+  renderDilution();
+}
+
+dilutionStock.addEventListener("change", resetDilution);
+$("#resetDilution").addEventListener("click", resetDilution);
+dilutionButtons.forEach(function(button){
+  button.addEventListener("click", function(){
+    const dose = Number(button.dataset.dilutionWater);
+    if (dilutionInitialVolume + dilutionWater + dose > dilutionCapacity) return;
+    dilutionWater += dose;
+    renderDilution();
+  });
+});
+renderDilution();

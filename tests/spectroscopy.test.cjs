@@ -15,7 +15,8 @@ function runSpectrumChecks(app,html,css,notebook){
   let points=[],marker=[],labels=[];
   const ctx={clearRect(){points=[];marker=[];labels=[]},beginPath(){},moveTo(){},lineTo(x,y){if(this.lineWidth===3)points.push([x,y])},stroke(){},fillText(t){labels.push(t)},arc(...args){marker=args},fill(){}};
   $("#spectrumChart").width=520;$("#spectrumChart").height=230;$("#spectrumChart").getContext=()=>ctx;
-  const source=app.slice(app.indexOf("const spectrumWavelength ="));
+  const end="\nrenderSpectroscopy();";
+  const source=cut(app,"const spectrumWavelength =",end)+end;
   const runtime=new Function("$",source+"\nreturn {spectralAbsorbance,spectralCoefficient,formatSpectralReading};")($);
   const referenceCoefficient=w=>50000/Math.exp((w-525)**2/1800);
   const referenceA=(w,c,l)=>referenceCoefficient(w)*(c*0.000001)*l;

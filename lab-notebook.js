@@ -64,6 +64,11 @@
       ["اتجاه الأيونات عند مرور التيار", "cellIonDirection"], ["نصف تفاعل الأكسدة", "cellAnodeReaction"],
       ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
+    dilution: [
+      ["تركيز المحلول الأصلي", "dilutionStock"], ["الحجم الابتدائي", "dilutionInitialVolume"],
+      ["الماء المضاف", "dilutionWater"], ["الحجم الكلي", "dilutionVolume"],
+      ["كمية المذاب", "dilutionSolute"], ["التركيز بعد التخفيف", "dilutionConcentration"]
+    ],
     spectroscopy: [
       ["الطول الموجي", "spectrumWavelengthValue"], ["تركيز الصبغة", "spectrumConcentrationValue"],
       ["طول المسار", "spectrumLength"], ["الامتصاصية", "spectrumAbsorbance"],
@@ -86,6 +91,7 @@
       ["kineticsConsumedA", "%"], ["kineticsConsumedB", "%"], ["kineticsInstantaneousA", "%/s"], ["kineticsInstantaneousB", "%/s"],
       ["kineticsHalfLifeA", "s"], ["kineticsHalfLifeB", "s"]],
     galvanic: [["cellVoltage", "V"], ["cellStandardVoltage", "V"], ["cellLeftPotential", "V"], ["cellRightPotential", "V"]],
+    dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
       ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"]]
   };
