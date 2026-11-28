@@ -602,6 +602,43 @@
                 </article>
               </aside>
             </div>
+            <details id="spectrumCalibration" class="lab-workspace spectrum-calibration">
+              <summary id="spectrumCalibrationHeading">السنة الرابعة: تقدير تركيز عيّنة بمطياف الامتصاص</summary>
+              <p>استخدم المطياف في ثلاث خطوات: صفّر بالمذيب، وقِس ثلاثة معايير مختلفة على الأقل، ثم قِس العيّنة المجهولة. تثبت المحاكاة إعدادات المعايرة عند <bdi>525 nm</bdi> و<bdi>1 cm</bdi> حتى تكون القراءات قابلة للمقارنة. المنزلقات أعلاه للتجربة الاستكشافية ولا تغيّر هذه الإعدادات.</p>
+              <div class="lab-actions">
+                <button class="stage-tab" type="button" id="calibrationBlank">صفّر بالمذيب</button>
+                <button class="stage-tab" type="button" id="calibrationReset">ابدأ سلسلة جديدة</button>
+              </div>
+              <div class="lab-settings">
+                <label for="calibrationStandard"><span>المحلول المعياري (<bdi>µmol/L</bdi>)</span>
+                  <select id="calibrationStandard" dir="ltr">
+                    <option value="2">2</option><option value="5">5</option><option value="8">8</option>
+                    <option value="14">14</option><option value="17">17</option><option value="20">20</option>
+                  </select>
+                </label>
+              </div>
+              <div class="lab-actions">
+                <button class="primary-button" type="button" id="calibrationMeasureStandard" disabled>قِس المعيار وأضفه</button>
+                <button class="stage-tab" type="button" id="calibrationMeasureUnknown" disabled>قِس العيّنة U1</button>
+              </div>
+              <p id="calibrationStatus" role="status">ابدأ بتصفير المطياف بالمذيب.</p>
+              <figure>
+                <figcaption>المعايرة: التركيز أفقيًا (<bdi>µmol/L</bdi>) والامتصاصية عموديًا (بلا وحدة). الدوائر للمعايير، والمُعيَّن للعيّنة. الخط محصور بين أصغر معيار وأكبره.</figcaption>
+                <canvas id="calibrationChart" width="520" height="240" dir="ltr" role="img" aria-label="رسم المعايرة؛ القراءات الرقمية في الجدول والنتيجة أدناه"></canvas>
+              </figure>
+              <table class="calibration-table">
+                <caption>قراءات المعايير (لا يدخل المذيب في الانحدار)</caption>
+                <thead><tr><th scope="col">التركيز (<bdi>µmol/L</bdi>)</th><th scope="col">الامتصاصية</th></tr></thead>
+                <tbody id="calibrationRows"></tbody>
+              </table>
+              <div class="lab-readouts">
+                <div><span>معادلة الملاءمة الخطية</span><strong id="calibrationEquation" dir="ltr">—</strong></div>
+                <div><span>امتصاصية العيّنة U1</span><strong id="calibrationUnknownA" dir="ltr">—</strong></div>
+                <div><span>التركيز المقدّر</span><strong id="calibrationEstimate" dir="ltr">—</strong></div>
+              </div>
+              <p>احفظ القراءة من دفتر المختبر أدناه بينما هذا القسم مفتوح لتسجيل سلسلة المعايرة. إذا كانت قراءة العيّنة خارج مجال المعايير فلن يحسب التطبيق تركيزًا بالاستقراء؛ أضف معيارًا يوسّع المجال ثم قِسها مجددًا.</p>
+              <p>الصبغة نموذج افتراضي مثالي دون ضجيج أو تداخل. القيم ليست قياسات فعلية، ولا نتعلم منها دقة جهاز حقيقي.</p>
+            </details>
           </div>
           <div id="dilutionExperiment" hidden>
             <div class="lab-layout">

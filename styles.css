@@ -416,3 +416,14 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 @media (prefers-reduced-motion: reduce) {
   .sidebar { transition: none; }
 }
+
+
+.spectrum-calibration { margin-block-start: 16px; min-width: 0; }
+.spectrum-calibration summary { cursor: pointer; font-weight: 700; }
+.spectrum-calibration figure { margin: 12px 0; }
+.spectrum-calibration figcaption { font-size: .875rem; }
+.spectrum-calibration canvas { display: block; width: 100%; max-width: 520px; height: auto; }
+.calibration-table { width: 100%; max-width: 520px; border-collapse: collapse; margin-block: 12px; }
+.calibration-table :is(caption, th, td) { padding: .35rem; text-align: center; }
+.calibration-table td { border-block-start: 1px solid #c1d0d0; }
+.spectrum-calibration .lab-readouts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }

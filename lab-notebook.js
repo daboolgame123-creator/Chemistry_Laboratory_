@@ -112,7 +112,8 @@
     gravimetry: [["gravDryNet", "mg"], ["gravCalciumAmount", "mmol"], ["gravCalciumMass", "mg"]],
     dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
-      ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"]]
+      ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"],
+      ["تركيز العيّنة المقدّر", "µmol/L"]]
   };
 
   function readField(id) {
@@ -360,12 +361,13 @@
     saveButton.disabled = true;
     try {
       const mode = experiment.value;
+      const calibrationReadings = mode === "spectroscopy" ? calibration.notebookReadings() : null;
       const record = {
         experiment: mode,
-        title: experiment.selectedOptions[0].textContent.trim(),
+        title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
-        readings: captureReadings(mode)
+        readings: calibrationReadings || captureReadings(mode)
       };
       const save = function(){
         const saved = readEntries();
