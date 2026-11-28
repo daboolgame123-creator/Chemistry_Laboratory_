@@ -10,6 +10,7 @@
   <script src="curricula.js" defer></script>
   <script src="course-lessons.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="lab-notebook.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -178,7 +179,7 @@
         <section class="view active" id="view-lab">
           <div class="page-intro">
             <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>اختر تجربة، وأضف المحلول إلى الكأس، وراقب ما يتكوّن.</p></div>
-            <div class="lab-status"><span class="status-pulse"></span> محاكاة تعليمية</div>
+            <a class="stage-tab notebook-link" href="#labNotebook">دفتر المختبر</a>
           </div>
           <label class="lab-experiment-picker" for="labExperiment">
             <span>التجربة</span>
@@ -476,6 +477,17 @@
               </aside>
             </div>
           </div>
+          <section class="lab-notebook lab-workspace" id="labNotebook" aria-labelledby="notebookTitle">
+            <h2 class="lab-workspace-title" id="notebookTitle">دفتر المختبر</h2>
+            <p>احفظ إعدادات التجربة وقراءاتها المحاكية. تُحفظ السجلات في هذا المتصفح.</p>
+            <form id="notebookForm">
+              <label for="notebookNote">ملاحظة <span>اختيارية</span></label>
+              <textarea id="notebookNote" rows="3" maxlength="1000"></textarea>
+              <button class="primary-button" type="submit">احفظ القراءة الحالية</button>
+            </form>
+            <p id="notebookStatus" role="status"></p>
+            <div id="notebookEntries"></div>
+          </section>
         </section>
 
         <section class="view" id="view-about">

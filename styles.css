@@ -311,3 +311,21 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .spectrum-sample { height: 82px; background: rgb(202 100 182 / var(--sample-tint, .4)); border: 2px solid #bfe0e3; border-top: 0; border-radius: 4px 4px 8px 8px; }
 .spectrum-labels { color: #e6f6f6; text-align: center; font-size: 11px; }
 #spectrumChart { display: block; width: 100%; height: auto; }
+
+.notebook-link { text-decoration: none; white-space: nowrap; }
+.lab-notebook { margin-top: 22px; scroll-margin-top: 82px; }
+.lab-notebook p { color: #486973; font-size: 13px; line-height: 1.65; }
+#notebookForm { display: grid; gap: 8px; margin-top: 14px; }
+#notebookForm label { color: #315966; font-size: 13px; font-weight: 700; }
+#notebookForm label span { color: #59747c; font-weight: 400; }
+#notebookNote { width: 100%; padding: 9px; border: 1px solid #b9d4ce; border-radius: 8px; color: #285560; background: #f5faf8; resize: vertical; font: inherit; font-size: 14px; }
+#notebookForm button { justify-self: start; min-height: 42px; font-size: 13px; }
+#notebookStatus:empty { display: none; }
+#notebookEntries { display: grid; gap: 8px; margin-top: 14px; }
+.notebook-entry { padding: 10px 12px; border: 1px solid #dbe9e6; border-radius: 8px; }
+.notebook-entry summary { color: #315966; cursor: pointer; font-size: 13px; font-weight: 700; }
+.notebook-entry time { color: #59747c; font-weight: 400; }
+.notebook-entry-note { white-space: pre-wrap; overflow-wrap: anywhere; }
+.notebook-entry dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 6px 12px; color: #385762; font-size: 13px; }
+.notebook-entry dt { font-weight: 700; }
+.notebook-entry dd { margin: 0; overflow-wrap: anywhere; }
