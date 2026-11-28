@@ -37,6 +37,9 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
    assert.ok(Number.parseFloat(await text("#kineticsEstimatedB"))>.04);
    assert.equal(await loc("#kineticsFitPlot line").count(),2);
    assert.equal(await loc("#kineticsFitPlot circle").count(),3);
+   assert.ok(await loc("#kineticsFitPlot text").evaluateAll(labels=>labels.every(label=>{
+     const box=label.getBBox();return box.x>=0&&box.x+box.width<=350&&getComputedStyle(label).direction==="ltr";
+   })),"plot labels must remain within its RTL page viewport");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1));
    await act("#notebookForm button");
    await page.waitForFunction(()=>document.querySelector("#notebookNote").value==="");
