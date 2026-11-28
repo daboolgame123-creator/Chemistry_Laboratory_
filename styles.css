@@ -348,3 +348,13 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
   .notebook-report-actions { display: none; }
   .notebook-report-sheet :is(h2, h3) { break-after: avoid; }
 }
+
+.notebook-comparison { margin-top: 18px; padding: 13px; background: #f6faf9; border: 1px solid #dbe9e6; border-radius: 9px; }
+.notebook-comparison h3 { margin: 0 0 10px; color: #24434d; font-size: 15px; }
+.notebook-chart { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.notebook-chart li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; color: #345560; font-size: 12px; }
+.notebook-chart bdi { font-weight: 700; font-variant-numeric: tabular-nums; }
+.notebook-chart-track { position: relative; grid-column: 1 / -1; display: block; height: 9px; overflow: hidden; background: #e0ebe9; border-radius: 4px; }
+.notebook-chart-track::before { content: ""; position: absolute; left: var(--chart-left); width: var(--chart-width); inset-block: 0; background: #148276; }
+.notebook-chart-track.negative::before { background: #a34c60; }
+.notebook-chart-track::after { content: ""; position: absolute; left: clamp(0px, var(--chart-zero), calc(100% - 1px)); width: 1px; inset-block: 0; background: #426467; }

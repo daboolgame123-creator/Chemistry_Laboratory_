@@ -13,6 +13,12 @@
   const reportSource = "المصدر: قراءات من محاكاة مختبر الكيمياء الافتراضي.";
   let reportRecord;
   const experiment = document.getElementById("labExperiment");
+  const chartExperiment = document.getElementById("notebookChartExperiment");
+  const chartMetric = document.getElementById("notebookChartMetric");
+  const chart = document.getElementById("notebookChart");
+  const chartStatus = document.getElementById("notebookChartStatus");
+  const chartLimit = 12;
+  let chartRecords = [];
 
   const productReadings = [
     ["العينة الابتدائية", "productSample"], ["المحلول المضاف", "productReagent"],
@@ -57,6 +63,20 @@
     ]
   };
 
+  const chartMetrics = {
+    titration: [["phValue", ""], ["volumeValue", "mL"]],
+    precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
+    gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"]],
+    chromatography: [
+      ["chromDistanceValue", "cm"],
+      ["بقعة ١ أحمر", "cm"], ["بقعة ٢ أزرق", "cm"], ["بقعة ٣ أصفر", "cm"]
+    ],
+    equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
+    kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
+    galvanic: [["cellVoltage", "V"]],
+    spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
+  };
+
   function readField(id) {
     const element = document.getElementById(id);
     if (element instanceof HTMLSelectElement) return element.selectedOptions[0].textContent.trim();
@@ -96,6 +116,68 @@
     node.textContent = content;
     return node;
   }
+
+  function chartPoints(mode, label, unit) {
+    return chartRecords.filter(record => record.experiment === mode).flatMap(function(record){
+      const reading = record.readings.find(item => item.label === label);
+      if (!reading) return [];
+      const display = reading.value.split(" · R_F ")[0];
+      if (unit && !display.endsWith(unit)) return [];
+      const numeric = (unit ? display.slice(0, -unit.length) : display).trim();
+      if (!/^[+-]?\d+(?:\.\d+)?$/.test(numeric) || !Number.isFinite(Number(numeric))) return [];
+      return [{value: Number(numeric), display, record}];
+    }).sort((a, b) => Date.parse(b.record.recordedAt) - Date.parse(a.record.recordedAt));
+  }
+
+  function renderChart() {
+    const selected = chartMetric.selectedOptions[0];
+    const points = chartPoints(chartExperiment.value, selected.value, selected.dataset.unit);
+    chart.replaceChildren();
+    if (points.length === 0) {
+      chartStatus.textContent = "لا توجد قراءات رقمية محفوظة لهذا القياس.";
+      return;
+    }
+    chartStatus.textContent = points.length > chartLimit
+      ? "أحدث " + chartLimit + " قراءة محاكية، من الأقدم إلى الأحدث."
+      : "قراءات محاكية، من الأقدم إلى الأحدث.";
+    const visible = points.slice(0, chartLimit).reverse();
+    const values = visible.map(point => point.value);
+    const low = Math.min(0, ...values);
+    const high = Math.max(0, ...values);
+    const span = high - low || 1;
+    const zero = -low / span * 100;
+    visible.forEach(function(point){
+      const row = document.createElement("li");
+      const date = element("time", recordDate(point.record));
+      date.dateTime = point.record.recordedAt;
+      const value = element("bdi", point.display);
+      const bar = document.createElement("span");
+      bar.className = "notebook-chart-track";
+      bar.setAttribute("aria-hidden", "true");
+      bar.style.setProperty("--chart-zero", zero + "%");
+      bar.style.setProperty("--chart-left", Math.min(zero, (point.value - low) / span * 100) + "%");
+      bar.style.setProperty("--chart-width", Math.abs(point.value) / span * 100 + "%");
+      bar.classList.toggle("negative", point.value < 0);
+      row.append(date, value, bar);
+      chart.append(row);
+    });
+  }
+
+  function selectChartExperiment() {
+    const mode = chartExperiment.value;
+    chartMetric.replaceChildren(...chartMetrics[mode].map(function([id, unit]){
+      const label = experimentReadings[mode].find(field => field[1] === id)?.[0] ?? id;
+      const option = new Option(unit ? label + " (" + unit + ")" : label, label);
+      option.dataset.unit = unit;
+      return option;
+    }));
+    renderChart();
+  }
+
+  chartExperiment.replaceChildren(...Array.from(experiment.options, option => new Option(option.text, option.value)));
+  chartExperiment.value = experiment.value;
+  chartExperiment.addEventListener("change", selectChartExperiment);
+  chartMetric.addEventListener("change", renderChart);
 
   function renderReadings(record) {
     const readings = document.createElement("dl");
@@ -154,6 +236,8 @@
   report.addEventListener("close", function(){reportRecord = undefined;});
 
   function renderEntries(saved, showNewest = false) {
+    chartRecords = saved;
+    renderChart();
     if (saved.length === 0) {
       entries.replaceChildren(element("p", "لا توجد قراءات محفوظة بعد."));
       return;
@@ -188,6 +272,10 @@
     try {
       renderEntries(readEntries());
     } catch {
+      chartRecords = [];
+      chart.replaceChildren();
+      chartStatus.textContent = "تعذّر عرض المقارنة.";
+      entries.replaceChildren();
       status.textContent = "تعذّر فتح السجل المحفوظ في هذا المتصفح.";
     }
   }
@@ -226,5 +314,6 @@
   window.addEventListener("storage", function(event){
     if (event.key === storageKey || event.key === null) loadEntries();
   });
+  selectChartExperiment();
   loadEntries();
 })();

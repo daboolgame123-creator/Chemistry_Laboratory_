@@ -486,6 +486,15 @@
               <button class="primary-button" type="submit">احفظ القراءة الحالية</button>
             </form>
             <p id="notebookStatus" role="status"></p>
+            <section class="notebook-comparison" aria-labelledby="notebookComparisonTitle">
+              <h3 id="notebookComparisonTitle">مقارنة القراءات المحفوظة</h3>
+              <div class="lab-settings">
+                <label for="notebookChartExperiment"><span>التجربة</span><select id="notebookChartExperiment"></select></label>
+                <label for="notebookChartMetric"><span>القراءة</span><select id="notebookChartMetric"></select></label>
+              </div>
+              <p id="notebookChartStatus" role="status"></p>
+              <ol id="notebookChart" class="notebook-chart"></ol>
+            </section>
             <div id="notebookEntries"></div>
           </section>
         </section>
