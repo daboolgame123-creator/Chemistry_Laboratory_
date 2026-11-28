@@ -116,7 +116,7 @@
     calorimetry: [["calFinalTemp", "°C"], ["calQHot", "J"], ["calQCold", "J"], ["calQVessel", "J"], ["calPredictionDelta", "°C"]],
     gravimetry: [["gravDryNet", "mg"], ["gravCalciumAmount", "mmol"], ["gravCalciumMass", "mg"]],
     dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
-    coordination: [["coordinationNumber", ""], ["coordinationLigandCount", ""]],
+    coordination: [["coordinationNumber", ""], ["coordinationLigandCount", ""], ["امتصاصية المعقّد", ""], ["تركيز المعقّد ML", "mmol/L"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
       ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"],
       ["تركيز العيّنة المقدّر", "µmol/L"]]
@@ -368,11 +368,13 @@
     try {
       const mode = experiment.value;
       const calibrationReadings = mode === "spectroscopy" ? calibration.notebookReadings() : null;
-      const readings = calibrationReadings || captureReadings(mode);
+      const formationReadings = mode === "coordination" ? formationActivity.notebookReadings() : null;
+      const readings = calibrationReadings || formationReadings || captureReadings(mode);
       if (mode === "chromatography") readings.push(...chromPolarity.notebookReadings());
       const record = {
         experiment: mode,
-        title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" : experiment.selectedOptions[0].textContent.trim(),
+        title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" :
+          formationReadings ? "تكوّن معقّد وإشارته الضوئية" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
         readings

@@ -11,6 +11,9 @@
   const chromReference = {title:"IUPAC · الكروماتوغرافيا",url:"https://doi.org/10.1351/goldbook.C01075"};
   const rfReference = {title:"IUPAC · عامل الإعاقة في الفصل المستوي",url:"https://doi.org/10.1351/goldbook.R05353"};
 
+  const formationPractice = {view:"lab",experiment:"coordination",activity:"formation",label:"افتح نشاط إشارة تكوّن المعقّد"};
+  const formationReference = {title:"IUPAC · ثابت التكوّن",url:"https://doi.org/10.1351/goldbook.F02485"};
+
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -24,7 +27,7 @@
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
           "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation"],
-          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation"],
+          "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
           "الرياضيات 1": ["linear-functions"],
@@ -55,7 +58,7 @@
           "الرياضيات والحاسوب": ["exponential-decay"]
         },
         "baghdad-csw-2025-2026": {
-          "الكيمياء العضوية 1": ["functional-groups", "chrom-polarity-structure"],
+          "الكيمياء العضوية 1": ["functional-groups", "chrom-polarity-structure", "complex-formation-donor"],
           "التحليل الوزني": ["precipitation-gravimetry"],
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
@@ -75,17 +78,49 @@
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
           "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
-          "الكيمياء التناسقية 1": ["coordination-geometry-lab"]
+          "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
         }
       },
       4: {
         "baghdad-csw-2025-2026": {
           "التحليل الآلي 1": ["spectral-calibration"],
-          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis"]
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical"]
         }
       }
     },
     lessons: {
+      "complex-formation-foundation": {
+        title:"ملاحظة الإشارة قبل وجود الليغاند وبعده",
+        outcomes:["تمييز قراءة المقارنة الصفرية من قراءة المحلول بعد تكوّن نوع جديد في المحاكاة."],
+        explanation:"قِس عيّنة النموذج دون ليغاند أولًا، ثم ارفع تركيزه وقِس مجددًا. قارن اللون التوضيحي والرقم. هنا يفترض النموذج أن المعقّد وحده يمتص؛ لا يصلح اللون وحده لإثبات هوية مادة.",
+        diagram:["إشارة مرجعية","غيّر تركيز الليغاند","قارن الإشارتين"],
+        practice:formationPractice,references:[formationReference]
+      },
+      "complex-formation-donor": {
+        title:"دور الذرة المانحة في ارتباط الليغاند",
+        outcomes:["تمييز الليغاند الحر من الجزء المرتبط في معقّد النموذج."],
+        explanation:"إمكان الارتباط يعتمد على وجود ذرة مانحة، ولا يعني أن كل الجزيئات ذات مجموعة وظيفية معيّنة ترتبط بالقوة نفسها. قِس عند تركيزين لليغاند وقارن الحرّ بالمرتبط. الرمز L هنا افتراضي ولا يمثّل ليغاندًا عضويًا محددًا.",
+        diagram:["ليغاند حر","جزء مرتبط بالفلز","ليغاند حر متبقٍ"],
+        practice:formationPractice,references:[formationReference]
+      },
+      "complex-formation-equilibrium": {
+        title:"اتزان تكوّن معقّد بنسبة واحد إلى واحد",
+        outcomes:["مقارنة تراكيز الأنواع الحرّة والمعقّد عند الاتزان والتحقق من حفظ الكمية."],
+        explanation:"عند رفع التركيز الكلي لليغاند ينمو تركيز المعقّد، لكن لا يتجاوز مخزون الفلز الكلي. تحقّق أن تركيز الفلز الحر والمعقّد يجمعان إلى التركيز الكلي، مع مراعاة تقريبات العرض. تعرض المحاكاة الاتزان النهائي، لا سرعة حدوثه.",
+        formula:"Kc = [ML] / ([M][L])",
+        notation:"تُستخدم التراكيز الحرّة في المقام، ويُعرض ثابت التركيز في هذا النموذج بوحدة L/mmol.",
+        diagram:["حدّد التركيز الكلي","قِس حالة الاتزان","راجع ميزان الفلز والليغاند"],
+        practice:formationPractice,references:[formationReference]
+      },
+      "complex-formation-optical": {
+        title:"ربط الامتصاصية بتركيز المعقّد لا بتركيز الليغاند الكلي",
+        outcomes:["تمييز الإشارة المحسوبة للمعقّد من التركيز المدخل لليغاند الكلي."],
+        explanation:"قِس ثلاث قراءات عند تراكيز كلية مختلفة واحفظها. تقارن الامتصاصية بتركيز المعقّد، ولا تفترض تناسبها مع كمية الليغاند الكلية: يحدّها مخزون الفلز والاتزان. يفترض النموذج امتصاص نوع واحد ولا يثبت انتقائية قياس فعلي.",
+        formula:"A = ε × l × [ML]",
+        notation:"A بلا وحدة ووحدات المعامل والتركيز وطول المسار يجب أن تتوافق.",
+        diagram:["حالة اتزان","إشارة امتصاص","حفظ القراءات ومقارنتها"],
+        practice:formationPractice,references:[formationReference,beerLambert]
+      },
       "chrom-polarity-foundation": {
         title:"من اختلاف الروابط إلى اختلاف حركة البقع",
         outcomes:["تمييز خط الانطلاق وجبهة الطور والبقعتين في ورقة المحاكاة."],
