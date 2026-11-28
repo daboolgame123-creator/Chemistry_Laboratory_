@@ -8,12 +8,14 @@
   <title>مختبر الكيمياء | تعلّم بالتجربة</title>
   <link rel="stylesheet" href="styles.css">
   <script src="curricula.js" defer></script>
+  <script src="course-lessons.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="lab-notebook.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#home" aria-label="الصفحة الرئيسية">
+      <a class="brand" href="#view-home" data-view-target="home" aria-label="الصفحة الرئيسية">
         <span class="brand-mark"><span></span><span></span><span></span></span>
         <span class="brand-copy"><strong>مختبر الكيمياء</strong><small>مسارك العلمي التفاعلي</small></span>
       </a>
@@ -26,11 +28,10 @@
 
       <p class="nav-label">مساحة التعلم</p>
       <nav class="main-nav" aria-label="التنقل الرئيسي">
-        <button class="nav-link active" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
+        <button class="nav-link active" aria-current="page" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
+        <button class="nav-link" data-view-target="home"><span class="nav-icon">⌂</span><span>الرئيسية</span><span class="nav-arrow">‹</span></button>
         <button class="nav-link" data-view-target="courses"><span class="nav-icon">▤</span><span>المراحل والمواد</span></button>
         <button class="nav-link" data-view-target="periodic"><span class="nav-icon">▦</span><span>الجدول الدوري</span><span class="nav-badge">118</span></button>
-        <button class="nav-link" data-view-target="lab"><span class="nav-icon">⚗</span><span>المختبر الافتراضي</span></button>
-        <button class="nav-link" data-view-target="quiz"><span class="nav-icon">✎</span><span>الاختبارات</span></button>
       </nav>
 
       <div class="sidebar-bottom">
@@ -46,8 +47,8 @@
 
     <main class="main-area">
       <header class="topbar">
-        <button class="icon-button menu-button" id="menuToggle" aria-label="فتح القائمة">☰</button>
-        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle">الرئيسية</strong></div>
+        <button class="icon-button menu-button" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="افتح القائمة">☰</button>
+        <div class="breadcrumb"><span>مساحة الطالب</span><b>/</b><strong id="pageTitle" tabindex="-1">المختبر الافتراضي</strong></div>
         <div class="topbar-actions">
           <span class="semester-pill"><span></span> محتوى تجريبي قابل للتحديث</span>
           <button class="icon-button theme-button" id="themeToggle" aria-label="تغيير ألوان الواجهة">◐</button>
@@ -55,12 +56,12 @@
       </header>
 
       <div class="view-container">
-        <section class="view active" id="view-home">
+        <section class="view" id="view-home">
           <div class="hero-panel">
             <div class="hero-copy">
               <div class="eyebrow"><span class="eyebrow-line"></span> أهلاً بك في عالم الكيمياء</div>
               <h1>افهم التفاعل،<br><em>واكتشف ما وراءه.</em></h1>
-              <p>مساحة واحدة تجمع مواد سنواتك الجامعية مع تجارب افتراضية واختبارات تساعدك على التعلّم بثقة.</p>
+              <p>مفاهيم مقرراتك الجامعية مع جدول دوري تفاعلي ومحاكاة مختبرية.</p>
               <div class="hero-actions">
                 <button class="primary-button" data-view-target="courses">ابدأ من مرحلتك <span>←</span></button>
                 <button class="text-button" data-view-target="periodic"><span class="play-icon">▶</span> استكشف العناصر</button>
@@ -97,9 +98,9 @@
               <div class="stat-bottom"><span class="stat-bar gold-bar"><i style="width:88%"></i></span><small>ابحث بالرمز أو الاسم</small></div>
             </article>
             <article class="stat-card">
-              <div class="stat-top"><span class="stat-icon coral">⚗</span><span class="stat-trend">محاكاة آمنة</span></div>
-              <strong class="stat-number">١</strong><span class="stat-label">تجربة جاهزة الآن</span>
-              <div class="stat-bottom"><span class="stat-bar coral-bar"><i style="width:42%"></i></span><small>المزيد ضمن خارطة الطريق</small></div>
+              <div class="stat-top"><span class="stat-icon coral">⚗</span><span class="stat-trend">محاكاة تعليمية</span></div>
+              <strong class="stat-number" id="labExperimentCount">—</strong><span class="stat-label">تجربة متاحة في المختبر</span>
+              <div class="stat-bottom"><span class="stat-bar coral-bar"><i style="width:42%"></i></span><small>نسخة تجريبية، لا تغطي المناهج كاملة</small></div>
             </article>
           </div>
 
@@ -135,10 +136,23 @@
             <aside class="course-note">
               <span class="note-icon">✦</span><h3>مصدر الخطة يحدد شكلها</h3>
               <p>اختر الخطة المنشورة للجامعة عند توفرها. ما زال عدد الخطط المضافة محدودًا، والمسار العام للتوجيه فقط ولا يمثل منهجًا وطنيًا موحدًا.</p>
-              <div class="note-rule"></div><strong>ما الذي ستجده في كل مادة؟</strong>
-              <ul><li>أهداف تعلم واضحة</li><li>شرح للمفاهيم والمصطلحات</li><li>مسائل واختبارات قصيرة</li><li>تجارب ومحاكاة مرتبطة بالدرس</li></ul>
+              <div class="note-rule"></div><strong>الدروس المتاحة</strong>
+              <p>اختر «فتح الدروس» في المقررات التي أضيف لها محتوى تمهيدي.</p>
             </aside>
           </div>
+        </section>
+
+        <section class="view" id="view-course-detail" aria-labelledby="courseDetailTitle">
+          <button class="stage-tab course-back" id="courseDetailBack" type="button">العودة إلى المقررات</button>
+          <div class="page-intro">
+            <div>
+              <h1 id="courseDetailTitle" tabindex="-1"></h1>
+              <p id="courseDetailContext"></p>
+            </div>
+          </div>
+          <p class="course-source" id="courseDetailSource"></p>
+          <p class="course-disclaimer">دروس تمهيدية من إعداد المنصة، بانتظار المراجعة الأكاديمية.</p>
+          <div class="course-main" id="courseLessons"></div>
         </section>
 
         <section class="view" id="view-periodic">
@@ -162,46 +176,938 @@
           <p class="data-note">الأسماء العربية هنا تسميات تعليمية أولية. تُراجع الصيغ والكتل والخواص والمصادر قبل اعتمادها في مقررات رسمية.</p>
         </section>
 
-        <section class="view" id="view-lab">
-          <div class="page-intro">
-            <div><span class="section-kicker">تعلّم بالمحاكاة</span><h1>المختبر الافتراضي</h1><p>غيّر حجم القاعدة المضافة وراقب نقطة التكافؤ وتغير لون الدليل.</p></div>
-            <div class="lab-status"><span class="status-pulse"></span> محاكاة تعليمية</div>
-          </div>
-          <div class="lab-banner"><span class="lab-banner-icon">⚗</span><div><strong>معايرة حمض قوي بقاعدة قوية</strong><p>نموذج حسابي مبسط عند 25°م، يفترض HCl وNaOH بتركيز 0.10 مول/لتر. لا يمثل تجربة عملية أو بديلًا عن إشراف المختبر.</p></div><span class="lab-step">التجربة 01</span></div>
-          <div class="lab-layout">
-            <article class="lab-workspace">
-              <div class="workspace-heading"><div><span class="section-kicker">منطقة العمل</span><h2>أضف محلول NaOH إلى العينة</h2></div><span class="live-tag"><i></i> تفاعل مباشر</span></div>
-              <div class="apparatus">
-                <div class="apparatus-label"><span>سحاحة</span><span>NaOH · 0.10 M</span></div>
-                <div class="burette"><div class="burette-liquid"></div><div class="burette-tap"></div><div class="drop"></div></div>
-                <div class="beaker-wrap"><div class="beaker"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div><span class="beaker-mark mark-one">25 mL</span><span class="beaker-mark mark-two">50 mL</span></div><div class="beaker-base"></div><span class="sample-label">HCl · 25 mL · 0.10 M</span></div>
-                <div class="particle particle-a">H⁺</div><div class="particle particle-b">OH⁻</div><div class="particle particle-c">Na⁺</div>
-                <div class="color-key"><i id="indicatorDot"></i><span id="indicatorText">الدليل: عديم اللون</span></div>
+        <section class="view active" id="view-lab">
+          <header class="lab-studio" aria-labelledby="labStudioTitle">
+            <div class="lab-studio-copy">
+              <p class="lab-studio-kicker"><span aria-hidden="true">●</span> مساحة الطالب · مختبر الكيمياء العراقي</p>
+              <h1 id="labStudioTitle">المختبر الافتراضي</h1>
+              <p>اختر تجربة، غيّر المتغيرات، ثم احفظ قراءتك. من التخفيف والمعايرة إلى التحليل الطيفي والتناسقية.</p>
+              <div class="lab-studio-actions">
+                <button class="lab-studio-primary" id="openExperimentCatalog" type="button">استكشف التجارب <span aria-hidden="true">←</span></button>
+                <a class="lab-studio-secondary notebook-link" href="#labNotebook">اذهب إلى الدفتر</a>
               </div>
-              <div class="range-control"><div class="range-labels"><label for="volumeRange">حجم NaOH المضاف</label><strong><span id="volumeValue">0.0</span> <small>mL</small></strong></div><input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0"><div class="range-scale"><span>0 mL</span><span>نقطة التكافؤ: 25 mL</span><span>50 mL</span></div></div>
-              <div class="lab-readouts"><div><span>قيمة pH التقريبية</span><strong id="phValue">1.30</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل نقطة التكافؤ</strong></div><div><span>المادة المتبقية</span><strong id="excessValue">H⁺ فائض</strong></div></div>
-            </article>
-            <aside class="lab-side">
-              <article class="formula-card"><span class="section-kicker">المعادلة الموزونة</span><div class="formula">HCl + NaOH <b>→</b> NaCl + H₂O</div><p>يتفاعل مول واحد من HCl مع مول واحد من NaOH.</p><div class="formula-stats"><span><small>قبل التكافؤ</small><b>حمض فائض</b></span><span><small>عند التكافؤ</small><b>pH ≈ 7</b></span><span><small>بعد التكافؤ</small><b>قاعدة فائضة</b></span></div></article>
-              <article class="observation-card"><div class="observation-title"><span>◎</span><strong>ماذا تلاحظ؟</strong></div><p id="observationText">ابدأ بإضافة القاعدة تدريجيًا. يتناقص تركيز +H حتى تقترب من نقطة التكافؤ.</p><div class="safety-chip"><span>✓</span> محاكاة آمنة — لا مواد حقيقية</div></article>
-            </aside>
-          </div>
-        </section>
-
-        <section class="view" id="view-quiz">
-          <div class="page-intro">
-            <div><span class="section-kicker">اختبر فهمك</span><h1>تدريب الكيمياء</h1><p>أسئلة قصيرة مع شرح الإجابة، ويمكن إضافة بنك أسئلة لكل مادة ومرحلة.</p></div>
-            <div class="quiz-score-badge"><span>✎</span><small>تدريب ذاتي</small></div>
-          </div>
-          <div class="quiz-layout">
-            <section class="quiz-main">
-              <div class="quiz-top"><div><span class="section-kicker">اختبار تمهيدي</span><h2>أساسيات الكيمياء</h2></div><span class="question-count" id="quizProgress">5 أسئلة</span></div>
-              <div id="quizArea" class="quiz-area">
-                <div class="quiz-welcome"><div class="quiz-illustration">?</div><h3>هل أنت مستعد؟</h3><p>ابدأ اختبارًا قصيرًا من خمسة أسئلة. ستظهر لك الإجابة الصحيحة وسببها بعد كل سؤال.</p><button class="primary-button" id="startQuiz">ابدأ الاختبار <span>←</span></button></div>
+            </div>
+            <ol class="lab-studio-steps" aria-label="خطوات العمل">
+              <li><span aria-hidden="true">١</span><div><strong>اختر التجربة</strong><small>ابحث بالاسم أو المجال</small></div></li>
+              <li><span aria-hidden="true">٢</span><div><strong>نفّذ المحاكاة</strong><small>غيّر المتغيرات وسجّل ما تلاحظه</small></div></li>
+              <li><span aria-hidden="true">٣</span><div><strong>احفظ القراءة</strong><small>قارن النتائج أو صدّر تقريرًا</small></div></li>
+            </ol>
+          </header>
+          <details class="experiment-catalog" id="experimentCatalog">
+            <summary>فهرس التجارب</summary>
+            <div class="experiment-catalog-body">
+              <div class="experiment-filters">
+                <label for="experimentSearch">ابحث عن تجربة<input id="experimentSearch" type="search" placeholder="مثال: المطياف أو التخفيف" autocomplete="off"></label>
+                <label for="experimentCategory">المجال<select id="experimentCategory">
+                  <option value="">كل المجالات</option>
+                  <option value="solutions">المحاليل والتفاعلات</option>
+                  <option value="analysis">القياس والفصل</option>
+                  <option value="physical">الطاقة والاتزان</option>
+                </select></label>
+                <button id="clearExperimentFilters" class="stage-tab" type="button">امسح الفلاتر</button>
               </div>
+              <p id="experimentCatalogStatus" role="status"></p>
+              <ul class="experiment-cards" id="experimentCards"></ul>
+            </div>
+          </details>
+          <details class="observation-card pilot-start">
+            <summary>كيف أبدأ وأحفظ قراءاتي؟</summary>
+            <ol>
+              <li>اختر تجربة من القائمة أو افتحها من المقرر.</li>
+              <li>نفّذ المحاكاة، ثم أضف ملاحظة واضغط «احفظ القراءة الحالية» في دفتر المختبر.</li>
+              <li>أعد فتح السجل من الدفتر للمعاينة أو التنزيل بصيغة TXT أو الطباعة إلى PDF.</li>
+            </ol>
+          </details>
+          <p class="pilot-local-note">الدفتر محفوظ في هذا المتصفح فقط. لا مزامنة بين الأجهزة، والملفات المصدّرة تقارير لا تستعيد السجلات. هذه تجارب تعليمية افتراضية وليست تعليمات مختبرية فعلية.</p>
+          <div class="lab-bench-bar" id="labBench">
+          <h2 id="labBenchTitle" tabindex="-1">طاولة التجربة</h2>
+          <label class="lab-experiment-picker" for="labExperiment">
+            <span>تبديل التجربة</span>
+            <select id="labExperiment">
+              <option value="titration">تغيّر اللون · حمض وقاعدة</option>
+              <option value="precipitation">تكوّن راسب · كربونات الكالسيوم</option>
+              <option value="gas">تصاعد غاز · ثاني أكسيد الكربون</option>
+              <option value="chromatography">فصل الألوان · كروماتوغرافيا ورقية</option>
+              <option value="equilibrium">اتزان ديناميكي · تفاعل عكسي</option>
+              <option value="kinetics">سرعة التفاعل · أثر الحرارة</option>
+              <option value="galvanic">الكيمياء الكهربائية · خلية جلفانية</option>
+              <option value="spectroscopy">التحليل الطيفي · امتصاص الضوء</option>
+              <option value="dilution">تحضير المحاليل · التخفيف بالماء</option>
+              <option value="qualitative">التحليل النوعي · مقارنة الترسيب</option>
+              <option value="gravimetry">التحليل الوزني · ترسيب الكالسيوم ووزنه</option>
+              <option value="calorimetry">الديناميكا الحرارية · المسعر الافتراضي</option>
+              <option value="coordination">الكيمياء التناسقية · هندسة المعقّدات والروابط</option>
+            </select>
+          </label>
+          </div>
+          <div id="titrationExperiment">
+            <div class="lab-banner">
+              <span class="lab-banner-icon" aria-hidden="true">⚗</span>
+              <div><strong>خلط حمض قوي مع قاعدة قوية</strong><p>محاكاة مائية مبسّطة عند 25 °م، بحجم عينة ابتدائي 25 mL.</p></div>
+            </div>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">طاولة التجربة</h2>
+                <div class="lab-settings">
+                  <label for="labAcid"><span>الحمض في الكأس</span><select id="labAcid"><option value="HCl">حمض الهيدروكلوريك (HCl)</option><option value="HBr">حمض الهيدروبروميك (HBr)</option></select></label>
+                  <label for="labBase"><span>القاعدة في السحاحة</span><select id="labBase"><option value="Na">هيدروكسيد الصوديوم (NaOH)</option><option value="K">هيدروكسيد البوتاسيوم (KOH)</option></select></label>
+                  <label for="labConcentration"><span>تركيز القاعدة</span><select id="labConcentration" dir="ltr"><option value="0.10">0.10 mol/L</option><option value="0.20">0.20 mol/L</option></select></label>
+                  <label for="labIndicator"><span>دليل اللون</span><select id="labIndicator"><option value="blue">أزرق البروموثيمول</option><option value="pink">الفينولفثالين</option><option value="none">بدون دليل</option></select></label>
+                </div>
+                <p><label class="cell-switch"><input type="checkbox" id="labUnknownSample"> عاير عينة مجهولة التركيز</label></p>
+                <p class="titration-mode"><label class="cell-switch"><input type="checkbox" id="titrationObserve"> وضع الرصد: اللون والقراءة دون إظهار الحسابات</label></p>
+                <div class="apparatus titration-apparatus">
+                  <div class="apparatus-label"><span>سحّاحة افتراضية</span><span id="labBuretteLabel" dir="ltr">NaOH · 0.10 M</span></div>
+                  <div class="burette" aria-hidden="true">
+                    <div class="burette-liquid" id="titrationBuretteLiquid"></div><div class="burette-meniscus" id="titrationMeniscus"></div>
+                    <ol class="burette-scale" dir="ltr"><li>0</li><li>10</li><li>20</li><li>30</li><li>40</li><li>50</li></ol>
+                    <div class="burette-tap"></div><div class="drop" id="labDrop"></div>
+                  </div>
+                  <div class="titration-instrument">
+                    <span>قراءة السحّاحة <bdi>mL</bdi></span>
+                    <strong dir="ltr" id="titrationDial">0.000</strong>
+                    <small>البداية: <bdi>0.000 mL</bdi></small>
+                  </div>
+                  <div class="beaker-wrap"><div class="beaker" aria-hidden="true"><div class="liquid" id="liquid"></div><div class="beaker-shine"></div></div><div class="beaker-base"></div><span class="sample-label" id="labSampleLabel" dir="ltr">HCl · 25 mL · 0.10 M</span></div>
+                  <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
+                </div>
+                <div class="lab-actions">
+                  <button type="button" class="stage-tab" data-add-volume="0.001">أضف <bdi>0.001 mL</bdi></button>
+                  <button type="button" class="stage-tab" data-add-volume="0.050">أضف <bdi>0.050 mL</bdi></button>
+                  <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
+                  <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
+                  <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="volumeRange" class="titration-explore-only">حجم القاعدة المضاف</label><span class="titration-observe-only">الحجم المضاف = الحالية − البداية</span><strong dir="ltr"><span id="volumeValue">0.000</span> <small>mL</small></strong></div>
+                  <input class="titration-explore-only" id="volumeRange" type="range" min="0" max="50" step="0.001" value="0" dir="ltr">
+                  <div class="range-scale titration-explore-only" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.000 mL</bdi><span>50 mL</span></div>
+                </div>
+                <section id="titrationEvidence" class="titration-evidence" aria-labelledby="titrationEvidenceTitle" hidden>
+                  <h3 id="titrationEvidenceTitle">سجل الرصد</h3>
+                  <p>ثبّت قراءة السحّاحة ولون المزيج عند لحظات تختارها. الفرق بين القراءة الحالية وقراءة البداية هو الحجم المضاف. التدرّج يكبّر الحركة بصريًا؛ المنازل العشرية تخص المحاكاة ولا تمثّل دقة سحّاحة حقيقية.</p>
+                  <button type="button" class="stage-tab" id="titrationRecordObservation">ثبّت القراءة واللون</button>
+                  <p id="titrationEvidenceStatus" role="status"></p>
+                  <ol class="titration-evidence-list" id="titrationEvidenceRows"></ol>
+                  <p>احفظ السجل من الدفتر قبل بدء محاولة جديدة. عند العمل على عينة مجهولة يبقى تثبيت نقطة النهاية قرارك.</p>
+                </section>
+                <article id="labUnknownPanel" class="observation-card" hidden>
+                  <h3>تسجيل نقطة النهاية المرصودة</h3>
+                  <p>اختر دليلًا وأضف القاعدة تدريجيًا. عندما تعتبر تغيّر اللون نقطة النهاية، ثبّت الحجم المرصود لتقدير التركيز. هذا تقديرك من اللون، وليس كشفًا لقيمة العينة أو تأكيدًا لوصولها إلى التكافؤ.</p>
+                  <button class="stage-tab" id="labMeasureEndpoint" type="button" disabled>ثبّت حجم النهاية الحالي</button>
+                  <p class="formula" dir="ltr">c<sub>acid</sub> ≈ c<sub>base</sub> × V<sub>end</sub> / V<sub>acid</sub></p>
+                  <div class="lab-readouts" aria-live="polite">
+                    <div><span>حجم النهاية المرصود</span><strong dir="ltr" id="labObservedEndpoint">—</strong></div>
+                    <div><span>تركيز الحمض المقدّر</span><strong dir="ltr" id="labEstimatedConcentration">—</strong></div>
+                  </div>
+                  <section aria-labelledby="labTrialHeading">
+                    <h3 id="labTrialHeading">قارن محاولاتك</h3>
+                    <p>أضف القراءة المثبّتة لتبدأ محاولة جديدة من الصفر. اختر المحاولات التي تحتسبها، واكتب سبب الاستبعاد واستنتاجك في ملاحظة الدفتر. لا تُستبعد قراءة تلقائيًا.</p>
+                    <div class="lab-actions">
+                      <button class="stage-tab" id="labAddTrial" type="button" disabled>أضف المحاولة وابدأ التالية</button>
+                      <button class="stage-tab" id="labClearTrials" type="button" disabled>امسح السلسلة الحالية</button>
+                    </div>
+                    <p id="labTrialSetupStatus" role="status"></p>
+                    <table class="lab-readings-table titration-trials" id="labTrialTable" hidden>
+                      <caption>محاولات العينة المجهولة ضمن الإعدادات نفسها</caption>
+                      <thead><tr><th scope="col">محاولة</th><th scope="col">النهاية<br><bdi>mL</bdi></th><th scope="col">التقدير<br><bdi>mol/L</bdi></th><th scope="col">احتسبها</th></tr></thead>
+                      <tbody id="labTrialRows"></tbody>
+                    </table>
+                    <div class="lab-readouts" aria-live="polite">
+                      <div><span>المحاولات المحتسبة</span><strong dir="ltr" id="labTrialCount">0 / 0</strong></div>
+                      <div><span>متوسط التركيز المقدّر</span><strong dir="ltr" id="labTrialMean">—</strong></div>
+                      <div><span>مدى أحجام النهاية (الأعلى − الأدنى)</span><strong dir="ltr" id="labTrialSpread">—</strong></div>
+                    </div>
+                    <p>يظهر المتوسط والمدى بعد احتساب محاولتين على الأقل. تقارب القراءات لا يثبت قرب المتوسط من التركيز الحقيقي. المحاكاة لا تضيف خطأ عشوائيًا؛ سجّل السلسلة من زر الدفتر قبل إعادة تحميل الصفحة.</p>
+                  </section>
+                </article>
+                <div class="lab-readouts" aria-live="polite"><div class="titration-explore-only"><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div class="titration-explore-only"><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="labEquation" dir="ltr">HCl + NaOH → NaCl + H₂O</p><p>يتفاعل مول واحد من الحمض مع مول واحد من القاعدة. ينشأ لون المزيج من الدليل المختار.</p><p>عند 25 °م يحسب النموذج <bdi>pH</bdi> من فائض الحمض أو القاعدة خارج التكافؤ، ويعرض <bdi>7.00</bdi> عند التكافؤ. هذا تقريب تعليمي، لا يحاكي نشاط الأيونات أو يضيف تأيّن الماء لكل نقطة خارج التكافؤ.</p></article>
+                <article class="observation-card"><h2>الملاحظة</h2><p id="observationText" class="titration-explore-only"></p><p id="labIndicatorNote"></p><a href="https://openstax.org/books/chemistry-2e/pages/14-7-acid-base-titrations" target="_blank" rel="noopener noreferrer">مرجع النموذج في OpenStax</a></article>
+                <details class="observation-card indicator-comparison titration-explore-only">
+                  <summary>قارن لون الدليلين عند درجة الحموضة نفسها</summary>
+                  <p>حرّك منزلق حجم القاعدة وراقب اللونين عند <bdi>pH = <strong id="comparisonPH">1.00</strong></bdi>. المقارنة لا تغيّر اختيارك في الكأس.</p>
+                  <dl>
+                    <div><dt>أزرق البروموثيمول</dt><dd><span id="comparisonBlueSwatch" class="indicator-swatch" aria-hidden="true"></span><span id="comparisonBlueName">أصفر</span></dd></div>
+                    <div><dt>الفينولفثالين</dt><dd><span id="comparisonPinkSwatch" class="indicator-swatch" aria-hidden="true"></span><span id="comparisonPinkName">عديم اللون</span></dd></div>
+                  </dl>
+                  <p><strong>التكافؤ</strong> يحدث هنا عندما تتساوى المولات المتفاعلة. أما <strong>نقطة النهاية اللونية</strong> فتُلاحظ عند تغيّر لون الدليل؛ لذا قد لا تتطابق مع التكافؤ تمامًا. الألوان تقريبية للتعلّم بالمحاكاة.</p>
+                </details>
+              </aside>
+            </div>
+          </div>
+          <div id="productExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title" id="productTitle"></h2>
+                <p class="reaction-materials">في الكأس <strong id="productSample"></strong></p>
+                <p class="reaction-materials">المحلول المضاف <strong id="productReagent"></strong></p>
+                <div class="apparatus reaction-apparatus" aria-hidden="true">
+                  <div class="reactor-glass">
+                    <div class="reactor-fluid"></div>
+                    <div class="reactor-solid" id="precipitateLayer"></div>
+                    <div class="reactor-bubbles" id="productBubbles"><span></span><span></span><span></span><span></span><span></span></div>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <button type="button" class="primary-button" data-add-reagent="0.5">أضف <bdi>0.5 mmol</bdi></button>
+                  <button type="button" class="primary-button" data-add-reagent="1">أضف <bdi>1.0 mmol</bdi></button>
+                  <button type="button" class="stage-tab" id="resetProduct">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts" aria-live="polite">
+                  <div><span>الكمية المضافة</span><strong id="reagentAdded"></strong></div>
+                  <div><span>الناتج النظري التراكمي</span><strong id="productAmount"></strong></div>
+                  <div><span>المتبقي من مادة الكأس</span><strong id="productRemaining"></strong></div>
+                  <div><span>فائض المحلول المضاف</span><strong id="productExcess"></strong></div>
+                  <div><span>الملاحظة</span><strong id="productAppearance"></strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card"><h2>معادلة التفاعل</h2><p class="formula" id="productEquation" dir="ltr"></p><p id="productExplanation"></p></article>
+                <article class="observation-card"><h2>النموذج</h2><p>تبدأ التجربة بكمية 2.0 mmol من المادة في الكأس. يفترض النموذج تفاعلًا تامًا بنسبة مولية 1 إلى 1؛ كمية الناتج تحددها المادة المحدِّدة للتفاعل. لا يحسب النموذج الذوبانية أو اتزان الغاز المذاب أو سرعة التفاعل. ارتفاع الراسب والفقاعات تمثيل نوعي، لا قياس حقيقي للحجم أو الزمن. هذه محاكاة رقمية وليست إرشادات لإجراء تجربة فعلية.</p><a id="productReference" target="_blank" rel="noopener noreferrer">مرجع التفاعل</a></article>
+              </aside>
+            </div>
+          </div>
+          <div id="chromatographyExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">الفصل اللوني الورقي</h2>
+                <div class="lab-settings">
+                  <label for="chromSample"><span>عينة الصبغة</span><select id="chromSample"><option value="duo">خليط أحمر وأزرق</option><option value="trio">خليط أحمر وأزرق وأصفر</option></select></label>
+                  <label for="chromSolvent"><span>الطور المتحرك</span><select id="chromSolvent"><option value="a">الطور أ</option><option value="b">الطور ب</option></select></label>
+                </div>
+                <div class="apparatus chromatography-apparatus" aria-hidden="true">
+                  <div class="chrom-paper" id="chromPaper">
+                    <div class="chrom-wet"></div>
+                    <span class="chrom-baseline">خط الانطلاق</span>
+                    <span class="chrom-front" id="chromFront" hidden>جبهة الطور</span>
+                    <span class="chrom-mixture" id="chromMixture"></span>
+                    <span class="chrom-spot" id="chromRed" style="--spot-color:#ba3454" hidden>١</span>
+                    <span class="chrom-spot" id="chromBlue" style="--spot-color:#2366a0" hidden>٢</span>
+                    <span class="chrom-spot" id="chromYellow" style="--spot-color:#f5cc52;--spot-text:#48380a" hidden>٣</span>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" id="advanceChrom">قدّم الجبهة <bdi>1 cm</bdi></button>
+                  <button class="stage-tab" type="button" id="resetChrom">ابدأ بورقة جديدة</button>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="chromDistance">مسافة جبهة الطور المتحرك</label><strong id="chromDistanceValue" dir="ltr">0.0 cm</strong></div>
+                  <input id="chromDistance" type="range" min="0" max="8" step="0.1" value="0" dir="ltr">
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card chrom-calculated">
+                  <h2>قراءات الورقة</h2>
+                  <table class="lab-readings-table">
+                    <thead><tr><th scope="col">الصبغة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
+                    <tbody id="chromReadings"></tbody>
+                  </table>
+                  <p id="chromObservation" aria-live="polite"></p>
+                  <p>عامل الإعاقة <bdi>R<sub>F</sub></bdi> هو مسافة مركز البقعة مقسومة على مسافة جبهة الطور، من خط الانطلاق نفسه. لا وحدة له، ولا يُحسب قبل تحرّك الجبهة.</p>
+                  <p>الطوران والأصباغ افتراضية؛ يفترض النموذج عامل إعاقة ثابتًا لكل صبغة وطور، ولا يحسب انتشار البقعة أو سرعة جريان الطور. تُعرض المسافات بثلاث منازل لحفظ دقة الحساب الرقمي، لا للتعبير عن دقة قياس حقيقي. تراكب البقع في الرسم لا يحدد قدرة الفصل الفعلية.</p>
+                  <a href="https://goldbook.iupac.org/terms/view/R05353/html" target="_blank" rel="noopener noreferrer">تعريف عامل الإعاقة في IUPAC</a>
+                </article>
+              </aside>
+            </div>
+            <details id="chromPolarity" class="lab-workspace chrom-polarity chrom-calculated">
+              <summary id="chromPolarityHeading">كيف تؤثر البنية وتفاعلات الطورين في الفصل؟</summary>
+              <p>تخيّل جزيئين على هيكل كربوني متماثل: في أحدهما مجموعة <bdi>–OH</bdi>، وفي الآخر مجموعة <bdi>–CH₃</bdi>. يمكن للأولى تكوين روابط هيدروجينية لا تكوّنها مجموعة الميثيل نفسها. لكن الحركة تعتمد على تفاعل الجزيء مع <strong>الطورين معًا</strong>. هذا مثال بنيوي مستقل: لا نعرف بنية الأصباغ الافتراضية، ولا يدل لونها أو ترتيبها على قطبيتها.</p>
+              <p>اختر خليطًا، وحرّك الجبهة ثم ثبّت القراءة. بدّل الطور المتحرك في التجربة أعلاه، وأعد تحريك الجبهة إلى <strong>المسافة نفسها</strong> ثم ثبّت القراءة الثانية. تغيير الخليط يبدأ مقارنة جديدة.</p>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="recordChromPhase" disabled>ثبّت قراءة الطور الحالي</button>
+                <button type="button" class="stage-tab" id="clearChromPhases" disabled>امسح المقارنة</button>
+              </div>
+              <p id="chromPolarityStatus" role="status"></p>
+              <p>جبهة المقارنة: <bdi id="chromCompareFront">—</bdi></p>
+              <table class="lab-readings-table chrom-polarity-table">
+                <caption>مُقارنة عامل الإعاقة <bdi>R<sub>F</sub></bdi></caption>
+                <thead><tr><th scope="col">البقعة</th><th scope="col">الطور أ</th><th scope="col">الطور ب</th></tr></thead>
+                <tbody id="chromCompareRows"></tbody>
+              </table>
+              <div class="lab-settings">
+                <label for="chromComparePair"><span>زوج البقع المراد مقارنته</span><select id="chromComparePair"></select></label>
+              </div>
+              <div class="lab-readouts">
+                <div><span>فرق <bdi>R<sub>F</sub></bdi> في الطور أ</span><strong id="chromGapA" dir="ltr">—</strong></div>
+                <div><span>فرق <bdi>R<sub>F</sub></bdi> في الطور ب</span><strong id="chromGapB" dir="ltr">—</strong></div>
+              </div>
+              <p id="chromCompareOutcome" aria-live="polite"></p>
+              <p>نقارن تباعد مركزي بقعتين لا جودة الفصل الكاملة. عرض البقعة غير محسوب؛ والطوران افتراضيان، ولا يُستخدم النموذج لاختيار مذيب فعلي. عند اكتمال القياسين، احفظ المقارنة من الدفتر وهذا القسم مفتوح.</p>
+            </details>
+            <details id="chromMeasure" class="lab-workspace chrom-measure">
+              <summary id="chromMeasureHeading">قياس الورقة بالمسطرة</summary>
+              <p>حرّك جبهة الطور في التجربة أعلاه ثم ثبّت صورة الورقة. حدد جبهة المذيب أولاً ثم مركز كل بقعة تريد قياسها. خط الانطلاق هو الصفر. يمكنك النقر على الورقة أو تحريك أداة القياس بالأسهم، ثم تثبيت العلامة.</p>
+              <div class="lab-actions">
+                <button type="button" class="primary-button" id="chromFreezeSheet" disabled>ثبّت الورقة للقياس</button>
+                <button type="button" class="stage-tab" id="chromClearSheet" disabled>امسح الورقة المثبّتة</button>
+              </div>
+              <p id="chromMeasureStatus" role="status">حرّك الجبهة قبل تثبيت الورقة.</p>
+              <div id="chromMeasuredSheet" hidden>
+                <div class="chrom-measure-layout">
+                  <figure>
+                    <svg id="chromMeasureDrawing" viewBox="0 0 250 294" aria-hidden="true" dir="ltr"></svg>
+                    <figcaption>الخط الأزرق المتقطع: جبهة الطور. الأرقام وسط الدوائر تُعيّن مراكز البقع. الخط البنفسجي موضع المسطرة الحالي. التدريج بالسنتيمتر؛ وزّعت البقع أفقيًا لتوضيح المراكز، والقياس عمودي.</figcaption>
+                    <details class="chrom-coordinate-guide">
+                      <summary>بديل الرسم: مواضع المعالم على التدريج</summary>
+                      <p id="chromSheetText"></p>
+                    </details>
+                  </figure>
+                  <div>
+                    <div class="lab-settings">
+                      <label for="chromMeasureTarget"><span>العلامة التي تريد تثبيتها</span><select id="chromMeasureTarget"></select></label>
+                    </div>
+                    <div class="range-control">
+                      <div class="range-labels"><label for="chromMeasureCursor">موضع المسطرة</label><strong dir="ltr" id="chromMeasureValue">0.00 cm</strong></div>
+                      <input id="chromMeasureCursor" type="range" min="0" max="8" step="0.05" value="0" dir="ltr">
+                    </div>
+                    <button type="button" class="stage-tab" id="chromSetMarker">ثبّت العلامة المختارة</button>
+                    <p>جبهة المذيب التي قيست: <bdi id="chromMeasuredFront">—</bdi></p>
+                    <table class="lab-readings-table">
+                      <caption>حساب عامل الإعاقة من العلامات التي اخترتها</caption>
+                      <thead><tr><th scope="col">البقعة</th><th scope="col">المسافة</th><th scope="col"><bdi>R<sub>F</sub></bdi></th></tr></thead>
+                      <tbody id="chromMeasuredRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+                <p>تحسب المحاكاة عامل الإعاقة من قياساتك، ولا تصحّح موضع العلامة تلقائيًا. احفظها في الدفتر وهذا القسم مفتوح. تغيير الورقة الحية لا يغيّر الورقة المثبّتة؛ تثبيت ورقة جديدة يبدأ مجموعة قياسات جديدة.</p>
+              </div>
+            </details>
+          </div>
+          <div id="equilibriumExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">الاتزان الديناميكي</h2>
+                <div class="apparatus reaction-apparatus" aria-hidden="true">
+                  <div class="reactor-glass"><div class="reactor-fluid equilibrium-fluid" id="equilibriumFluid"></div></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" data-equilibrium-add="a">أضف <bdi>2 mmol</bdi> من <bdi>A</bdi></button>
+                  <button class="primary-button" type="button" data-equilibrium-add="b">أضف <bdi>2 mmol</bdi> من <bdi>B</bdi></button>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-equilibrium-time="1">قدّم الزمن <bdi>1 s</bdi></button>
+                  <button class="stage-tab" type="button" data-equilibrium-time="5">قدّم الزمن <bdi>5 s</bdi></button>
+                  <button class="stage-tab" type="button" id="resetEquilibrium">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts">
+                  <div><span>الزمن المحاكى</span><strong id="equilibriumTime" dir="ltr">0 s</strong></div>
+                  <div><span>مجموع المادتين</span><strong id="equilibriumTotal" dir="ltr">6.00 mmol</strong></div>
+                  <div><span>حالة المزيج</span><strong id="equilibriumState" role="status"></strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>تركيب المزيج</h2>
+                  <p class="formula" dir="ltr">A ⇌ B</p>
+                  <div class="equilibrium-reading"><span><bdi>A</bdi> · أزرق</span><strong id="equilibriumAmountA" dir="ltr"></strong></div>
+                  <div class="equilibrium-meter" aria-hidden="true"><span id="equilibriumBarA"></span></div>
+                  <div class="equilibrium-reading"><span><bdi>B</bdi> · أصفر</span><strong id="equilibriumAmountB" dir="ltr"></strong></div>
+                  <div class="equilibrium-meter" aria-hidden="true"><span id="equilibriumBarB"></span></div>
+                  <div class="equilibrium-reading"><span>سرعة <bdi>A → B</bdi></span><strong id="equilibriumForward" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>سرعة <bdi>B → A</bdi></span><strong id="equilibriumReverse" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>صافي سرعة تكوّن <bdi>B</bdi></span><strong id="equilibriumNet" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>حاصل التفاعل <bdi>Q = B/A</bdi></span><strong id="equilibriumQuotient" dir="ltr"></strong></div>
+                  <div class="equilibrium-reading"><span>ثابت الاتزان في النموذج <bdi>K</bdi></span><strong id="equilibriumConstant" dir="ltr"></strong></div>
+                </article>
+                <article class="observation-card">
+                  <h2>الملاحظة</h2>
+                  <p>عند الاتزان تتساوى السرعتان، وتستقر الكميات بينما يستمر التفاعل في الاتجاهين. إذا كان <bdi>Q &lt; K</bdi> يتجه صافي التفاعل نحو B، وإذا كان <bdi>Q &gt; K</bdi> يتجه نحو A. الاقتراب من الاتزان هنا يعني أن القيمة المطلقة لصافي السرعة أقل من <bdi>0.005 mmol/s</bdi>، وليس توقف التفاعل.</p>
+                  <p>نموذج مثالي افتراضي بحجم ودرجة حرارة ثابتين، وتفاعل عكسي من الرتبة الأولى في الاتجاهين. ثابتا السرعة <bdi>0.40 s⁻¹</bdi> للأمام و<bdi>0.20 s⁻¹</bdi> للعكس؛ لذا <bdi>K = 2.00</bdi> في النموذج. يتحول لون السائل بحسب نسبة المادتين تمثيلًا توضيحيًا لا قياسًا طيفيًا. يعرض كل شريط كمية مادته مقارنة بحد النموذج <bdi>12 mmol</bdi>.</p>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/13-1-chemical-equilibria" target="_blank" rel="noopener noreferrer">مرجع الاتزان في OpenStax</a>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants" target="_blank" rel="noopener noreferrer">حاصل التفاعل وثابت الاتزان</a>
+                </article>
+                <details class="observation-card equilibrium-comparison">
+                  <summary>قارن المزيج قبل التغيير وبعده</summary>
+                  <p>قرّب المزيج من الاتزان وثبّت القراءة، ثم أضف <bdi>A</bdi> أو <bdi>B</bdi> وقدّم الزمن. راقب مقدار الابتعاد عن <bdi>K = <strong id="equilibriumCompareK">2.00</strong></bdi> وكيف يتغير اتجاه الصافي.</p>
+                  <div class="lab-actions">
+                    <button type="button" class="stage-tab" id="equilibriumPinReference">ثبّت القراءة الحالية</button>
+                    <button type="button" class="stage-tab" id="equilibriumClearReference" disabled>أزل المرجع</button>
+                  </div>
+                  <p id="equilibriumReferenceStatus" role="status"></p>
+                  <table>
+                    <caption>مقارنة القراءات المحاكية</caption>
+                    <thead><tr><th scope="col">القياس</th><th scope="col">المرجع</th><th scope="col">الآن</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row"><bdi>Q</bdi></th><td><bdi id="equilibriumReferenceQ">—</bdi></td><td><bdi id="equilibriumLiveQ">0.000</bdi></td></tr>
+                      <tr><th scope="row">صافي تكوّن <bdi>B</bdi></th><td><bdi id="equilibriumReferenceNet">—</bdi></td><td><bdi id="equilibriumLiveNet">+2.400 mmol/s</bdi></td></tr>
+                    </tbody>
+                  </table>
+                  <p>الإشارة الموجبة تعني صافي تكوّن <bdi>B</bdi>؛ السالبة تعني صافي استهلاكه. يغيّر تعديل المزيج <bdi>Q</bdi>، لا <bdi>K</bdi>، عند ثبات الحرارة. القراءة المرجعية مؤقتة ولا تُضاف إلى الدفتر.</p>
+                </details>
+              </aside>
+            </div>
+          </div>
+          <div id="kineticsExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">أثر الحرارة في سرعة التفاعل</h2>
+                <div class="lab-settings">
+                  <label for="kineticsTempA"><span>حرارة الوعاء الأول</span><select id="kineticsTempA" dir="ltr"><option value="20">20 °C</option><option value="35">35 °C</option><option value="50">50 °C</option></select></label>
+                  <label for="kineticsTempB"><span>حرارة الوعاء الثاني</span><select id="kineticsTempB" dir="ltr"><option value="20">20 °C</option><option value="35">35 °C</option><option value="50" selected>50 °C</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus kinetics-apparatus">
+                  <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidA"></div></div><bdi id="kineticsLabelA">20 °C</bdi></div>
+                  <div class="kinetics-vessel"><div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid kinetics-fluid" id="kineticsFluidB"></div></div><bdi id="kineticsLabelB">50 °C</bdi></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-kinetics-time="1">قدّم الزمن <bdi>1 s</bdi></button>
+                  <button class="primary-button" type="button" data-kinetics-time="5">قدّم الزمن <bdi>5 s</bdi></button>
+                  <button class="stage-tab" type="button" data-kinetics-time="15">قدّم الزمن <bdi>15 s</bdi></button>
+                  <button class="stage-tab" type="button" id="resetKinetics">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts">
+                  <div><span>زمن الوعاءين</span><strong id="kineticsTime" dir="ltr">0 s</strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card">
+                  <h2>المقارنة</h2>
+                  <table class="lab-readings-table">
+                    <thead><tr><th scope="col">القياس</th><th scope="col">الأول</th><th scope="col">الثاني</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row">المادة المتبقية</th><td dir="ltr" id="kineticsRemainingA"></td><td dir="ltr" id="kineticsRemainingB"></td></tr>
+                      <tr class="kinetics-theory"><th scope="row">المادة المستهلكة</th><td dir="ltr" id="kineticsConsumedA"></td><td dir="ltr" id="kineticsConsumedB"></td></tr>
+                      <tr class="kinetics-theory"><th scope="row">معدل الاستهلاك اللحظي</th><td dir="ltr" id="kineticsInstantaneousA"></td><td dir="ltr" id="kineticsInstantaneousB"></td></tr>
+                      <tr class="kinetics-theory"><th scope="row">ثابت السرعة</th><td dir="ltr" id="kineticsRateA"></td><td dir="ltr" id="kineticsRateB"></td></tr>
+                      <tr class="kinetics-theory"><th scope="row">زمن النصف</th><td dir="ltr" id="kineticsHalfLifeA"></td><td dir="ltr" id="kineticsHalfLifeB"></td></tr>
+                    </tbody>
+                  </table>
+                  <p id="kineticsObservation" class="kinetics-theory" role="status"></p>
+                  <details class="kinetics-comparison kinetics-theory">
+                    <summary>تتبّع نصف العمر في الوعاءين</summary>
+                    <p>قدّم الزمن نفسه للوعاءين ولاحظ أيهما يبلغ النصف أولًا. في هذا النموذج من الرتبة الأولى وعند ثبات حرارة كل وعاء، يتناقص المتبقّي إلى نصفه في كل فترة نصف عمر: من 100% إلى 50%، ثم إلى 25% من الكمية الابتدائية.</p>
+                    <table class="lab-readings-table">
+                      <caption>الزمن المتوقع من بداية التجربة وحالة بلوغه</caption>
+                      <thead><tr><th scope="col">المتبقّي</th><th scope="col">الأول</th><th scope="col">الثاني</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row"><bdi>50%</bdi></th><td><bdi id="kineticsMilestoneA1"></bdi><br><span id="kineticsMilestoneStatusA1"></span></td><td><bdi id="kineticsMilestoneB1"></bdi><br><span id="kineticsMilestoneStatusB1"></span></td></tr>
+                        <tr><th scope="row"><bdi>25%</bdi></th><td><bdi id="kineticsMilestoneA2"></bdi><br><span id="kineticsMilestoneStatusA2"></span></td><td><bdi id="kineticsMilestoneB2"></bdi><br><span id="kineticsMilestoneStatusB2"></span></td></tr>
+                      </tbody>
+                    </table>
+                  </details>
+                  <p>يمثّل اللون نسبة مادة افتراضية متبقية؛ يبهت لونها دون اختفاء المذيب أو تغيّر حجمه. يبدأ الوعاءان بالكمية نفسها، ويُعاد الزمن إلى الصفر عند تغيير حرارة أي وعاء لبدء مقارنة جديدة عند درجتين ثابتتين.</p>
+                  <p>المعدل اللحظي (%/s) هو النسبة المئوية من الكمية الابتدائية التي تُستهلك في وحدة الزمن، وليس ثابت السرعة نفسه. المنازل العشرية تحافظ على تفاصيل النموذج الرقمي ولا تعبّر عن دقة قياس حقيقي.</p>
+                </article>
+                <article class="formula-card kinetics-theory">
+                  <h2>النموذج</h2>
+                  <p>تفاعل افتراضي غير عكسي من الرتبة الأولى عند حجم ودرجة حرارة ثابتين لكل تشغيل. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>. تُحوّل الحرارة إلى كلفن للحساب.</p>
+                  <p class="formula" dir="ltr">f = exp(−kt) · t₁/₂ = ln(2)/k</p>
+                  <p>نسبة المتبقي هي <bdi>100f%</bdi>، ونسبة المستهلك هي <bdi>100(1−f)%</bdi>، والمعدل اللحظي <bdi>100kf %/s</bdi>. اللون توضيحي وليس قياسًا طيفيًا. الزمن محدود بـ <bdi>60 s</bdi> في هذه المحاكاة.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory" target="_blank" rel="noopener noreferrer">معادلة أرهينيوس في OpenStax</a></p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws" target="_blank" rel="noopener noreferrer">قوانين السرعة المتكاملة في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+            <details class="lab-workspace kinetics-sampling" id="kineticsSampling">
+              <summary id="kineticsSamplingHeading">سجّل قياساتك واستخرج ثابت السرعة</summary>
+              <p>اختر درجتَي الحرارة أعلاه، وسجّل المتبقّي في الوعاءين عند ثلاثة أزمنة مختلفة على الأقل. قدّم الزمن بين القياسات؛ لا يقبل السجل تكرار الزمن. تغيير الحرارة أو إعادة التجربة يمسح السلسلة الحالية، فاحفظها أولًا.</p>
+              <div class="lab-actions">
+                <button type="button" class="primary-button" id="kineticsCapture">ثبّت القراءتين عند هذا الزمن</button>
+                <button type="button" class="stage-tab" id="kineticsClearSamples" disabled>امسح القياسات المثبّتة</button>
+              </div>
+              <p id="kineticsSamplingStatus" role="status"></p>
+              <table class="lab-readings-table kinetics-sampling-table">
+                <caption>قراءات الطالب المتزامنة</caption>
+                <thead><tr><th scope="col">الزمن <bdi>s</bdi></th><th scope="col">المتبقي الأول</th><th scope="col">المتبقي الثاني</th></tr></thead>
+                <tbody id="kineticsSamples"></tbody>
+              </table>
+              <figure>
+                <svg id="kineticsFitPlot" dir="ltr" viewBox="0 0 350 170" aria-hidden="true"></svg>
+                <figcaption>أفقيًا: الزمن بالثواني. عموديًا: <bdi>ln(f)</bdi>، حيث <bdi>f</bdi> كسر المتبقي. الدوائر للأول والمربعات للثاني. يوضّح الخطان ملاءمة القياسات، لا توقعًا للجهاز الحقيقي.</figcaption>
+              </figure>
+              <div class="lab-readouts">
+                <div><span>ثابت السرعة المقدّر للأول</span><strong id="kineticsEstimatedA" dir="ltr">—</strong></div>
+                <div><span>ثابت السرعة المقدّر للثاني</span><strong id="kineticsEstimatedB" dir="ltr">—</strong></div>
+              </div>
+              <p>في نموذج الرتبة الأولى، ثابت السرعة هو سالب ميل <bdi>ln(f)</bdi> مقابل الزمن. تُستخدم النسب المئوية المحاكية بعد تقريب العرض، ولا يُستنتج منها نوع الرتبة أو دقة جهاز حقيقي. احفظ القياسات من الدفتر وهذا القسم مفتوح.</p>
+            </details>
+          </div>
+          <div id="galvanicExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">الخلية الجلفانية</h2>
+                <div class="lab-settings">
+                  <label for="cellLeft"><span>نصف الخلية الأيسر</span><select id="cellLeft"><option value="Zn">زنك (Zn)</option><option value="Cu">نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                  <label for="cellRight"><span>نصف الخلية الأيمن</span><select id="cellRight"><option value="Zn">زنك (Zn)</option><option value="Cu" selected>نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus cell-apparatus" id="cellDiagram">
+                  <div class="cell-wire" aria-hidden="true"></div>
+                  <output class="cell-meter" id="cellVoltage" dir="ltr" aria-label="قراءة الفولتميتر">—</output>
+                  <div class="cell-bridge" id="cellBridgeDiagram" aria-hidden="true"></div>
+                  <div class="cell-vessels" dir="ltr" aria-hidden="true">
+                    <div class="cell-half"><span id="cellLeftMetal">Zn</span><div class="reactor-glass"><div class="reactor-fluid"></div><div class="cell-electrode" id="cellLeftRod"></div></div><bdi id="cellLeftIon">Zn²⁺(aq)</bdi></div>
+                    <div class="cell-half"><span id="cellRightMetal">Cu</span><div class="reactor-glass"><div class="reactor-fluid"></div><div class="cell-electrode" id="cellRightRod"></div></div><bdi id="cellRightIon">Cu²⁺(aq)</bdi></div>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <label class="cell-switch"><input type="checkbox" id="cellBridge"> صِل الجسر الملحي</label>
+                  <button class="stage-tab" type="button" id="swapCell">بدّل نصفي الخلية</button>
+                  <button class="stage-tab" type="button" id="resetCell">أعد التجربة</button>
+                </div>
+                <p class="cell-status" id="cellStatus" role="status"></p>
+                <div class="cell-directions">
+                  <div><span>اتجاه الإلكترونات المتوقع عبر السلك عند توصيل حمل</span><strong id="cellElectronDirection" dir="ltr">—</strong></div>
+                  <div><span>اتجاه الأيونات من الجسر عند مرور التيار</span><strong id="cellIonDirection">—</strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>الأكسدة والاختزال</h2>
+                  <div class="equilibrium-reading"><span>المصعد · أكسدة</span><strong id="cellAnode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellAnodeReaction" dir="ltr">—</p>
+                  <div class="equilibrium-reading"><span>المهبط · اختزال</span><strong id="cellCathode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellCathodeReaction" dir="ltr">—</p>
+                  <p>التفاعل الكلي المتوقع عند توصيل حمل:</p>
+                  <p class="formula" id="cellReaction" dir="ltr" hidden></p>
+                </article>
+                <article class="observation-card">
+                  <h2>قراءة الجهد</h2>
+                  <details class="cell-comparison">
+                    <summary>قارن القراءة قبل تبديل نصفي الخلية وبعده</summary>
+                    <p>صِل الجسر في المحاكاة، ثم قارن القراءة الحالية بالقراءة المتوقعة إذا بدّلت نصفي الخلية. جرّب زر «بدّل نصفي الخلية» للتحقق من التوقع.</p>
+                    <table class="lab-readings-table">
+                      <caption>مقارنة للزوج المختار في الظروف القياسية</caption>
+                      <tbody>
+                        <tr><th scope="row">الفولتميتر الآن</th><td><bdi id="cellCompareCurrent">—</bdi></td></tr>
+                        <tr><th scope="row">الفولتميتر بعد التبديل (متوقّع)</th><td><bdi id="cellCompareSwapped">—</bdi></td></tr>
+                        <tr><th scope="row">الجهد القياسي للزوج في الحالتين</th><td><bdi id="cellCompareStandard">—</bdi></td></tr>
+                      </tbody>
+                    </table>
+                    <p>عند اختلاف المعدنين تتبدّل إشارة القراءة فقط، ولا تتبدّل هوية المصعد والمهبط. وعند تماثل نصفي الخلية تبقى القراءة صفرًا. عند فصل الجسر لا يعرض النموذج قراءةً للمقارنة.</p>
+                  </details>
+                  <p class="default-meter-note">يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيسر</span><strong id="cellLeftPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الاختزال القياسي للأيمن</span><strong id="cellRightPotential" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>جهد الخلية القياسي <bdi>E°</bdi></span><strong id="cellStandardVoltage" dir="ltr">—</strong></div>
+                  <p>يفترض النموذج حالة قياسية عند <bdi>25 °C</bdi> ونشاطًا وحديًا للأيونات، وفولتميترًا مثاليًا عالي المقاومة. جهد الخلية القياسي للتفاعل التلقائي يساوي جهد اختزال المهبط ناقص جهد اختزال المصعد؛ أما إشارة الفولتميتر فتتبع توصيل طرفيه.</p>
+                  <p>اتجاهات الإلكترونات والأيونات والمعادلات تصف التفاعل المتوقع عند توصيل حمل، وليست تيارًا محاكى. لا يحسب النموذج تغيّر التركيز أو كتلة الأقطاب أو مقاومة الخلية أو جهد الوصلة السائلة، ولا يُعد إرشادًا لإجراء تجربة حقيقية.</p>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials" target="_blank" rel="noopener noreferrer">جهود الاختزال القياسية في OpenStax</a>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/17-2-galvanic-cells" target="_blank" rel="noopener noreferrer">الخلية الجلفانية والجسر الملحي</a>
+                </article>
+              </aside>
+            </div>
+            <details id="voltmeterBench" class="lab-workspace voltmeter-bench">
+              <summary id="voltmeterBenchHeading">وصّل طرفَي الفولتميتر بنفسك</summary>
+              <p>اختر للطرف الأحمر <bdi>(+)</bdi> وللأسود <bdi>(−)</bdi> قطبين مختلفين، ووصل الجسر الملحي من طاولة التجربة أعلاه. قِس الجهد، ثم اعكس الطرفين من دون تحريك القطبين وقارن الإشارتين.</p>
+              <svg id="voltmeterDiagram" viewBox="0 0 300 140" aria-hidden="true">
+                <rect x="108" y="8" width="84" height="43" rx="8" fill="#163744"/>
+                <text x="151" y="30" text-anchor="middle" fill="#fff">V</text>
+                <path id="meterRedWire" fill="none" stroke="#a72d3e" stroke-width="4"/>
+                <path id="meterBlackWire" fill="none" stroke="#202d37" stroke-width="4" stroke-dasharray="7 3"/>
+                <circle cx="129" cy="51" r="6" fill="#a72d3e"/><circle cx="171" cy="51" r="6" fill="#202d37"/>
+                <circle cx="52" cy="109" r="9" fill="#537980"/><circle cx="248" cy="109" r="9" fill="#537980"/>
+                <text x="52" y="135" text-anchor="middle" id="meterLeftLabel"></text>
+                <text x="248" y="135" text-anchor="middle" id="meterRightLabel"></text>
+              </svg>
+              <div class="lab-settings">
+                <label for="meterRedLead"><span>الطرف الأحمر (+)</span><select id="meterRedLead"><option value="">غير موصول</option><option value="left">القطب الأيسر</option><option value="right">القطب الأيمن</option></select></label>
+                <label for="meterBlackLead"><span>الطرف الأسود (−)</span><select id="meterBlackLead"><option value="">غير موصول</option><option value="left">القطب الأيسر</option><option value="right">القطب الأيمن</option></select></label>
+              </div>
+              <div class="lab-actions">
+                <button class="primary-button" id="meterTakeReading" type="button" disabled>قِس فرق الجهد</button>
+                <button class="stage-tab" id="meterReverseLeads" type="button" disabled>اعكس الطرفين</button>
+              </div>
+              <p id="meterStatus" role="status"></p>
+              <div class="lab-readouts"><div><span>قراءة الفولتميتر</span><strong id="meterMeasured" dir="ltr">—</strong></div></div>
+              <table class="lab-readings-table voltmeter-table">
+                <caption>القراءات المسجّلة لنصفَي الخلية الحاليين</caption>
+                <thead><tr><th scope="col">الأحمر (+)</th><th scope="col">الأسود (−)</th><th scope="col">الجهد</th></tr></thead>
+                <tbody id="meterReadings"></tbody>
+              </table>
+              <p>يطرح الفولتميتر جهد الطرف الأسود من جهد الأحمر. تبديل طرفَي الجهاز لا يغيّر هوية المصعد والمهبط. ظهور صفر لنصفين متماثلين يختلف عن غياب القراءة بسبب فصل طرف أو فصل الجسر. احفظ القراءات من الدفتر وهذا القسم مفتوح؛ تغيير نصفي الخلية يبدأ سجلًا جديدًا.</p>
+            </details>
+          </div>
+          <div id="spectroscopyExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">قياس الامتصاص الطيفي</h2>
+                <div class="apparatus reaction-apparatus spectrum-apparatus" aria-hidden="true">
+                  <div class="spectrum-path" id="spectrumPath" dir="ltr">
+                    <div class="spectrum-beam"></div>
+                    <div class="spectrum-sample"></div>
+                    <div class="spectrum-beam spectrum-transmitted"></div>
+                  </div>
+                  <div class="spectrum-labels" id="spectrumPathLabel" dir="ltr"><span dir="rtl">الضوء الساقط</span><span>العينة</span><span dir="rtl">الضوء النافذ</span></div>
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="spectrumWavelength">الطول الموجي</label><strong dir="ltr" id="spectrumWavelengthValue">525 nm</strong></div>
+                  <input id="spectrumWavelength" type="range" min="400" max="700" step="1" value="525" dir="ltr">
+                </div>
+                <div class="range-control">
+                  <div class="range-labels"><label for="spectrumConcentration">تركيز الصبغة</label><strong dir="ltr" id="spectrumConcentrationValue">10 µmol/L</strong></div>
+                  <input id="spectrumConcentration" type="range" min="0" max="20" step="1" value="10" dir="ltr">
+                </div>
+                <div class="lab-settings">
+                  <label for="spectrumLength"><span>طول مسار الضوء في العينة</span><select id="spectrumLength" dir="ltr"><option value="0.5">0.5 cm</option><option value="1" selected>1.0 cm</option><option value="2">2.0 cm</option></select></label>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" id="spectrumBlank">صفّر تركيز العينة</button>
+                  <button class="stage-tab" type="button" id="resetSpectrum">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts optics-exploration" aria-live="polite">
+                  <div><span>الامتصاصية</span><strong id="spectrumAbsorbance" dir="ltr"></strong></div>
+                  <div><span>الضوء النافذ</span><strong id="spectrumTransmittance" dir="ltr"></strong></div>
+                  <div><span>الضوء الممتص (نموذج مثالي)</span><strong id="spectrumAbsorbed" dir="ltr"></strong></div>
+                  <div><span>معامل الامتصاص المولي</span><strong id="spectrumCoefficient" dir="ltr"></strong></div>
+                </div>
+              </article>
+              <aside class="lab-side">
+                <article class="observation-card optics-exploration">
+                  <h2>طيف الامتصاص</h2>
+                  <canvas id="spectrumChart" width="520" height="230" dir="ltr" role="img" aria-label="طيف امتصاص محاكى، والطول الموجي المحدد معلّم على المنحنى"></canvas>
+                  <p>يمثل المحور الأفقي الطول الموجي بالنانو متر، والعمودي الامتصاصية دون وحدة. تمثّل النقطة القراءة الحالية. الصبغة افتراضية بطيف غاوسي؛ القمة عند <bdi>525 nm</bdi>، ومعامل الامتصاص عندها <bdi>50,000 L·mol⁻¹·cm⁻¹</bdi>، والانحراف المعياري للطيف <bdi>30 nm</bdi>. ليست هذه بيانات طيف مقاس لصبغة حقيقية.</p>
+                </article>
+                <article class="formula-card">
+                  <h2>قانون بير–لامبرت</h2>
+                  <p class="formula" dir="ltr">A = ε × c × l</p>
+                  <p class="formula" dir="ltr">T = 10<sup>−A</sup> · %T = 100T</p>
+                  <p>في النموذج المثالي لوسط متجانس وضوء أحادي اللون، تتناسب الامتصاصية مع التركيز وطول المسار عند ثبات الطول الموجي. يُحوّل التركيز من <bdi>µmol/L</bdi> إلى <bdi>mol/L</bdi> قبل الحساب، وطول المسار بالسنتيمتر. الامتصاصية A بلا وحدة ولا تساوي نسبة الضوء الممتص.</p>
+                  <p>بافتراض إهمال الانعكاس والتشتت، تكون نسبة الضوء الممتص <bdi>100(1−T)%</bdi>. تصفير التركيز يمثل عينة مرجعية مثالية (لا معايرة لجهاز حقيقي). الألوان والسطوع وعرض العينة توضيحية، والمنازل العشرية لا تعبر عن دقة قياس فعلي.</p>
+                  <a href="https://goldbook.iupac.org/terms/view/B00626" target="_blank" rel="noopener noreferrer">تعريف القانون في IUPAC</a>
+                </article>
+              </aside>
+            </div>
+            <details id="opticsBench" class="lab-workspace optics-bench">
+              <summary id="opticsBenchHeading">شغّل المطياف: المرجع ثم العيّنة</summary>
+              <p>اضبط الطول الموجي وطول المسار من أدوات المطياف أعلاه. ضع كوفيت المذيب المرجعي وأغلق الحجرة وثبّت المرجع، ثم افتحها وبدّله بالعينة وأغلقها لقياسها.</p>
+              <div class="optics-instrument" aria-hidden="true"><div class="optics-lid"></div><div class="optics-window"><span id="opticsCupIcon"></span></div><div class="optics-base"></div></div>
+              <p>الحجرة: <strong id="opticsLidState">مفتوحة</strong> · المحتوى: <strong id="opticsCupState">فارغة</strong></p>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="opticsLid">أغلق الحجرة</button>
+                <button type="button" class="stage-tab" id="opticsBlankCup">ضع المرجع</button>
+                <button type="button" class="stage-tab" id="opticsSampleCup">ضع العيّنة</button>
+              </div>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="opticsSetReference" disabled>ثبّت قراءة المرجع</button>
+                <button type="button" class="primary-button" id="opticsMeasure" disabled>قِس العيّنة</button>
+              </div>
+              <p id="opticsStatus" role="status"></p>
+              <div class="lab-readouts">
+                <div><span>الإعداد المرجعي</span><strong id="opticsReferenceValue" dir="ltr">—</strong></div>
+                <div><span>الامتصاصية النسبية <bdi>A</bdi></span><strong id="opticsAbsorbance" dir="ltr">—</strong></div>
+                <div><span>الضوء النافذ نسبةً إلى المرجع</span><strong id="opticsTransmission" dir="ltr">—</strong></div>
+              </div>
+              <p>تغيير الطول الموجي أو المسار يتطلّب تثبيت مرجع جديد؛ تغيير تركيز العينة يتطلّب إعادة قياسها فقط. احفظ قراءة العيّنة في الدفتر وهذا القسم مفتوح. المرجع هنا مثالي، ولا نحاكي ضجيج الجهاز أو انحرافه أو ضوءًا شاردًا.</p>
+            </details>
+            <details id="spectrumCalibration" class="lab-workspace spectrum-calibration">
+              <summary id="spectrumCalibrationHeading">السنة الرابعة: تقدير تركيز عيّنة بمطياف الامتصاص</summary>
+              <p>استخدم المطياف في ثلاث خطوات: صفّر بالمذيب، وقِس ثلاثة معايير مختلفة على الأقل، ثم قِس العيّنة المجهولة. تثبت المحاكاة إعدادات المعايرة عند <bdi>525 nm</bdi> و<bdi>1 cm</bdi> حتى تكون القراءات قابلة للمقارنة. المنزلقات أعلاه للتجربة الاستكشافية ولا تغيّر هذه الإعدادات.</p>
+              <div class="lab-actions">
+                <button class="stage-tab" type="button" id="calibrationBlank">صفّر بالمذيب</button>
+                <button class="stage-tab" type="button" id="calibrationReset">ابدأ سلسلة جديدة</button>
+              </div>
+              <div class="lab-settings">
+                <label for="calibrationStandard"><span>المحلول المعياري (<bdi>µmol/L</bdi>)</span>
+                  <select id="calibrationStandard" dir="ltr">
+                    <option value="2">2</option><option value="5">5</option><option value="8">8</option>
+                    <option value="14">14</option><option value="17">17</option><option value="20">20</option>
+                  </select>
+                </label>
+              </div>
+              <div class="lab-actions">
+                <button class="primary-button" type="button" id="calibrationMeasureStandard" disabled>قِس المعيار وأضفه</button>
+                <button class="stage-tab" type="button" id="calibrationMeasureUnknown" disabled>قِس العيّنة U1</button>
+              </div>
+              <p id="calibrationStatus" role="status">ابدأ بتصفير المطياف بالمذيب.</p>
+              <details id="spectrumSensitivity" class="spectrum-sensitivity">
+                <summary id="spectrumSensitivityHeading">كيف يغيّر الطول الموجي حساسية القياس؟</summary>
+                <p>بعد قياس ثلاثة معايير على الأقل عند <bdi>525 nm</bdi>، اختر طولًا موجيًا ثانيًا. يعيد المطياف الافتراضي تصفير المذيب وقياس <em>المعايير نفسها</em> عند الطول الجديد، مع بقاء طول المسار <bdi>1 cm</bdi>. لا تتغير معايرة العيّنة الأصلية.</p>
+                <div class="lab-settings">
+                  <label for="sensitivityWavelength"><span>الطول الموجي للمقارنة</span>
+                    <select id="sensitivityWavelength" dir="ltr">
+                      <option value="500">500 nm</option><option value="550">550 nm</option>
+                      <option value="570" selected>570 nm</option><option value="585">585 nm</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="lab-actions">
+                  <button id="measureSensitivity" class="stage-tab" type="button" disabled>أعد قياس المعايير وقارن الميلين</button>
+                </div>
+                <p id="sensitivityStatus" role="status">أكمل ثلاثة معايير أولًا.</p>
+                <div id="sensitivityResult" hidden>
+                  <div class="lab-readouts">
+                    <div><span>الميل عند <bdi>525 nm</bdi></span><strong id="sensitivityReferenceSlope" dir="ltr"></strong></div>
+                    <div><span>الميل عند <bdi id="sensitivityMeasuredWavelength"></bdi></span><strong id="sensitivityAlternateSlope" dir="ltr"></strong></div>
+                    <div><span>الميل الثاني كنسبةٍ من الميل عند <bdi>525 nm</bdi></span><strong id="sensitivityRatio" dir="ltr"></strong></div>
+                  </div>
+                  <table class="calibration-table">
+                    <caption>قراءات المعايير المقترنة</caption>
+                    <thead><tr><th scope="col">التركيز<br><bdi>µmol/L</bdi></th><th scope="col">امتصاصية الأصل<br><bdi>525 nm</bdi></th><th scope="col">امتصاصية المقارنة<br><bdi id="sensitivityTableWavelength"></bdi></th></tr></thead>
+                    <tbody id="sensitivityRows"></tbody>
+                  </table>
+                  <p>الميل الأكبر يعني تغيّرًا أكبر في الامتصاصية لنفس تغيّر التركيز؛ لا يعني وحده دقة أعلى أو حد كشف أفضل.</p>
+                </div>
+              </details>
+              <figure>
+                <figcaption>المعايرة: التركيز أفقيًا (<bdi>µmol/L</bdi>) والامتصاصية عموديًا (بلا وحدة). الدوائر للمعايير، والمُعيَّن للعيّنة. الخط محصور بين أصغر معيار وأكبره. <span id="sensitivityChartKey" hidden></span></figcaption>
+                <canvas id="calibrationChart" width="520" height="240" dir="ltr" role="img" aria-label="رسم المعايرة؛ القراءات الرقمية في الجدول والنتيجة أدناه"></canvas>
+              </figure>
+              <table class="calibration-table">
+                <caption>قراءات المعايير (لا يدخل المذيب في الانحدار)</caption>
+                <thead><tr><th scope="col">التركيز (<bdi>µmol/L</bdi>)</th><th scope="col">الامتصاصية</th></tr></thead>
+                <tbody id="calibrationRows"></tbody>
+              </table>
+              <div class="lab-readouts">
+                <div><span>معادلة الملاءمة الخطية</span><strong id="calibrationEquation" dir="ltr">—</strong></div>
+                <div><span>امتصاصية العيّنة U1</span><strong id="calibrationUnknownA" dir="ltr">—</strong></div>
+                <div><span>التركيز المقدّر</span><strong id="calibrationEstimate" dir="ltr">—</strong></div>
+              </div>
+              <p>احفظ القراءة من دفتر المختبر أدناه بينما هذا القسم مفتوح لتسجيل سلسلة المعايرة. إذا كانت قراءة العيّنة خارج مجال المعايير فلن يحسب التطبيق تركيزًا بالاستقراء؛ أضف معيارًا يوسّع المجال ثم قِسها مجددًا.</p>
+              <p>الصبغة نموذج افتراضي مثالي دون ضجيج أو تداخل. القيم ليست قياسات فعلية، ولا نتعلم منها دقة جهاز حقيقي.</p>
+            </details>
+          </div>
+          <div id="dilutionExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">تحضير محلول بالتخفيف</h2>
+                <div class="lab-settings">
+                  <label for="dilutionStock"><span>تركيز المحلول الأصلي</span><select id="dilutionStock" dir="ltr"><option value="0.1">0.10 mol/L</option><option value="0.2" selected>0.20 mol/L</option><option value="0.4">0.40 mol/L</option></select></label>
+                </div>
+                <p>يبدأ الوعاء بـ <bdi id="dilutionInitialVolume">25 mL</bdi> من محلول افتراضي ملوّن. تغيير تركيز المحلول الأصلي يبدأ تجربة جديدة.</p>
+                <div class="apparatus reaction-apparatus" aria-hidden="true">
+                  <div class="reactor-glass"><div class="reactor-fluid dilution-fluid" id="dilutionFluid"></div></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="primary-button" type="button" data-dilution-water="5">أضف <bdi>5 mL</bdi> ماءً</button>
+                  <button class="stage-tab" type="button" data-dilution-water="25">أضف <bdi>25 mL</bdi> ماءً</button>
+                  <button class="stage-tab" type="button" id="resetDilution">أعد التجربة</button>
+                </div>
+                <div class="lab-readouts">
+                  <div><span>الماء المضاف</span><strong id="dilutionWater" dir="ltr"></strong></div>
+                  <div><span>الحجم الكلي</span><strong id="dilutionVolume" dir="ltr"></strong></div>
+                  <div><span>كمية المذاب</span><strong id="dilutionSolute" dir="ltr"></strong></div>
+                  <div><span>التركيز بعد التخفيف</span><strong id="dilutionConcentration" dir="ltr"></strong></div>
+                </div>
+                <p id="dilutionStatus" role="status"></p>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ما الذي يتغيّر؟</h2>
+                  <p>قارن الحجم والتركيز وكمية المذاب قبل إضافة الماء وبعدها. مضاعفة الحجم الكلي تخفّض التركيز إلى النصف ما دامت كمية المذاب ثابتة.</p>
+                  <p class="formula" dir="ltr">c₁V₁ = c₂V₂</p>
+                  <p>الحجم <bdi>V₂</bdi> هو الحجم الكلي بعد التخفيف، وليس حجم الماء المضاف. يفترض النموذج امتزاجًا تامًا، وجمع الأحجام، وعدم تفاعل المذاب مع الماء أو فقدانه. تدرّج اللون توضيحي وليس قياسًا طيفيًا.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity" target="_blank" rel="noopener noreferrer">التخفيف والتركيز المولي في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="qualitativeExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">التعرّف على الأيونات بالترسيب</h2>
+                <p>اختبر العينة والعينات المرجعية، ثم قارن نمط ظهور الراسب. كل خانة تمثل جزءًا مستقلًا من العينة؛ لا تُضاف الكواشف إلى الوعاء نفسه.</p>
+                <div class="lab-settings">
+                  <label for="qualitativeSample"><span>العينة مجهولة الأيون</span><select id="qualitativeSample">
+                    <option value="a">العينة أ</option><option value="b">العينة ب</option><option value="c">العينة ج</option>
+                  </select></label>
+                </div>
+                <table class="lab-readings-table qualitative-matrix">
+                  <caption>ملاحظات الترسيب بعد اختبار كل خانة</caption>
+                  <thead><tr><th scope="col">العينة</th><th scope="col">كاشف <bdi>Ca²⁺</bdi></th><th scope="col">كاشف <bdi>Ag⁺</bdi></th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">الكلوريد <bdi>Cl⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-chloride-calcium" data-sample="chloride" data-reagent="calcium" aria-label="اختبر الكلوريد مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-chloride-calcium" data-observation-label="الكلوريد مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-chloride-silver" data-sample="chloride" data-reagent="silver" aria-label="اختبر الكلوريد مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-chloride-silver" data-observation-label="الكلوريد مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">الكربونات <bdi>CO₃²⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-carbonate-calcium" data-sample="carbonate" data-reagent="calcium" aria-label="اختبر الكربونات مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-carbonate-calcium" data-observation-label="الكربونات مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-carbonate-silver" data-sample="carbonate" data-reagent="silver" aria-label="اختبر الكربونات مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-carbonate-silver" data-observation-label="الكربونات مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">النترات <bdi>NO₃⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-nitrate-calcium" data-sample="nitrate" data-reagent="calcium" aria-label="اختبر النترات مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-nitrate-calcium" data-observation-label="النترات مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-nitrate-silver" data-sample="nitrate" data-reagent="silver" aria-label="اختبر النترات مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-nitrate-silver" data-observation-label="النترات مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">العينة المجهولة</th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-unknown-calcium" data-sample="unknown" data-reagent="calcium" aria-label="اختبر العينة المجهولة مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-unknown-calcium" data-observation-label="العينة المجهولة مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-unknown-silver" data-sample="unknown" data-reagent="silver" aria-label="اختبر العينة المجهولة مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-unknown-silver" data-observation-label="العينة المجهولة مع كاشف الفضة">لم يُختبر</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="lab-actions"><button class="stage-tab" type="button" id="resetQualitative">امسح الملاحظات</button></div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>كيف تفسّر النمط؟</h2>
+                  <p>قارن نتيجتَي العينة بنتيجتَي كل مرجع، واكتب استدلالك في دفتر المختبر. غياب الراسب لا يثبت وحده هوية الأيون، وظهور راسب واحد لا يكفي دائمًا للتمييز.</p>
+                  <p>نموذج نوعي مثالي: يفترض أيونًا مرشحًا واحدًا من القائمة، دون تداخلات، وتُختار شروط افتراضية تسمح بظهور الأملاح قليلة الذوبان. لا يحسب التركيز أو كمية الراسب، ولا يقدّم وصفة مختبرية حقيقية.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions" target="_blank" rel="noopener noreferrer">مرجع قواعد الذوبانية في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="gravimetryExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">التحليل الوزني بالترسيب</h2>
+                <p>قدّر كمية الكالسيوم في عيّنة افتراضية من كتلة راسب كربونات الكالسيوم الجاف. قارن العيّنة نفسها عند اكتمال النقل وعند فقد جزء من الراسب.</p>
+                <div class="lab-settings">
+                  <label for="gravSample"><span>العيّنة</span><select id="gravSample"><option value="a">العيّنة أ</option><option value="b">العيّنة ب</option><option value="c">العيّنة ج</option></select></label>
+                  <label for="gravTransfer"><span>حالة النقل الافتراضي</span><select id="gravTransfer"><option value="complete">نقل كامل</option><option value="loss">فقد جزء من الراسب</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus gravimetry-station" id="gravStation" data-stage="0">
+                  <div class="reactor-glass" aria-hidden="true"><div class="reactor-fluid"></div><div class="gravimetry-solid"></div></div>
+                  <div class="gravimetry-balance"><span>قراءة الميزان الكلية</span><output id="gravBalance" dir="ltr">—</output></div>
+                </div>
+                <div class="lab-actions">
+                  <button class="stage-tab" type="button" data-grav-step="tare">زن الوعاء الفارغ</button>
+                  <button class="stage-tab" type="button" data-grav-step="precipitate">كوّن الراسب</button>
+                  <button class="stage-tab" type="button" data-grav-step="filter">افصل الراسب وانقله</button>
+                  <button class="stage-tab" type="button" data-grav-step="dry">جفّف وزن</button>
+                  <button class="stage-tab" type="button" data-grav-step="confirm">أعد الوزن للتحقق</button>
+                  <button class="primary-button" type="button" data-grav-step="calculate">احسب كمية الكالسيوم</button>
+                  <button class="stage-tab" type="button" id="resetGravimetry">ابدأ قياسًا جديدًا</button>
+                </div>
+                <p id="gravStage" role="status"></p>
+                <table class="lab-readings-table">
+                  <caption>قراءات هذه العيّنة</caption>
+                  <tbody>
+                    <tr><th scope="row">كتلة الوعاء الفارغ</th><td id="gravTareMass" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوعاء والراسب الرطب</th><td id="gravWetMass" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوزن الجاف الأول مع الوعاء</th><td id="gravDryFirst" dir="ltr">—</td></tr>
+                    <tr><th scope="row">الوزن الجاف الثاني مع الوعاء</th><td id="gravDrySecond" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كتلة الراسب الجاف وحده</th><td id="gravDryNet" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كمية الكالسيوم المقدّرة</th><td id="gravCalciumAmount" dir="ltr">—</td></tr>
+                    <tr><th scope="row">كتلة الكالسيوم المقدّرة</th><td id="gravCalciumMass" dir="ltr">—</td></tr>
+                  </tbody>
+                </table>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>من الراسب إلى كتلة الكالسيوم</h2>
+                  <p class="formula" dir="ltr">Ca²⁺(aq) + CO₃²⁻(aq) → CaCO₃(s)</p>
+                  <p>قارن الوزنين الجافين الأول والثاني. بعد ثبات القراءة، اطرح كتلة الوعاء الفارغ. لكل مول من الراسب مول واحد من الكالسيوم.</p>
+                  <p class="formula" dir="ltr">m(Ca) = m(CaCO₃) × 40.078 / 100.086</p>
+                  <p>في هذا النموذج يكون الراسب نقيًا، ويضيف البلل كتلةً لا تخص الراسب. الفقد أثناء النقل يخفض التقدير لأن جزءًا من الراسب لا يصل إلى الميزان. شروط النموذج وقيم الفقد افتراضية؛ لا يصف إجراءً مختبريًا حقيقيًا أو دقة جهاز فعلي.</p>
+                  <p><a href="https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_Volume_I_%28Harvey%29/08%3A_Gravimetric_Methods/8.02%3A_Precipitation_Gravimetry" target="_blank" rel="noopener noreferrer">التحليل الوزني بالترسيب، David Harvey</a></p>
+                  <p><a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener noreferrer">الأوزان الذرية المختصرة، CIAAW</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="calorimetryExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">المسعر الافتراضي</h2>
+                <p>اضبط عينتَي الماء، ثم امزجهما وقارن حرارة الاتزان وانتقال الطاقة. جرّب العيّنتين نفسيهما مع وعاء مثالي ثم مع وعاء يمتص حرارة.</p>
+                <div class="lab-settings">
+                  <label for="calHotMass"><span>كتلة الماء الساخن</span><select id="calHotMass" dir="ltr"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option></select></label>
+                  <label for="calColdMass"><span>كتلة الماء البارد</span><select id="calColdMass" dir="ltr"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option></select></label>
+                  <label for="calHotTemp"><span>حرارة الماء الساخن أولًا</span><select id="calHotTemp" dir="ltr"><option value="50">50 °C</option><option value="60" selected>60 °C</option><option value="70">70 °C</option></select></label>
+                  <label for="calColdTemp"><span>حرارة الماء البارد أولًا</span><select id="calColdTemp" dir="ltr"><option value="10">10 °C</option><option value="20" selected>20 °C</option><option value="30">30 °C</option></select></label>
+                  <label for="calVesselCapacity"><span>السعة الحرارية للوعاء</span><select id="calVesselCapacity" dir="ltr"><option value="0">0 J/K</option><option value="100">100 J/K</option></select></label>
+                  <label for="calPrediction"><span>توقّع حرارة الاتزان (اختياري، °C)</span><input id="calPrediction" type="number" min="0" max="100" step="0.01" inputmode="decimal" dir="ltr"></label>
+                </div>
+                <div class="apparatus reaction-apparatus calorimetry-station" id="calStation" aria-hidden="true">
+                  <div class="calorimetry-cup"><div class="reactor-glass"><div class="reactor-fluid cal-fluid-cold"></div></div><span>بارد</span></div>
+                  <div class="calorimetry-cup"><div class="reactor-glass"><div class="reactor-fluid cal-fluid-hot"></div></div><span>ساخن</span></div>
+                  <div class="calorimetry-cup cal-mix"><div class="reactor-glass"><div class="reactor-fluid"></div></div><span>المزيج</span></div>
+                </div>
+                <div class="lab-actions">
+                  <button id="calMix" class="primary-button" type="button">امزج واقرأ درجة الاتزان</button>
+                  <button id="resetCalorimetry" class="stage-tab" type="button">ابدأ قياسًا جديدًا</button>
+                </div>
+                <p id="calStatus" role="status" tabindex="-1"></p>
+                <table class="lab-readings-table">
+                  <caption>قراءات الاتزان والطاقة</caption>
+                  <tbody>
+                    <tr><th scope="row">درجة حرارة الاتزان</th><td dir="ltr" id="calFinalTemp">—</td></tr>
+                    <tr><th scope="row">توقّع الطالب</th><td dir="ltr" id="calRecordedPrediction">—</td></tr>
+                    <tr><th scope="row">المرصود ناقص التوقّع</th><td dir="ltr" id="calPredictionDelta">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الماء الساخن</th><td dir="ltr" id="calQHot">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الماء البارد</th><td dir="ltr" id="calQCold">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الوعاء</th><td dir="ltr" id="calQVessel">—</td></tr>
+                    <tr><th scope="row">مجموع الحرارة الصافي</th><td dir="ltr" id="calQTotal">—</td></tr>
+                  </tbody>
+                </table>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ميزان الطاقة</h2>
+                  <p class="formula" dir="ltr">q = mcΔT · q<sub>hot</sub> + q<sub>cold</sub> + q<sub>vessel</sub> = 0</p>
+                  <p>السالب يعني أن الجزء يفقد حرارة، والموجب يعني أنه يكتسبها. يبدأ الوعاء عند درجة الماء البارد، ويُحسب ما يكتسبه بضرب سعته الحرارية في تغير حرارته. لا تُعدّ حرارة الوعاء فقدًا إلى الخارج.</p>
+                  <p>النموذج يعزل النظام عن المحيط، ويفترض ثبات السعة الحرارية النوعية للماء عند <bdi>4.184 J/(g·K)</bdi> وعدم التبخر. سعة الوعاء غير الصفرية قيمة افتراضية. القراءات وتقريبها تمثيل تعليمي لا دقة جهاز حقيقي.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry" target="_blank" rel="noopener noreferrer">مرجع القياس الحراري في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="coordinationExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">هندسة المعقّدات والروابط التناسقية</h2>
+                <p>افحص الروابط حول الفلز. في نموذج البلاتين، حرّك الكلوريد الثاني لترى الفرق بين الوضعين المتجاور والمتقابل. ثم قارن معقّدي الكوبالت: هل يعني نقص عدد الليغاندات نقص عدد الروابط؟</p>
+                <div class="lab-settings">
+                  <label for="coordinationComplex"><span>المعقّد</span><select id="coordinationComplex">
+                    <option value="platinum">البلاتين: أمونيا وكلوريد</option>
+                    <option value="cobalt-ammine">الكوبالت: ستة ليغاندات أمونيا</option>
+                    <option value="cobalt-en">الكوبالت: ثلاثة ليغاندات ثنائية السن</option>
+                  </select></label>
+                  <label for="coordinationChlorideSite" id="coordinationChlorideControl"><span>موضع الكلوريد الثاني</span><select id="coordinationChlorideSite">
+                    <option value="1">أسفل المركز</option><option value="2">عكس الكلوريد الأول</option><option value="3">أعلى المركز</option>
+                  </select></label>
+                </div>
+                <figure class="coordination-figure">
+                  <svg id="coordinationDiagram" viewBox="0 0 340 228" role="img" aria-label="تمثيل تخطيطي للروابط حول الفلز"></svg>
+                  <figcaption>رسم إسقاطي؛ الخطوط المتصلة بالفلز تمثّل الروابط. الأقواس المتقطعة في نموذج <bdi>en</bdi> تربط طرفَي الليغاند الواحد، ولا تمثّل روابط إضافية مع الفلز.</figcaption>
+                </figure>
+                <div class="lab-readouts" aria-live="polite">
+                  <div><span>الصيغة</span><strong id="coordinationFormula" dir="ltr"></strong></div>
+                  <div><span>الهندسة المثالية</span><strong id="coordinationGeometry"></strong></div>
+                  <div><span>عدد الليغاندات</span><strong id="coordinationLigandCount" dir="ltr"></strong></div>
+                  <div><span>العدد التناسقي</span><strong id="coordinationNumber" dir="ltr"></strong></div>
+                  <div><span>وضع الكلوريدَين والزاوية</span><strong id="coordinationArrangement"></strong></div>
+                </div>
+                <p id="coordinationObservation"></p>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ليغاند واحد قد يشغل موقعين</h2>
+                  <p>الأمونيا والكلوريد أحاديا السن في هذه الأمثلة. الليغاند <bdi>en</bdi> (إيثيلين ثنائي الأمين) يتصل بذرتَي نيتروجين، لذلك يشغل موقعين. العدد التناسقي يحصي روابط الفلز مع الذرات المانحة هنا، لا عدد جزيئات الليغاند أو أيوناته.</p>
+                  <p>هذه أمثلة بنيوية محددة. الرسم لا يحاكي تحضير المركبات أو تفاعلاتها أو ألوانها، ولا يستنتج الهندسة من العدد التناسقي وحده. زوايا البلاتين الموضّحة مثالية.</p>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/19-2-coordination-chemistry-of-transition-metals" target="_blank" rel="noopener noreferrer">المعقّدات والهندسة التناسقية في OpenStax</a>
+                  <a href="https://doi.org/10.1351/goldbook.D01594" target="_blank" rel="noopener noreferrer">تعريف عدد مواقع الارتباط في IUPAC</a>
+                </article>
+              </aside>
+            </div>
+            <details id="formationActivity" class="lab-workspace formation-activity">
+              <summary id="formationHeading">تكوّن معقّد: ارفع تركيز الليغاند وقِس الامتصاصية</summary>
+              <p>هذه محاكاة مستقلة عن أمثلة البلاتين والكوبالت أعلاه. يرمز <bdi>M</bdi> و<bdi>L</bdi> إلى نوعين افتراضيين. ابدأ بلا ليغاند وقِس الإشارة، ثم غيّر التركيز الكلي لليغاند وقِس مجددًا عند الاتزان. تبقى بقية الشروط ثابتة.</p>
+              <p class="formula" dir="ltr">M + L ⇌ ML</p>
+              <div class="lab-settings">
+                <label for="formationLigand"><span>التركيز الكلي لليغاند</span>
+                  <select id="formationLigand" dir="ltr"><option value="0">0 mmol/L</option><option value="0.25">0.25 mmol/L</option><option value="0.5">0.50 mmol/L</option><option value="1">1.00 mmol/L</option><option value="2">2.00 mmol/L</option></select>
+                </label>
+              </div>
+              <div class="formation-swatch" id="formationSwatch" aria-hidden="true"></div>
+              <p>تزداد شدة اللون التوضيحي بزيادة كمية المعقّد. اللون ليس طيفًا حقيقيًا ولا دليلًا وحيدًا على الهوية.</p>
+              <div class="lab-actions">
+                <button class="primary-button" id="measureFormation" type="button">قِس القراءة عند الاتزان</button>
+                <button class="stage-tab" id="resetFormation" type="button">أعد النموذج إلى البداية</button>
+              </div>
+              <p id="formationStatus" role="status"></p>
+              <div class="lab-readouts">
+                <div><span>المعقّد <bdi>ML</bdi></span><strong id="formationBound" dir="ltr">—</strong></div>
+                <div><span>الفلز الحر <bdi>M</bdi></span><strong id="formationFreeMetal" dir="ltr">—</strong></div>
+                <div><span>الليغاند الحر <bdi>L</bdi></span><strong id="formationFreeLigand" dir="ltr">—</strong></div>
+                <div><span>الامتصاصية <bdi>A</bdi> بلا وحدة</span><strong id="formationAbsorbance" dir="ltr">—</strong></div>
+                <div><span>الضوء النافذ</span><strong id="formationTransmittance" dir="ltr">—</strong></div>
+              </div>
+              <p>في هذا النموذج، تركيز الفلز الكلي <bdi>1.00 mmol/L</bdi> وثابت التكوّن بدلالة التركيز <bdi>2.00 L/mmol</bdi>. يفترض النموذج أن <bdi>ML</bdi> وحده يمتص عند الطول المختار افتراضيًا، بطول مسار <bdi>1 cm</bdi> ومعامل <bdi>1.00 L·mmol⁻¹·cm⁻¹</bdi>. جميع القيم التعليمية مختارة، لا مستخرجة من بيانات مادة. لا نحاكي زمن التكوّن أو الحموضة أو التداخلات.</p>
+              <p>احفظ القراءة من الدفتر وهذا القسم مفتوح بعد القياس، ثم قارنها بقراءة أخرى. لا يغيّر قياس هذا النشاط طاولة المطياف أو التجربة البنيوية.</p>
+              <p><a href="https://doi.org/10.1351/goldbook.F02485" target="_blank" rel="noopener noreferrer">ثابت التكوّن في IUPAC</a> · <a href="https://doi.org/10.1351/goldbook.B00626" target="_blank" rel="noopener noreferrer">قانون بير–لامبرت</a></p>
+            </details>
+          </div>
+          <section class="lab-notebook lab-workspace" id="labNotebook" aria-labelledby="notebookTitle">
+            <h2 class="lab-workspace-title" id="notebookTitle" tabindex="-1">دفتر المختبر</h2>
+            <p>احفظ إعدادات التجربة وقراءاتها المحاكية. تُحفظ السجلات في هذا المتصفح.</p>
+            <form id="notebookForm">
+              <label for="notebookNote">ملاحظة <span>اختيارية</span></label>
+              <textarea id="notebookNote" rows="3" maxlength="1000"></textarea>
+              <button class="primary-button" type="submit">احفظ القراءة الحالية</button>
+            </form>
+            <p id="notebookStatus" role="status"></p>
+            <section class="notebook-comparison" aria-labelledby="notebookComparisonTitle">
+              <h3 id="notebookComparisonTitle">مقارنة القراءات المحفوظة</h3>
+              <div class="lab-settings">
+                <label for="notebookChartExperiment"><span>التجربة</span><select id="notebookChartExperiment"></select></label>
+                <label for="notebookChartMetric"><span>القراءة</span><select id="notebookChartMetric"></select></label>
+              </div>
+              <p id="notebookChartStatus" role="status"></p>
+              <ol id="notebookChart" class="notebook-chart"></ol>
             </section>
-            <aside class="quiz-aside"><div class="quiz-aside-icon">✦</div><span class="section-kicker">تعلّم من الخطأ</span><h3>الإجابة ليست نهاية السؤال.</h3><p>بعد كل محاولة، اقرأ التفسير ثم جرّب سؤالًا آخر. الهدف هو فهم الفكرة، لا جمع النقاط فقط.</p><div class="mini-progress"><span><i></i></span><small>تقدمك يبدأ مع أول سؤال</small></div></aside>
-          </div>
+            <div id="notebookEntries"></div>
+          </section>
         </section>
 
         <section class="view" id="view-about">
@@ -221,6 +1127,17 @@
       </div>
     </main>
   </div>
+  <dialog id="notebookReport" aria-labelledby="notebookReportTitle">
+    <article class="notebook-report-sheet">
+      <h2 id="notebookReportTitle">تقرير تجربة محاكاة</h2>
+      <div id="notebookReportContent"></div>
+    </article>
+    <div class="lab-actions notebook-report-actions">
+      <button class="primary-button" type="button" id="downloadNotebookReport">نزّل النص (TXT)</button>
+      <button class="stage-tab" type="button" id="printNotebookReport">اطبع أو احفظ PDF</button>
+      <form method="dialog"><button class="stage-tab" type="submit">إغلاق</button></form>
+    </div>
+  </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
