@@ -360,6 +360,24 @@
                   <a href="https://openstax.org/books/chemistry-2e/pages/13-1-chemical-equilibria" target="_blank" rel="noopener noreferrer">مرجع الاتزان في OpenStax</a>
                   <a href="https://openstax.org/books/chemistry-2e/pages/13-2-equilibrium-constants" target="_blank" rel="noopener noreferrer">حاصل التفاعل وثابت الاتزان</a>
                 </article>
+                <details class="observation-card equilibrium-comparison">
+                  <summary>قارن المزيج قبل التغيير وبعده</summary>
+                  <p>قرّب المزيج من الاتزان وثبّت القراءة، ثم أضف <bdi>A</bdi> أو <bdi>B</bdi> وقدّم الزمن. راقب مقدار الابتعاد عن <bdi>K = <strong id="equilibriumCompareK">2.00</strong></bdi> وكيف يتغير اتجاه الصافي.</p>
+                  <div class="lab-actions">
+                    <button type="button" class="stage-tab" id="equilibriumPinReference">ثبّت القراءة الحالية</button>
+                    <button type="button" class="stage-tab" id="equilibriumClearReference" disabled>أزل المرجع</button>
+                  </div>
+                  <p id="equilibriumReferenceStatus" role="status"></p>
+                  <table>
+                    <caption>مقارنة القراءات المحاكية</caption>
+                    <thead><tr><th scope="col">القياس</th><th scope="col">المرجع</th><th scope="col">الآن</th></tr></thead>
+                    <tbody>
+                      <tr><th scope="row"><bdi>Q</bdi></th><td><bdi id="equilibriumReferenceQ">—</bdi></td><td><bdi id="equilibriumLiveQ">0.000</bdi></td></tr>
+                      <tr><th scope="row">صافي تكوّن <bdi>B</bdi></th><td><bdi id="equilibriumReferenceNet">—</bdi></td><td><bdi id="equilibriumLiveNet">+2.400 mmol/s</bdi></td></tr>
+                    </tbody>
+                  </table>
+                  <p>الإشارة الموجبة تعني صافي تكوّن <bdi>B</bdi>؛ السالبة تعني صافي استهلاكه. يغيّر تعديل المزيج <bdi>Q</bdi>، لا <bdi>K</bdi>، عند ثبات الحرارة. القراءة المرجعية مؤقتة ولا تُضاف إلى الدفتر.</p>
+                </details>
               </aside>
             </div>
           </div>

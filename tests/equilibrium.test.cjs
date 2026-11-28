@@ -88,3 +88,46 @@ test("dynamic equilibrium: conservation, perturbations, rates and notebook chart
   const read = name => fs.readFileSync(path.join(__dirname, "..", name), "utf8");
   console.log(JSON.stringify(runEquilibriumChecks(read("app.js"), read("index.html"), read("styles.css"), read("lab-notebook.js"))));
 });
+
+test("equilibrium snapshot stays fixed while the mixture moves in both directions", () => {
+  const assert = require("node:assert/strict");
+  const app = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+  const nodes = new Map();
+  const make = (dataset={}) => ({
+    dataset, style:{}, handlers:{},
+    addEventListener(event, fn) { this.handlers[event] = fn; },
+    click() { this.handlers.click(); }
+  });
+  const $ = selector => {
+    if (!nodes.has(selector)) nodes.set(selector, make());
+    return nodes.get(selector);
+  };
+  const a = make({equilibriumAdd:"a"}), b = make({equilibriumAdd:"b"}), advance = make({equilibriumTime:"5"});
+  const $$ = selector => selector === "[data-equilibrium-add]" ? [a,b] : [advance];
+  new Function("$","$$",app.slice(app.indexOf("const equilibriumInitialAmount"),app.indexOf("const kineticsActivationEnergy")))($,$$);
+  const read = selector => $(selector).textContent;
+  const readQ = () => Number(read("#equilibriumLiveQ"));
+  const readNet = () => parseFloat(read("#equilibriumLiveNet"));
+  assert.equal($("#equilibriumClearReference").disabled,true);
+  assert.equal(readQ(),0);
+  advance.click(); advance.click(); advance.click();
+  assert.equal(read("#equilibriumState"),"قريب من الاتزان");
+  $("#equilibriumPinReference").click();
+  const reference = [read("#equilibriumReferenceQ"),read("#equilibriumReferenceNet")];
+  b.click();
+  assert.ok(readQ()>2 && readNet()<0);
+  const high = readQ();
+  advance.click();
+  assert.ok(readQ()<high && readQ()>2);
+  a.click();
+  assert.ok(readQ()<2 && readNet()>0);
+  assert.deepEqual([read("#equilibriumReferenceQ"),read("#equilibriumReferenceNet")],reference);
+  assert.equal(read("#equilibriumCompareK"),"2.00");
+  $("#equilibriumClearReference").click();
+  assert.equal(read("#equilibriumReferenceQ"),"—");
+  $("#equilibriumPinReference").click();
+  $("#resetEquilibrium").click();
+  assert.equal(read("#equilibriumReferenceQ"),"—");
+  assert.equal(readQ(),0);
+  assert.equal($("#equilibriumClearReference").disabled,true);
+});
