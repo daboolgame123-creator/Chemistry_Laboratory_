@@ -215,14 +215,15 @@
                   <div class="color-key"><i id="indicatorDot" aria-hidden="true"></i><span id="indicatorText">أصفر</span></div>
                 </div>
                 <div class="lab-actions">
+                  <button type="button" class="stage-tab" data-add-volume="0.001">أضف <bdi>0.001 mL</bdi></button>
                   <button type="button" class="primary-button" data-add-volume="1">أضف <bdi>1 mL</bdi></button>
                   <button type="button" class="primary-button" data-add-volume="5">أضف <bdi>5 mL</bdi></button>
                   <button type="button" class="stage-tab" id="resetLab">صفّر الإضافة</button>
                 </div>
                 <div class="range-control">
-                  <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.0</span> <small>mL</small></strong></div>
-                  <input id="volumeRange" type="range" min="0" max="50" step="0.1" value="0" dir="ltr">
-                  <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.0 mL</bdi><span>50 mL</span></div>
+                  <div class="range-labels"><label for="volumeRange">حجم القاعدة المضاف</label><strong dir="ltr"><span id="volumeValue">0.000</span> <small>mL</small></strong></div>
+                  <input id="volumeRange" type="range" min="0" max="50" step="0.001" value="0" dir="ltr">
+                  <div class="range-scale" dir="ltr"><span>0 mL</span><bdi id="labEquivalence">التكافؤ عند 25.000 mL</bdi><span>50 mL</span></div>
                 </div>
                 <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
               </article>

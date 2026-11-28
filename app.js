@@ -309,8 +309,8 @@ function updateLab() {
   $("#labEquation").textContent = acid + " + " + base + " → " + salt + " + H₂O";
   $("#labBuretteLabel").textContent = base + " · " + baseConcentration.toFixed(2) + " M";
   $("#labSampleLabel").textContent = acid + " · " + acidVolumeMl + " mL · " + acidConcentration.toFixed(2) + " M";
-  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(1) + " mL";
-  $("#volumeValue").textContent = addedMl.toFixed(1);
+  $("#labEquivalence").textContent = "التكافؤ عند " + equivalenceMl.toFixed(3) + " mL";
+  $("#volumeValue").textContent = addedMl.toFixed(3);
   $("#phValue").textContent = pH.toFixed(2);
   $("#titrationState").textContent = readings[state][0];
   $("#observationText").textContent = readings[state][1];
