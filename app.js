@@ -427,6 +427,7 @@ function selectLabExperiment(name) {
   $("#chromatographyExperiment").hidden = name !== "chromatography";
   $("#equilibriumExperiment").hidden = name !== "equilibrium";
   $("#kineticsExperiment").hidden = name !== "kinetics";
+  $("#galvanicExperiment").hidden = name !== "galvanic";
   stopBubbles();
   updateProductExperiment();
 }
@@ -632,3 +633,62 @@ kineticsTimeButtons.forEach(function(button){
 });
 $("#resetKinetics").addEventListener("click", resetKinetics);
 renderKinetics();
+
+const cellLeft = $("#cellLeft");
+const cellRight = $("#cellRight");
+const cellBridge = $("#cellBridge");
+const cellMetals = {
+  Zn: {potential: -0.7618, color: "#8da8bb"},
+  Cu: {potential: 0.340, color: "#d08655"},
+  Mg: {potential: -2.372, color: "#c2c6ce"}
+};
+
+function renderCell() {
+  const left = cellLeft.value;
+  const right = cellRight.value;
+  const connected = cellBridge.checked;
+  const voltage = cellMetals[right].potential - cellMetals[left].potential;
+  const hasReaction = connected && left !== right;
+  const anode = voltage > 0 ? left : right;
+  const cathode = voltage > 0 ? right : left;
+
+  $("#cellLeftMetal").textContent = left;
+  $("#cellRightMetal").textContent = right;
+  $("#cellLeftIon").textContent = left + "²⁺(aq)";
+  $("#cellRightIon").textContent = right + "²⁺(aq)";
+  $("#cellLeftRod").style.backgroundColor = cellMetals[left].color;
+  $("#cellRightRod").style.backgroundColor = cellMetals[right].color;
+  $("#cellBridgeDiagram").classList.toggle("is-connected", connected);
+  const prefix = voltage > 0 ? "+" : "";
+  $("#cellVoltage").textContent = connected ? prefix + voltage.toFixed(2) + " V" : "—";
+  $("#cellAnode").textContent = hasReaction ? anode : "—";
+  $("#cellCathode").textContent = hasReaction ? cathode : "—";
+  const reaction = $("#cellReaction");
+  reaction.hidden = !hasReaction;
+  reaction.textContent = hasReaction
+    ? anode + "(s) + " + cathode + "²⁺(aq) → " + anode + "²⁺(aq) + " + cathode + "(s)"
+    : "";
+  let status = "صِل الجسر الملحي لإظهار قراءة الخلية في هذا النموذج.";
+  if (connected) {
+    status = hasReaction ? "القطب الموجب في جهة " + (voltage > 0 ? "اليمين." : "اليسار.")
+      : "نصفا الخلية متماثلان، لذا فرق الجهد القياسي يساوي صفرًا.";
+  }
+  $("#cellStatus").textContent = status;
+}
+
+[cellLeft, cellRight, cellBridge].forEach(function(control){
+  control.addEventListener("change", renderCell);
+});
+$("#swapCell").addEventListener("click", function(){
+  const left = cellLeft.value;
+  cellLeft.value = cellRight.value;
+  cellRight.value = left;
+  renderCell();
+});
+$("#resetCell").addEventListener("click", function(){
+  cellLeft.value = "Zn";
+  cellRight.value = "Cu";
+  cellBridge.checked = false;
+  renderCell();
+});
+renderCell();

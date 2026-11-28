@@ -290,3 +290,16 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .kinetics-vessel .reactor-glass { width: min(105px, 100%); height: 128px; }
 .kinetics-fluid { background: #8e45ab; opacity: var(--kinetics-intensity, 1); transition: opacity .35s ease; }
 @media (prefers-reduced-motion: reduce) { .kinetics-fluid { transition: none; } }
+
+.cell-apparatus { display: block; height: 270px; color: #eff8f7; }
+.cell-wire { position: absolute; inset: 35px 27% auto; height: 66px; border: 3px solid #9eabb1; border-right-color: #f1938b; border-bottom: 0; border-radius: 8px 8px 0 0; }
+.cell-meter { position: absolute; z-index: 2; top: 17px; left: 50%; transform: translateX(-50%); min-width: 88px; padding: 7px; border: 1px solid #a3cbce; border-radius: 8px; background: #15353e; color: #d5fff3; text-align: center; font: 700 17px ui-monospace, monospace; white-space: nowrap; }
+.cell-bridge { position: absolute; z-index: 2; inset: 132px 27% auto; height: 41px; border: 4px dashed #afc8cb; border-bottom: 0; border-radius: 16px 16px 0 0; opacity: .38; }
+.cell-bridge.is-connected { border-style: solid; border-color: #a1dbc8; opacity: 1; }
+.cell-vessels { position: absolute; inset: 81px 4% auto; display: grid; grid-template-columns: 1fr 1fr; }
+.cell-half { display: grid; justify-items: center; gap: 5px; font-size: 12px; font-weight: 700; }
+.cell-half .reactor-glass { width: min(98px, 88%); height: 117px; }
+.cell-electrode { position: absolute; top: 1px; left: calc(50% - 5px); width: 10px; height: 83px; border-radius: 3px; box-shadow: inset 2px 0 1px #ffffff54; }
+.cell-switch { display: flex; align-items: center; gap: 6px; padding-inline: 8px; min-height: 42px; color: #315966; font-size: 13px; cursor: pointer; }
+.cell-switch input { width: 18px; height: 18px; accent-color: #138d80; }
+.cell-status { margin: 10px 0 0; color: #486973; font-size: 13px; }

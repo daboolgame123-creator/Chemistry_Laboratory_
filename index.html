@@ -189,6 +189,7 @@
               <option value="chromatography">فصل الألوان · كروماتوغرافيا ورقية</option>
               <option value="equilibrium">اتزان ديناميكي · تفاعل عكسي</option>
               <option value="kinetics">سرعة التفاعل · أثر الحرارة</option>
+              <option value="galvanic">الكيمياء الكهربائية · خلية جلفانية</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -383,6 +384,46 @@
                   <p>تفاعل افتراضي من الرتبة الأولى. تُحسب تبعية ثابت السرعة للحرارة بمعادلة أرهينيوس، بافتراض طاقة تنشيط <bdi>45 kJ/mol</bdi> وثابت سرعة مرجعي <bdi>0.040 s⁻¹</bdi> عند <bdi>20 °C</bdi>.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-5-collision-theory" target="_blank" rel="noopener noreferrer">معادلة أرهينيوس في OpenStax</a></p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/12-4-integrated-rate-laws" target="_blank" rel="noopener noreferrer">قوانين السرعة المتكاملة في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="galvanicExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">الخلية الجلفانية</h2>
+                <div class="lab-settings">
+                  <label for="cellLeft"><span>نصف الخلية الأيسر · السلك الأسود</span><select id="cellLeft"><option value="Zn">زنك (Zn)</option><option value="Cu">نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                  <label for="cellRight"><span>نصف الخلية الأيمن · السلك الأحمر</span><select id="cellRight"><option value="Zn">زنك (Zn)</option><option value="Cu" selected>نحاس (Cu)</option><option value="Mg">مغنيسيوم (Mg)</option></select></label>
+                </div>
+                <div class="apparatus reaction-apparatus cell-apparatus" id="cellDiagram">
+                  <div class="cell-wire" aria-hidden="true"></div>
+                  <output class="cell-meter" id="cellVoltage" dir="ltr" aria-label="قراءة الفولتميتر">—</output>
+                  <div class="cell-bridge" id="cellBridgeDiagram" aria-hidden="true"></div>
+                  <div class="cell-vessels" dir="ltr" aria-hidden="true">
+                    <div class="cell-half"><span id="cellLeftMetal">Zn</span><div class="reactor-glass"><div class="reactor-fluid"></div><div class="cell-electrode" id="cellLeftRod"></div></div><bdi id="cellLeftIon">Zn²⁺(aq)</bdi></div>
+                    <div class="cell-half"><span id="cellRightMetal">Cu</span><div class="reactor-glass"><div class="reactor-fluid"></div><div class="cell-electrode" id="cellRightRod"></div></div><bdi id="cellRightIon">Cu²⁺(aq)</bdi></div>
+                  </div>
+                </div>
+                <div class="lab-actions">
+                  <label class="cell-switch"><input type="checkbox" id="cellBridge"> صِل الجسر الملحي</label>
+                  <button class="stage-tab" type="button" id="swapCell">بدّل نصفي الخلية</button>
+                  <button class="stage-tab" type="button" id="resetCell">أعد التجربة</button>
+                </div>
+                <p class="cell-status" id="cellStatus" role="status"></p>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>الأكسدة والاختزال</h2>
+                  <div class="equilibrium-reading"><span>المصعد · أكسدة</span><strong id="cellAnode" dir="ltr">—</strong></div>
+                  <div class="equilibrium-reading"><span>المهبط · اختزال</span><strong id="cellCathode" dir="ltr">—</strong></div>
+                  <p class="formula" id="cellReaction" dir="ltr" hidden></p>
+                </article>
+                <article class="observation-card">
+                  <h2>قراءة الجهد</h2>
+                  <p>يعرض الفولتميتر جهد الطرف الأحمر الأيمن مطروحًا منه جهد الطرف الأسود الأيسر. يشير الجهد السالب إلى أن الطرف الأحمر أدنى جهدًا.</p>
+                  <p>يعتمد النموذج على جهود الاختزال القياسية عند <bdi>25 °C</bdi>، ويفترض فولتميترًا مثاليًا. يتيح الجسر الملحي حركة الأيونات بين نصفي الخلية.</p>
+                  <a href="https://openstax.org/books/chemistry-2e/pages/17-3-electrode-and-cell-potentials" target="_blank" rel="noopener noreferrer">جهود الاختزال القياسية في OpenStax</a>
                 </article>
               </aside>
             </div>
