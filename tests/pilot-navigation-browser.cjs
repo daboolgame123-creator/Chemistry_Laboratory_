@@ -38,7 +38,7 @@ const {chromium} = require(process.env.PLAYWRIGHT_MODULE || "playwright");
     assert.equal(await active("#pageTitle"),true,"navigation moves focus to visible title");
     assert.equal(await page.locator("#view-home").isVisible(),true);
     const options = await page.locator("#labExperiment option").count();
-    assert.equal(options,12);
+    assert.equal(options,13);
     assert.equal(await page.locator("#labExperimentCount").innerText(),Number(options).toLocaleString("ar-IQ",{numberingSystem:"arab"}));
     await page.locator('#view-home .light-button[data-view-target="lab"]').press("Enter");
     assert.equal(await active("#pageTitle"),true,"focus moves from the old view to the new title");

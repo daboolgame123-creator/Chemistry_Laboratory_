@@ -427,3 +427,16 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .calibration-table :is(caption, th, td) { padding: .35rem; text-align: center; }
 .calibration-table td { border-block-start: 1px solid #c1d0d0; }
 .spectrum-calibration .lab-readouts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+
+
+.coordination-figure { margin: .75rem 0; }
+.coordination-figure svg { display: block; width: 100%; max-width: 420px; margin-inline: auto; background: #f0f7f8; border-radius: 12px; }
+.coordination-figure text { fill: #102d38; font: 16px sans-serif; }
+.coordination-metal { fill: #a8cee6; }
+.coordination-chloride { fill: #aee3c8; }
+.coordination-donor { fill: #fae7ac; }
+.coordination-bond { stroke: #456872; stroke-width: 4; }
+.coordination-chelate { fill: none; stroke: #986141; stroke-width: 3; stroke-dasharray: 5 4; }
+.coordination-figure figcaption { margin-block-start: .5rem; font-size: .875rem; }
+#coordinationExperiment .lab-readouts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
+#coordinationChlorideControl[hidden] { display: none; }

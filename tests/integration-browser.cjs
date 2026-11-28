@@ -27,7 +27,8 @@ const experiments = [
   ["dilution", "dilution", "[data-dilution-water='25']", "#dilutionConcentration", "التركيز بعد التخفيف"],
   ["qualitative", "qualitative", "[data-qualitative-well='qualitative-unknown-calcium']", "#qualitative-unknown-calcium", null],
   ["gravimetry", "gravimetry", "[data-grav-step='tare']", "#gravCalciumMass", "كتلة الكالسيوم المقدّرة"],
-  ["calorimetry", "calorimetry", "#calMix", "#calFinalTemp", "درجة حرارة الاتزان"]
+  ["calorimetry", "calorimetry", "#calMix", "#calFinalTemp", "درجة حرارة الاتزان"],
+  ["coordination", "coordination", "#coordinationComplex", "#coordinationLigandCount", "العدد التناسقي"]
 ];
 const variants = [
   ["desktop", {viewport:{width:1280,height:900}}],
@@ -63,7 +64,7 @@ async function exercise(browser, name, settings) {
       assert.ok(sizes[1] <= sizes[0]+1, label+" horizontal overflow: "+sizes);
     };
     await page.goto(origin);
-    for (const [mode,,action] of experiments.filter(([mode]) => !["dilution","qualitative","gravimetry","calorimetry"].includes(mode))) {
+    for (const [mode,,action] of experiments.filter(([mode]) => !["dilution","qualitative","gravimetry","calorimetry","coordination"].includes(mode))) {
       await select(mode);
       await act(mode === "titration" ? "[data-add-volume='1']" : action);
       await save("سجل الإصدار السابق "+mode);
@@ -288,7 +289,8 @@ async function exercise(browser, name, settings) {
       await select(mode);
       assert.deepEqual(await page.locator("#view-lab > div[id$='Experiment']").evaluateAll(nodes => nodes.filter(n=>!n.hidden).map(n=>n.id)),[panel+"Experiment"],mode);
       const before = await page.locator(readout).textContent();
-      await act(action);
+      if (mode === "coordination") await page.locator(action).selectOption("cobalt-en");
+      else await act(action);
       if (mode === "gravimetry") await finishGrav();
       const after = await page.locator(readout).textContent();
       assert.notEqual(after,before,mode+" must change its reading");
@@ -382,7 +384,7 @@ async function exercise(browser, name, settings) {
     assert.equal(await page.locator("#labConcentration").isEnabled(),true);
     await page.locator("#labUnknownSample").uncheck();
     const records = await stored();
-    assert.equal(records.length,24);
+    assert.equal(records.length,25);
     const thermal = records.filter(r=>r.experiment==="calorimetry");
     assert.equal(thermal.length,2);
     const getReading = (r,label) => r.readings.find(x=>x.label===label).value;
@@ -404,7 +406,7 @@ async function exercise(browser, name, settings) {
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),24);
+    assert.equal(await page.locator("#notebookEntries details").count(),25);
     assert.equal(await page.locator("#notebookChartExperiment option[value=qualitative]").count(),0);
     for (const [mode,,,,metric] of experiments.filter(x=>x[4])) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
@@ -422,8 +424,8 @@ async function exercise(browser, name, settings) {
     assert.match(await page.locator("#notebookReportContent").innerText(),/استبعدت المحاولة الثالثة/);
     assert.match(await page.locator("#notebookReportContent").innerText(),/0\.0740 mol\/L/);
     await close();
-    await act("#notebookEntries details:nth-child(3) summary");
-    await act("#notebookEntries details:nth-child(3) .notebook-report-button");
+    await act("#notebookEntries details:has-text('قراءة التكامل calorimetry') summary");
+    await act("#notebookEntries details:has-text('قراءة التكامل calorimetry') .notebook-report-button");
     assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل calorimetry/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
@@ -500,9 +502,44 @@ async function exercise(browser, name, settings) {
     assert.equal((await page.pdf()).subarray(0,5).toString(),"%PDF-");
     await page.emulateMedia({media:"screen"});
     await close();
-    console.log(name+": Year 4 curriculum, out-of-range and recovery, calibrated result, chart and exports, 25 retained records");
+    console.log(name+": Year 4 curriculum, out-of-range and recovery, calibrated result, chart and exports, 26 retained records");
+    for (const [course,mode] of [["الكيمياء الحركية","kinetics"],["الكيمياء الكهربائية","galvanic"],["الكيمياء التناسقية 1","coordination"]]) {
+      if (name === "mobile") await act("#menuToggle");
+      await act('.nav-link[data-view-target="courses"]');
+      await page.locator("#curriculumSelect").selectOption("baghdad-csw-2025-2026");
+      await act('#courseStageSelector [data-year-select="3"]');
+      await page.getByRole("button",{name:new RegExp(course)}).click();
+      await act('#courseLessons [data-lab-experiment="'+mode+'"]');
+      assert.equal(await page.locator("#labExperiment").inputValue(),mode);
+    }
+    await page.locator("#coordinationComplex").selectOption("platinum");
+    assert.match(await text("#coordinationArrangement"),/cis.*90°/);
+    await page.locator("#coordinationChlorideSite").selectOption("2");
+    assert.match(await text("#coordinationArrangement"),/trans.*180°/);
+    assert.equal(await text("#coordinationNumber"),"4");
+    assert.equal(await page.locator(".coordination-bond").count(),4);
+    await save("مقارنة موضعي الكلوريد");
+    await page.locator("#coordinationComplex").selectOption("cobalt-ammine");
+    assert.equal(await text("#coordinationLigandCount"),"6");
+    assert.equal(await text("#coordinationNumber"),"6");
+    await page.locator("#coordinationComplex").selectOption("cobalt-en");
+    assert.equal(await text("#coordinationLigandCount"),"3");
+    assert.equal(await text("#coordinationNumber"),"6");
+    assert.equal(await page.locator(".coordination-bond").count(),6);
+    assert.equal(await page.locator(".coordination-chelate").count(),3);
+    assert.ok(await page.locator("#coordinationChlorideSite").isHidden());
+    assert.ok(await page.locator("#coordinationChlorideControl").isHidden());
+    await fit("coordination");
+    await save("ثلاثة ليغاندات وستة مواقع");
+    const withCoordination = await stored();
+    assert.equal(getReading(withCoordination[0],"عدد الليغاندات"),"3");
+    assert.match(getReading(withCoordination[1],"وضع الكلوريدين والزاوية"),/trans.*180°/);
+    assert.deepEqual(withCoordination.slice(2),withCalibration);
+    await page.reload();
+    assert.deepEqual(await stored(),withCoordination);
+    console.log(name+": Year 3 Baghdad links, cis/trans, counted donor sites, 28 records retained");
     assert.deepEqual(errors,[]);
-    console.log(name+": 12 interactions and retained states, calorimetry energy balance, 8 baseline records, 24 persisted records, charts, TXT/PDF, no overflow or page errors");
+    console.log(name+": 13 interactions and retained states, calorimetry energy balance, 8 baseline records, 25 persisted records, charts, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }
