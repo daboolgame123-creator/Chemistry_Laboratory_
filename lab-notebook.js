@@ -371,13 +371,20 @@
       const mode = experiment.value;
       const calibrationReadings = mode === "spectroscopy" ? calibration.notebookReadings() : null;
       const formationReadings = mode === "coordination" ? formationActivity.notebookReadings() : null;
-      const readings = calibrationReadings || formationReadings || captureReadings(mode);
-      if (mode === "chromatography") readings.push(...chromPolarity.notebookReadings());
+      const manualChrom = mode === "chromatography" && chromMeasurement.active();
+      const manualReadings = manualChrom ? chromMeasurement.notebookReadings() : null;
+      if (manualChrom && !manualReadings) {
+        status.textContent = "ثبّت قراءة الجبهة ومركز بقعة على الأقل قبل الحفظ. بقيت ملاحظتك.";
+        return;
+      }
+      const readings = calibrationReadings || formationReadings || manualReadings || captureReadings(mode);
+      if (mode === "chromatography" && !manualChrom) readings.push(...chromPolarity.notebookReadings());
       if (mode === "titration") readings.push(...titrationBench.notebookReadings());
       const record = {
         experiment: mode,
         title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" :
-          formationReadings ? "تكوّن معقّد وإشارته الضوئية" : experiment.selectedOptions[0].textContent.trim(),
+          formationReadings ? "تكوّن معقّد وإشارته الضوئية" :
+          manualReadings ? "قياس يدوي لورقة الفصل اللوني" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
         readings

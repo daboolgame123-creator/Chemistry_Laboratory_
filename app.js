@@ -152,6 +152,14 @@ document.addEventListener("click",function(event){
         heading.scrollIntoView({block:"start", behavior:"instant"});
       });
     }
+    if (target.hasAttribute("data-open-chrom-measure")) {
+      $("#chromMeasure").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#chromMeasureHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start",behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-chrom-polarity")) {
       $("#chromPolarity").open = true;
       requestAnimationFrame(() => {
@@ -270,7 +278,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
+  const activityAttribute = lesson.practice?.activity === "chrom-measure" ? " data-open-chrom-measure" :
+    lesson.practice?.activity === "titration-observe" ? " data-open-titration-observe" :
     lesson.practice?.activity === "formation" ? " data-open-formation" :
     lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
     lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
@@ -1990,6 +1999,128 @@ const titrationBench = (function(){
       return toggle.checked ? observations.map(({reading,color},i)=>({
         label:"رصد السحّاحة "+(i+1),value:format(reading)+" · "+color
       })) : [];
+    }
+  };
+})();
+
+
+// BEGIN paper measurement math
+function paperRf(front, spot) {
+  if (!Number.isFinite(front) || !Number.isFinite(spot) || front <= 0 || front > 8 || spot < 0 || spot >= front) return null;
+  return spot/front;
+}
+// END paper measurement math
+
+const chromMeasurement = (function(){
+  const section=$("#chromMeasure"),freeze=$("#chromFreezeSheet"),clear=$("#chromClearSheet");
+  const svg=$("#chromMeasureDrawing"),cursor=$("#chromMeasureCursor"),target=$("#chromMeasureTarget");
+  const status=$("#chromMeasureStatus");
+  const colors=["#b33957","#235e98","#f7d365"];
+  let sheet=null,marks={front:null,spots:new Map()};
+  const cm=n=>n.toFixed(2)+" cm";
+  const y=n=>261-n*30;
+  const snap=n=>Math.min(8,Math.max(0,Math.round(n*20)/20));
+  const reading=()=>Number(cursor.value);
+  function say(message){if(status.textContent!==message)status.textContent=message;}
+  function add(tag,attributes,label){
+    const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+    Object.entries(attributes).forEach(([k,v])=>el.setAttribute(k,v));
+    if(label!==undefined)el.textContent=label;
+    svg.append(el);
+  }
+  function line(x1,x2,position,color,dash=""){add("line",{x1,x2,y1:y(position),y2:y(position),stroke:color,"stroke-width":2,"stroke-dasharray":dash});}
+  function draw(){
+    if(!sheet)return;
+    svg.replaceChildren();
+    add("rect",{x:13,y:12,width:193,height:255,rx:7,fill:"#fff8ea",stroke:"#ccb99b"});
+    for(let i=0;i<=16;i++){
+      const n=i/2;
+      line(207,i%2?215:220,n,"#6c8083");
+      if(i%2===0)add("text",{x:224,y:y(n)+4,fill:"#234854","font-size":11},n);
+    }
+    line(14,205,0,"#57675d");
+    line(14,205,sheet.front,"#226184","8 4");
+    sheet.spots.forEach(({position},i)=>{
+      add("circle",{cx:62+i*48,cy:y(position),r:9,fill:colors[i]});
+      add("text",{x:62+i*48,y:y(position)+4,"text-anchor":"middle","font-size":11,fill:i===2?"#302607":"#fff"},i+1);
+    });
+    line(14,205,reading(),"#6b32a2","3 3");
+    $("#chromMeasureValue").textContent=cm(reading());
+  }
+  function render(){
+    freeze.disabled=Number(chromDistance.value)<=0;
+    clear.disabled=!sheet;
+    $("#chromMeasuredSheet").hidden=!sheet;
+    if(!sheet)return;
+    draw();
+    $("#chromMeasuredFront").textContent=marks.front===null?"—":cm(marks.front);
+    $("#chromMeasuredRows").replaceChildren(...sheet.spots.map(({label},i)=>{
+      const spot=marks.spots.get(i);
+      const row=document.createElement("tr");
+      const heading=document.createElement("th");heading.scope="row";heading.textContent=label;row.append(heading);
+      const ratio=paperRf(marks.front,spot);
+      for(const value of [spot===undefined?"—":cm(spot),ratio===null?"—":ratio.toFixed(3)]){
+        const cell=document.createElement("td");cell.dir="ltr";cell.textContent=value;row.append(cell);
+      }
+      return row;
+    }));
+  }
+  freeze.addEventListener("click",()=>{
+    const front=Number(chromDistance.value),phase=chromSolvent.value;
+    if(!(front>0 && front<=8)||!["a","b"].includes(phase))return;
+    sheet={front,phase:chromSolvent.selectedOptions[0].textContent,sample:chromSample.selectedOptions[0].textContent,
+      spots:chromDyes.slice(0,chromSample.value==="duo"?2:3).map(dye=>({label:dye.label,position:front*dye[phase]}))};
+    marks={front:null,spots:new Map()};
+    cursor.value="0";
+    target.replaceChildren(new Option("جبهة الطور","front"),
+      ...sheet.spots.map(({label},i)=>new Option("مركز البقعة "+label,String(i))));
+    $("#chromSheetText").textContent="مواضع تقريبية لأقرب تدريجة قياس: الجبهة "+cm(snap(front))+"؛ "+
+      sheet.spots.map(({label,position})=>label+": "+cm(snap(position))).join("؛ ")+".";
+    render();
+    say("ثُبّتت الورقة. حدّد جبهة الطور ثم ثبّت العلامة.");
+  });
+  clear.addEventListener("click",()=>{sheet=null;marks={front:null,spots:new Map()};render();say("أُزيلت الورقة المثبّتة.");freeze.focus();});
+  cursor.addEventListener("input",draw);
+  svg.addEventListener("click",event=>{
+    if(!sheet)return;
+    const transform=svg.getScreenCTM();
+    if(!transform)return;
+    const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse());
+    if(point.x<13||point.x>248||point.y<12||point.y>270)return;
+    cursor.value=String(snap((261-point.y)/30));
+    draw();
+  });
+  $("#chromSetMarker").addEventListener("click",()=>{
+    if(!sheet)return;
+    const n=reading();
+    if(target.value==="front"){
+      if(n<=0||[...marks.spots.values()].some(s=>s>=n)){say("يجب أن تكون الجبهة فوق الصفر وفوق جميع مراكز البقع المسجّلة.");return;}
+      marks.front=n;
+      target.value="0";
+    }else{
+      const index=Number(target.value);
+      if(!sheet.spots[index]||paperRf(marks.front,n)===null){say("ثبّت الجبهة أولًا، ثم اختر مركزًا أدنى من قراءتها.");return;}
+      marks.spots.set(index,n);
+    }
+    render();
+    say("ثُبّتت العلامة عند "+cm(n)+".");
+  });
+  section.addEventListener("toggle",()=>$("#chromatographyExperiment").classList.toggle("chrom-measuring",section.open));
+  for(const [el,event] of [[chromDistance,"input"],[chromAdvance,"click"],[chromSample,"change"],[chromSolvent,"change"],[$("#resetChrom"),"click"]]){
+    el.addEventListener(event,()=>{freeze.disabled=Number(chromDistance.value)<=0;});
+  }
+  render();
+  return {
+    active(){return section.open;},
+    notebookReadings(){
+      if(!section.open || !sheet || marks.front===null || !marks.spots.size)return null;
+      return [
+        {label:"خليط الورقة المثبّتة",value:sheet.sample},
+        {label:"طور الورقة المثبّتة",value:sheet.phase},
+        {label:"مسافة الجبهة بقياس الطالب",value:cm(marks.front)},
+        ...[...marks.spots].map(([i,n])=>({label:"قياس مركز البقعة "+sheet.spots[i].label,
+          value:cm(n)+" · R_F "+paperRf(marks.front,n).toFixed(3)}))
+      ];
     }
   };
 })();
