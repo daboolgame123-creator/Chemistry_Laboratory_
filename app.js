@@ -90,45 +90,71 @@ $("#themeToggle").addEventListener("click",function(){
   showToast(document.body.classList.contains("warm-mode") ? "تم تغيير لوحة الألوان" : "عادت لوحة الألوان الأساسية");
 });
 
-const stages = [
-  {year:1,title:"السنة الأولى",short:"التأسيس",desc:"أساسيات الكيمياء والتحليل والسلامة",color:"#148a7e",tint:"#e2f4ef",topics:["أساسيات الكيمياء اللاعضوية","التحليل النوعي والحجمي","الرياضيات والفيزياء","السلامة الكيميائية"]},
-  {year:2,title:"السنة الثانية",short:"بناء المفاهيم",desc:"العضوية والفيزيائية وطرق التحليل",color:"#c3903d",tint:"#fbf2df",topics:["الكيمياء العضوية 1 و2","الديناميكا الحرارية","التحليل الوزني","طرق الفصل"]},
-  {year:3,title:"السنة الثالثة",short:"فروع الكيمياء",desc:"التناسقية والحيوية والكهروكيميائية",color:"#6e8eb7",tint:"#eaf1fa",topics:["الكيمياء التناسقية","الكيمياء الكهربائية والحركية","الكيمياء الحيوية","البيئية والصناعية"]},
-  {year:4,title:"السنة الرابعة",short:"التخصص والبحث",desc:"التحليل الآلي والتشخيص ومشروع التخرج",color:"#bb758a",tint:"#faedf1",topics:["التحليل الآلي","التشخيص الطيفي وكيمياء الكم","النفط والصناعات الكيميائية","منهج البحث والمشروع"]}
-];
+const curriculumCatalog = window.CHEMISTRY_CURRICULA;
+let selectedCurriculumId = curriculumCatalog.defaultId;
+
+function activeCurriculum() {
+  return curriculumCatalog.profiles.find(function(profile){return profile.id===selectedCurriculumId;}) || curriculumCatalog.profiles[0];
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g,function(character){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character];
+  });
+}
+function arabicDigits(value) {
+  return String(value).replace(/[0-9]/g,function(digit){return "٠١٢٣٤٥٦٧٨٩"[Number(digit)];});
+}
+function renderCurriculumSelector() {
+  const selector=$("#curriculumSelect");
+  selector.innerHTML=curriculumCatalog.profiles.map(function(profile){
+    return '<option value="'+escapeHtml(profile.id)+'">'+escapeHtml(profile.name)+'</option>';
+  }).join("");
+  selector.value=selectedCurriculumId;
+  selector.addEventListener("change",function(){
+    selectedCurriculumId=selector.value;
+    selectedYear=1;
+    renderStageCards();
+    renderCourseMap();
+    showToast("تم تحميل خطة "+activeCurriculum().institution);
+  });
+}
 function renderStageCards() {
-  const home = $("#homeStageGrid");
-  const selector = $("#courseStageSelector");
-  home.innerHTML = stages.map(function(stage){
-    return '<button class="stage-card" data-year-select="'+stage.year+'" style="--stage-color:'+stage.color+';--stage-tint:'+stage.tint+'"><span class="stage-top"><span class="stage-number">0'+stage.year+'</span><span class="stage-shape">'+["◌","⌁","⌬","✧"][stage.year-1]+'</span></span><strong>'+stage.title+'</strong><p>'+stage.desc+'</p></button>';
+  const stages=activeCurriculum().stages;
+  const home=$("#homeStageGrid");
+  home.innerHTML=stages.map(function(stage){
+    return '<button class="stage-card" data-year-select="'+stage.year+'" style="--stage-color:'+stage.color+';--stage-tint:'+stage.tint+'"><span class="stage-top"><span class="stage-number">0'+stage.year+'</span><span class="stage-shape">'+["◌","⌁","⌬","✧"][stage.year-1]+'</span></span><strong>'+escapeHtml(stage.title)+'</strong><p>'+escapeHtml(stage.desc)+'</p></button>';
   }).join("");
-  selector.innerHTML = stages.map(function(stage){
-    return '<button class="stage-tab'+(stage.year===selectedYear?" active":"")+'" data-year-select="'+stage.year+'">'+stage.title+'</button>';
-  }).join("");
-  $$("[data-year-select]").forEach(function(button){
+  $$("[data-year-select]",home).forEach(function(button){
     button.addEventListener("click",function(){
-      selectedYear = Number(button.dataset.yearSelect);
+      selectedYear=Number(button.dataset.yearSelect);
       renderCourseMap();
       showView("courses");
     });
   });
 }
 function renderCourseMap() {
-  const stage = stages.find(function(item){return item.year===selectedYear;}) || stages[0];
-  $("#courseStageSelector").innerHTML = stages.map(function(item){
-    return '<button class="stage-tab'+(item.year===selectedYear?" active":"")+'" data-year-select="'+item.year+'">'+item.title+'</button>';
+  const profile=activeCurriculum();
+  const stages=profile.stages;
+  const stage=stages.find(function(item){return item.year===selectedYear;}) || stages[0];
+  selectedYear=stage.year;
+  const selector=$("#courseStageSelector");
+  selector.innerHTML=stages.map(function(item){
+    return '<button class="stage-tab'+(item.year===selectedYear?" active":"")+'" data-year-select="'+item.year+'">'+escapeHtml(item.title)+'</button>';
   }).join("");
-  $$("[data-year-select]",$("#courseStageSelector")).forEach(function(button){
+  $$("[data-year-select]",selector).forEach(function(button){
     button.addEventListener("click",function(){selectedYear=Number(button.dataset.yearSelect);renderCourseMap();});
   });
-  const labs = [
-    ["مفاهيم ومواد أساسية",stage.topics.slice(0,2)],
-    ["تطبيقات ومهارات",stage.topics.slice(2)]
-  ];
-  $("#courseMap").innerHTML = '<div class="course-banner"><div><small>مسار مقترح · قابل للمواءمة مع الجامعة</small><h2>'+stage.title+' — '+stage.short+'</h2></div><span class="year-big">0'+stage.year+'</span></div>'+labs.map(function(group){
-    return '<article class="course-card"><div class="course-card-head"><h3>'+group[0]+'</h3><span>'+group[1].length+' محاور</span></div><div class="course-list">'+group[1].map(function(topic,index){return '<div class="course-item"><i>'+String(index+1).replace("1","١").replace("2","٢")+'</i>'+topic+'</div>';}).join("")+'</div></article>';
+  const groups=stage.groups.map(function(group){
+    return '<article class="course-card"><div class="course-card-head"><h3>'+escapeHtml(group.title)+'</h3><span>'+arabicDigits(group.courses.length)+' مقررات</span></div><div class="course-list">'+group.courses.map(function(course,index){
+      return '<div class="course-item"><i>'+arabicDigits(index+1)+'</i>'+escapeHtml(course)+'</div>';
+    }).join("")+'</div></article>';
   }).join("");
+  const source=profile.sourceUrl
+    ? '<p class="course-source">'+escapeHtml(profile.sourceLabel)+' · '+escapeHtml(profile.academicYear)+' · <a href="'+escapeHtml(profile.sourceUrl)+'" target="_blank" rel="noopener noreferrer">فتح المصدر الرسمي ↗</a><br>'+escapeHtml(profile.sourceNote)+'</p>'
+    : '<p class="course-source">'+escapeHtml(profile.sourceLabel)+' · '+escapeHtml(profile.academicYear)+'<br>'+escapeHtml(profile.sourceNote)+'</p>';
+  $("#courseMap").innerHTML='<div class="course-banner"><div><small>'+escapeHtml(profile.institution)+' · '+escapeHtml(profile.academicYear)+'</small><h2>'+escapeHtml(stage.title)+' — '+escapeHtml(stage.short)+'</h2></div><span class="year-big">0'+stage.year+'</span></div>'+groups+source;
 }
+renderCurriculumSelector();
 renderStageCards();
 renderCourseMap();
 
