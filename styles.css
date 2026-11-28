@@ -366,3 +366,12 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .notebook-chart-track::before { content: ""; position: absolute; left: var(--chart-left); width: var(--chart-width); inset-block: 0; background: #148276; }
 .notebook-chart-track.negative::before { background: #a34c60; }
 .notebook-chart-track::after { content: ""; position: absolute; left: clamp(0px, var(--chart-zero), calc(100% - 1px)); width: 1px; inset-block: 0; background: #426467; }
+
+
+/* Compare indicators without relying on color alone. */
+.indicator-comparison summary { cursor: pointer; font-size: .95rem; font-weight: 700; line-height: 1.5; }
+#view-lab .indicator-comparison p { color: #34565f; font-size: .875rem; }
+.indicator-comparison dl { display: grid; gap: .375rem; margin: .625rem 0; }
+.indicator-comparison dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; padding: .5rem; border-radius: .375rem; background: #f3f7f6; font-size: .875rem; }
+.indicator-comparison dd { display: inline-flex; align-items: center; gap: .375rem; margin: 0; }
+.indicator-swatch { inline-size: 1rem; block-size: 1rem; border: 1px solid #557478; border-radius: 50%; }

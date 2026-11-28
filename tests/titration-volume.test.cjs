@@ -116,3 +116,23 @@ test('fine additions clamp at 50 mL and reset and reagent changes clear the volu
   lab.select('#labConcentration').handlers.change();
   assert.equal(lab.select('#volumeValue').textContent, '0.000');
 });
+
+test('the same pH updates both indicator swatches independently of the chosen indicator', () => {
+  const lab = laboratory();
+  for (const chosen of ['blue', 'pink', 'none']) {
+    lab.select('#labIndicator').value = chosen;
+    for (const [volume, blue, pink] of [
+      ['0', 'أصفر', 'عديم اللون'],
+      ['25', 'أخضر', 'عديم اللون'],
+      ['25.01', 'أزرق', 'وردي فاتح']
+    ]) {
+      lab.select('#volumeRange').value = volume;
+      lab.update();
+      assert.equal(lab.select('#comparisonPH').textContent, lab.select('#phValue').textContent);
+      assert.equal(lab.select('#comparisonBlueName').textContent, blue);
+      assert.equal(lab.select('#comparisonPinkName').textContent, pink);
+      assert.ok(lab.select('#comparisonBlueSwatch').style.backgroundColor);
+      assert.equal(lab.select('#labColorValue').textContent, chosen === 'blue' ? blue : chosen === 'pink' ? pink : 'عديم اللون');
+    }
+  }
+});
