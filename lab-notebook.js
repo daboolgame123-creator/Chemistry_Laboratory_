@@ -79,7 +79,8 @@
   };
 
   const chartMetrics = {
-    titration: [["phValue", ""], ["volumeValue", "mL"], ["حجم النهاية المرصود", "mL"], ["تركيز الحمض المقدّر", "mol/L"]],
+    titration: [["phValue", ""], ["volumeValue", "mL"], ["حجم النهاية المرصود", "mL"], ["تركيز الحمض المقدّر", "mol/L"],
+      ["متوسط التركيز المقدّر", "mol/L"], ["مدى أحجام النهاية", "mL"]],
     precipitation: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     gas: [["productAmount", "mmol"], ["reagentAdded", "mmol"], ["productRemaining", "mmol"], ["productExcess", "mmol"]],
     chromatography: [
@@ -106,13 +107,29 @@
 
   function captureReadings(mode) {
     const unknown = mode === "titration" && document.getElementById("labUnknownSample")?.checked;
-    const readings = experimentReadings[mode].filter(([,id]) => !unknown || id !== "labEquivalence").map(function([label, id, unit]){
+    const trials = unknown ? document.querySelectorAll("#labTrialRows tr") : [];
+    const singleOnlyFields = ["volumeValue", "phValue", "titrationState", "labColorValue"];
+    const readings = experimentReadings[mode].filter(([,id]) =>
+      (!unknown || id !== "labEquivalence") && (!trials.length || !singleOnlyFields.includes(id))
+    ).map(function([label, id, unit]){
       const value = readField(id);
       return {label, value: unit ? value + " " + unit : value};
     });
-    if (unknown && readField("labObservedEndpoint") !== "—") {
+    if (unknown && !trials.length && readField("labObservedEndpoint") !== "—") {
       readings.push({label: "حجم النهاية المرصود", value: readField("labObservedEndpoint")},
         {label: "تركيز الحمض المقدّر", value: readField("labEstimatedConcentration")});
+    }
+    if (trials.length) {
+      readings.push({label: "المحاولات المحتسبة", value: readField("labTrialCount")});
+      trials.forEach(function(row, index){
+        const [, volume, estimate, choice] = row.cells;
+        readings.push({label: "المحاولة " + (index + 1), value: volume.textContent + " mL · " +
+          estimate.textContent + " mol/L · " + (choice.firstElementChild.checked ? "محتسبة" : "مستبعدة")});
+      });
+      if (readField("labTrialMean") !== "—") {
+        readings.push({label: "متوسط التركيز المقدّر", value: readField("labTrialMean")},
+          {label: "مدى أحجام النهاية", value: readField("labTrialSpread")});
+      }
     }
     if (mode === "qualitative") {
       document.querySelectorAll("#qualitativeExperiment [data-observation-label]").forEach(function(node){

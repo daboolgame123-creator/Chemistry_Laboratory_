@@ -237,6 +237,26 @@
                     <div><span>حجم النهاية المرصود</span><strong dir="ltr" id="labObservedEndpoint">—</strong></div>
                     <div><span>تركيز الحمض المقدّر</span><strong dir="ltr" id="labEstimatedConcentration">—</strong></div>
                   </div>
+                  <section aria-labelledby="labTrialHeading">
+                    <h3 id="labTrialHeading">قارن محاولاتك</h3>
+                    <p>أضف القراءة المثبّتة لتبدأ محاولة جديدة من الصفر. اختر المحاولات التي تحتسبها، واكتب سبب الاستبعاد واستنتاجك في ملاحظة الدفتر. لا تُستبعد قراءة تلقائيًا.</p>
+                    <div class="lab-actions">
+                      <button class="stage-tab" id="labAddTrial" type="button" disabled>أضف المحاولة وابدأ التالية</button>
+                      <button class="stage-tab" id="labClearTrials" type="button" disabled>امسح السلسلة الحالية</button>
+                    </div>
+                    <p id="labTrialSetupStatus" role="status"></p>
+                    <table class="lab-readings-table titration-trials" id="labTrialTable" hidden>
+                      <caption>محاولات العينة المجهولة ضمن الإعدادات نفسها</caption>
+                      <thead><tr><th scope="col">محاولة</th><th scope="col">النهاية<br><bdi>mL</bdi></th><th scope="col">التقدير<br><bdi>mol/L</bdi></th><th scope="col">احتسبها</th></tr></thead>
+                      <tbody id="labTrialRows"></tbody>
+                    </table>
+                    <div class="lab-readouts" aria-live="polite">
+                      <div><span>المحاولات المحتسبة</span><strong dir="ltr" id="labTrialCount">0 / 0</strong></div>
+                      <div><span>متوسط التركيز المقدّر</span><strong dir="ltr" id="labTrialMean">—</strong></div>
+                      <div><span>مدى أحجام النهاية (الأعلى − الأدنى)</span><strong dir="ltr" id="labTrialSpread">—</strong></div>
+                    </div>
+                    <p>يظهر المتوسط والمدى بعد احتساب محاولتين على الأقل. تقارب القراءات لا يثبت قرب المتوسط من التركيز الحقيقي. المحاكاة لا تضيف خطأ عشوائيًا؛ سجّل السلسلة من زر الدفتر قبل إعادة تحميل الصفحة.</p>
+                  </section>
                 </article>
                 <div class="lab-readouts" aria-live="polite"><div><span>درجة الحموضة pH</span><strong id="phValue">1.00</strong></div><div><span>حالة المعايرة</span><strong id="titrationState">قبل التكافؤ</strong></div><div><span>لون المزيج</span><strong id="labColorValue">أصفر</strong></div></div>
               </article>

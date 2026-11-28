@@ -268,6 +268,61 @@ const knownAcidConcentration = 0.10;
 const unknownAcidConcentration = 0.0736;
 const unknownSample = $("#labUnknownSample");
 let observedEndpointMl = null;
+const titrationTrials = [];
+const titrationTrialLimit = 8;
+const titrationSetup = [labAcid, labBase, labConcentration, labIndicator, unknownSample];
+
+function estimateTitrationConcentration(volumeMl) {
+  return Number(labConcentration.value) * volumeMl / acidVolumeMl;
+}
+
+function summarizeTitrationTrials() {
+  const selected = titrationTrials.filter(trial => trial.included);
+  const volumes = selected.map(trial => trial.volume);
+  return {
+    count: selected.length,
+    mean: selected.length >= 2 ? selected.reduce((sum, trial) => sum + trial.estimate, 0) / selected.length : null,
+    spread: selected.length >= 2 ? Math.max(...volumes) - Math.min(...volumes) : null
+  };
+}
+
+function renderTitrationTrialSummary() {
+  const {count, mean, spread} = summarizeTitrationTrials();
+  $("#labTrialCount").textContent = count + " / " + titrationTrials.length;
+  $("#labTrialMean").textContent = mean === null ? "—" : mean.toFixed(4) + " mol/L";
+  $("#labTrialSpread").textContent = spread === null ? "—" : spread.toFixed(3) + " mL";
+}
+
+function renderTitrationTrialRows() {
+  const rows = titrationTrials.map(function(trial, index){
+    const row = document.createElement("tr");
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = String(index + 1);
+    row.append(label);
+    [trial.volume.toFixed(3), trial.estimate.toFixed(4)].forEach(function(value){
+      const cell = document.createElement("td");
+      cell.dir = "ltr";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    const choice = document.createElement("td");
+    const include = document.createElement("input");
+    include.type = "checkbox";
+    include.checked = trial.included;
+    include.setAttribute("aria-label", "احتسب المحاولة " + (index + 1));
+    include.addEventListener("change", function(){
+      trial.included = include.checked;
+      renderTitrationTrialSummary();
+    });
+    choice.append(include);
+    row.append(choice);
+    return row;
+  });
+  $("#labTrialRows").replaceChildren(...rows);
+  $("#labTrialTable").hidden = rows.length === 0;
+  renderTitrationTrialSummary();
+}
 
 const labIndicators = {
   blue: {
@@ -334,7 +389,13 @@ function updateLab() {
   $("#labMeasureEndpoint").disabled = !unknown || addedMl <= 0 || labIndicator.value === "none";
   $("#labObservedEndpoint").textContent = observedEndpointMl === null ? "—" : observedEndpointMl.toFixed(3) + " mL";
   $("#labEstimatedConcentration").textContent = observedEndpointMl === null ? "—" :
-    (baseConcentration * observedEndpointMl / acidVolumeMl).toFixed(4) + " mol/L";
+    estimateTitrationConcentration(observedEndpointMl).toFixed(4) + " mol/L";
+  const trialsActive = titrationTrials.length > 0;
+  titrationSetup.forEach(control => {control.disabled = trialsActive;});
+  $("#labAddTrial").disabled = !unknown || observedEndpointMl === null || titrationTrials.length >= titrationTrialLimit;
+  $("#labClearTrials").disabled = !trialsActive;
+  $("#labTrialSetupStatus").textContent = titrationTrials.length >= titrationTrialLimit ? "بلغت السلسلة حدّ 8 محاولات." :
+    trialsActive ? "الإعدادات ثابتة لهذه السلسلة. احفظها في الدفتر قبل مسحها أو تغيير الإعدادات." : "";
   $("#volumeValue").textContent = addedMl.toFixed(3);
   $("#phValue").textContent = pH.toFixed(2);
   $("#titrationState").textContent = unknown ? "استدلّ من القراءات" : readings[state][0];
@@ -368,6 +429,19 @@ $("#labMeasureEndpoint").addEventListener("click", function(){
   observedEndpointMl = volume;
   updateLab();
 });
+$("#labAddTrial").addEventListener("click", function(){
+  if (!unknownSample.checked || observedEndpointMl === null || titrationTrials.length >= titrationTrialLimit) return;
+  titrationTrials.push({volume: observedEndpointMl, estimate: estimateTitrationConcentration(observedEndpointMl), included: true});
+  renderTitrationTrialRows();
+  resetLab();
+  labVolume.focus();
+});
+$("#labClearTrials").addEventListener("click", function(){
+  titrationTrials.length = 0;
+  renderTitrationTrialRows();
+  updateLab();
+  labVolume.focus();
+});
 [labAcid, labBase, labConcentration, unknownSample].forEach(function(control){
   control.addEventListener("change", resetLab);
 });
@@ -382,6 +456,7 @@ labAddButtons.forEach(function(button){
     }
   });
 });
+renderTitrationTrialRows();
 updateLab();
 
 const experimentSelector = $("#labExperiment");

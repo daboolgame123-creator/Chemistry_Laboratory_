@@ -14,6 +14,11 @@ function laboratory() {
     return {
       value, max: '50', textContent: '', disabled: false,
       style: {setProperty() {}}, handlers: {},
+      focus() {},
+      setAttribute() {},
+      children: [],
+      append(child) { this.children.push(child); },
+      replaceChildren(...children) { this.children = children; },
       addEventListener(name, handler) { this.handlers[name] = handler; }
     };
   }
@@ -32,7 +37,7 @@ function laboratory() {
     return button;
   });
   const context = vm.createContext({
-    $: select, $$: () => buttons,
+    $: select, $$: () => buttons, document: {createElement: () => element()},
     window: {matchMedia: () => ({matches: true})}
   });
   vm.runInContext(source.slice(source.indexOf('const labVolume ='),
@@ -174,4 +179,40 @@ test('unknown sample hides theoretical equivalence and derives estimates only fr
   control.handlers.change();
   assert.equal(select('#labUnknownPanel').hidden, true);
   assert.equal(read('#labEquivalence'), 'التكافؤ عند 12.500 mL');
+});
+
+test('titration series enforces capacity and compares only manually selected attempts', () => {
+  const {select, update} = laboratory();
+  const unknown = select('#labUnknownSample');
+  unknown.checked = true;
+  unknown.handlers.change();
+  const read = id => select(id).textContent;
+  const add = select('#labAddTrial').handlers.click;
+  const capture = select('#labMeasureEndpoint').handlers.click;
+  function attempt(volume) {
+    select('#volumeRange').value = String(volume);
+    update(); capture(); add();
+  }
+  add();
+  assert.equal(read('#labTrialCount'), '0 / 0');
+  attempt(18.401); add();
+  assert.equal(read('#labTrialCount'), '1 / 1');
+  assert.equal(read('#labTrialMean'), '—');
+  attempt(18.601); attempt(20);
+  assert.equal(read('#labTrialSpread'), '1.599 mL');
+  const checkbox = select('#labTrialRows').children[2].children[3].children[0];
+  checkbox.checked = false; checkbox.handlers.change();
+  assert.equal(read('#labTrialCount'), '2 / 3');
+  assert.equal(read('#labTrialMean'), '0.0740 mol/L');
+  assert.equal(read('#labTrialSpread'), '0.200 mL');
+  for (let i=0;i<5;i++) attempt(18.5);
+  assert.equal(read('#labTrialCount'), '7 / 8');
+  attempt(19);
+  assert.equal(select('#labTrialRows').children.length, 8);
+  assert.equal(select('#labAddTrial').disabled, true);
+  select('#resetLab').handlers.click();
+  assert.equal(read('#labTrialCount'), '7 / 8');
+  select('#labClearTrials').handlers.click();
+  assert.equal(read('#labTrialCount'), '0 / 0');
+  assert.equal(select('#labConcentration').disabled, false);
 });

@@ -278,17 +278,60 @@ async function exercise(browser, name, settings) {
     await page.locator("#labUnknownSample").uncheck();
     assert.equal(await page.locator("#labUnknownPanel").isHidden(),true);
     assert.match(await text("#labEquivalence"),/12.500 mL/);
+    await page.locator("#labConcentration").selectOption("0.10");
+    await page.locator("#labUnknownSample").check();
+    assert.equal(await page.locator("#labAddTrial").isDisabled(),true);
+    const appendTrial = async volume => {
+      await page.locator("#volumeRange").fill(volume);
+      await act("#labMeasureEndpoint");
+      assert.equal(await page.locator("#labAddTrial").isEnabled(),true);
+      await act("#labAddTrial");
+      assert.equal(await text("#volumeValue"),"0.000");
+      assert.equal(await page.locator("#labAddTrial").isDisabled(),true);
+    };
+    await appendTrial("18.401");
+    assert.equal(await text("#labTrialMean"),"—");
+    for(const selector of ["#labUnknownSample","#labConcentration","#labAcid","#labBase","#labIndicator"]){
+      assert.equal(await page.locator(selector).isDisabled(),true);
+    }
+    await appendTrial("18.601");
+    await appendTrial("20");
+    const choices = page.locator("#labTrialRows input");
+    await choices.nth(2).uncheck();
+    assert.equal(await text("#labTrialCount"),"2 / 3");
+    assert.equal(await text("#labTrialMean"),"0.0740 mol/L");
+    assert.equal(await text("#labTrialSpread"),"0.200 mL");
+    await choices.nth(0).uncheck();
+    assert.equal(await text("#labTrialMean"),"—");
+    await choices.nth(0).check();
+    await select("dilution"); await select("titration");
+    assert.equal(await text("#labTrialCount"),"2 / 3");
+    await fit("titration series");
+    await save("استبعدت المحاولة الثالثة لأن اللون كان أشد");
+    const series = (await stored())[0];
+    const byLabel = Object.fromEntries(series.readings.map(r=>[r.label,r.value]));
+    assert.deepEqual([byLabel["المحاولة 1"],byLabel["المحاولة 2"],byLabel["المحاولة 3"]],
+      ["18.401 mL · 0.0736 mol/L · محتسبة","18.601 mL · 0.0744 mol/L · محتسبة","20.000 mL · 0.0800 mol/L · مستبعدة"]);
+    assert.equal(byLabel["متوسط التركيز المقدّر"],"0.0740 mol/L");
+    assert.equal(byLabel["مدى أحجام النهاية"],"0.200 mL");
+    for(const absent of ["حجم التكافؤ","حجم القاعدة المضاف","درجة الحموضة pH","تركيز الحمض المقدّر"]){
+      assert.equal(Object.hasOwn(byLabel,absent),false);
+    }
+    await act("#labClearTrials");
+    assert.equal(await page.locator("#labTrialTable").isHidden(),true);
+    assert.equal(await page.locator("#labConcentration").isEnabled(),true);
+    await page.locator("#labUnknownSample").uncheck();
     const records = await stored();
-    assert.equal(records.length,19);
+    assert.equal(records.length,20);
     const qualitative = records.find(record => record.experiment === "qualitative");
     assert.equal(qualitative.readings.length,9);
     assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الكالسيوم").value,"ظهر راسب");
     assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الفضة").value,"لم يُختبر");
-    assert.deepEqual(records.slice(experiments.length+1),old);
+    assert.deepEqual(records.slice(experiments.length+2),old);
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),19);
+    assert.equal(await page.locator("#notebookEntries details").count(),20);
     assert.equal(await page.locator("#notebookChartExperiment option[value=qualitative]").count(),0);
     for (const [mode,,,,metric] of experiments.filter(x=>x[4])) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
@@ -299,12 +342,15 @@ async function exercise(browser, name, settings) {
     await page.locator("#notebookChartExperiment").selectOption("titration");
     await page.locator("#notebookChartMetric").selectOption("تركيز الحمض المقدّر");
     assert.equal(await page.locator("#notebookChart li").count(),1);
+    await page.locator("#notebookChartMetric").selectOption("متوسط التركيز المقدّر");
+    assert.equal(await page.locator("#notebookChart li").count(),1);
     await act("#notebookEntries details:first-child summary");
     await act("#notebookEntries details:first-child .notebook-report-button");
-    assert.match(await page.locator("#notebookReportContent").innerText(),/0\.0800 mol\/L/);
+    assert.match(await page.locator("#notebookReportContent").innerText(),/استبعدت المحاولة الثالثة/);
+    assert.match(await page.locator("#notebookReportContent").innerText(),/0\.0740 mol\/L/);
     await close();
-    await act("#notebookEntries details:nth-child(2) summary");
-    await act("#notebookEntries details:nth-child(2) .notebook-report-button");
+    await act("#notebookEntries details:nth-child(3) summary");
+    await act("#notebookEntries details:nth-child(3) .notebook-report-button");
     assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل qualitative/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
@@ -320,7 +366,7 @@ async function exercise(browser, name, settings) {
     await close();
     await fit("notebook");
     assert.deepEqual(errors,[]);
-    console.log(name+": 10 interactions and retained states, unknown titration, 8 baseline records, 19 persisted records, charts, TXT/PDF, no overflow or page errors");
+    console.log(name+": 10 interactions and retained states, unknown titration and trial series, 8 baseline records, 20 persisted records, charts, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }

@@ -277,6 +277,9 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .chrom-spot[hidden] { display: none; }
 .lab-readings-table { width: 100%; border-collapse: collapse; color: #345560; font-size: 12px; }
 .lab-readings-table :is(th, td) { padding: 8px 3px; border-bottom: 1px solid #e4eeec; text-align: center; }
+.titration-trials { table-layout: fixed; margin-block: .5rem; }
+.titration-trials :is(th, td) { overflow-wrap: anywhere; }
+.titration-trials input { inline-size: 1.5rem; block-size: 1.5rem; }
 .qualitative-matrix { table-layout: fixed; }
 .qualitative-matrix .stage-tab { min-block-size: 2.5rem; padding-inline: .5rem; }
 .qualitative-observation { display: block; margin-block-start: .25rem; }
