@@ -425,6 +425,7 @@ function selectLabExperiment(name) {
   $("#titrationExperiment").hidden = !isTitration;
   $("#productExperiment").hidden = !productExperiments[name];
   $("#chromatographyExperiment").hidden = name !== "chromatography";
+  $("#equilibriumExperiment").hidden = name !== "equilibrium";
   stopBubbles();
   updateProductExperiment();
 }
@@ -515,3 +516,57 @@ chromAdvance.addEventListener("click", function(){
 });
 $("#resetChrom").addEventListener("click", resetChromatography);
 renderChromatography();
+
+const equilibriumInitialAmount = 6;
+const equilibriumLimit = 12;
+const forwardConstant = 0.40;
+const reverseConstant = 0.20;
+const equilibriumAddButtons = $$("[data-equilibrium-add]");
+let equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
+
+function renderEquilibrium() {
+  const total = equilibrium.a + equilibrium.b;
+  const forward = forwardConstant * equilibrium.a;
+  const reverse = reverseConstant * equilibrium.b;
+  const difference = forward - reverse;
+  const state = Math.abs(difference) < .005 ? "قريب من الاتزان"
+    : difference > 0 ? "يتكوّن المزيد من B" : "يتكوّن المزيد من A";
+
+  $("#equilibriumTime").textContent = equilibrium.time + " s";
+  $("#equilibriumTotal").textContent = total.toFixed(2) + " mmol";
+  $("#equilibriumState").textContent = state;
+  $("#equilibriumAmountA").textContent = equilibrium.a.toFixed(2) + " mmol";
+  $("#equilibriumAmountB").textContent = equilibrium.b.toFixed(2) + " mmol";
+  $("#equilibriumForward").textContent = forward.toFixed(3) + " mmol/s";
+  $("#equilibriumReverse").textContent = reverse.toFixed(3) + " mmol/s";
+  $("#equilibriumBarA").style.width = equilibrium.a / equilibriumLimit * 100 + "%";
+  $("#equilibriumBarB").style.width = equilibrium.b / equilibriumLimit * 100 + "%";
+  $("#equilibriumFluid").style.setProperty("--blue-share", equilibrium.a / total * 100 + "%");
+  equilibriumAddButtons.forEach(function(button){button.disabled = total >= equilibriumLimit - 1e-9;});
+}
+
+function advanceEquilibrium(seconds) {
+  const total = equilibrium.a + equilibrium.b;
+  const rateSum = forwardConstant + reverseConstant;
+  const equilibriumA = total * reverseConstant / rateSum;
+  // The deviation from the equilibrium amount decays exponentially.
+  equilibrium.a = equilibriumA + (equilibrium.a - equilibriumA) * Math.exp(-rateSum * seconds);
+  equilibrium.b = total - equilibrium.a;
+  equilibrium.time += seconds;
+  renderEquilibrium();
+}
+
+$$("[data-equilibrium-time]").forEach(function(button){
+  button.addEventListener("click", function(){advanceEquilibrium(Number(button.dataset.equilibriumTime));});
+});
+equilibriumAddButtons.forEach(function(button){
+  button.addEventListener("click", function(){
+    equilibrium[button.dataset.equilibriumAdd] += 2;
+    renderEquilibrium();
+  });
+});
+$("#resetEquilibrium").addEventListener("click", function(){
+  equilibrium = {a: equilibriumInitialAmount, b: 0, time: 0};
+  renderEquilibrium();
+});
+renderEquilibrium();
