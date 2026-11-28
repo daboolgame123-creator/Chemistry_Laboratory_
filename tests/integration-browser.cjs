@@ -424,8 +424,8 @@ async function exercise(browser, name, settings) {
     assert.match(await page.locator("#notebookReportContent").innerText(),/استبعدت المحاولة الثالثة/);
     assert.match(await page.locator("#notebookReportContent").innerText(),/0\.0740 mol\/L/);
     await close();
-    await act("#notebookEntries details:nth-child(3) summary");
-    await act("#notebookEntries details:nth-child(3) .notebook-report-button");
+    await act("#notebookEntries details:has-text('قراءة التكامل calorimetry') summary");
+    await act("#notebookEntries details:has-text('قراءة التكامل calorimetry') .notebook-report-button");
     assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل calorimetry/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
