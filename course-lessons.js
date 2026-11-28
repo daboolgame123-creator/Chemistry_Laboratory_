@@ -3,6 +3,10 @@
 
   const referenceBook = "https://openstax.org/books/chemistry-2e/pages/";
 
+  const sensitivityPractice = {view: "lab", experiment: "spectroscopy", activity: "spectral-sensitivity", label: "افتح نشاط حساسية المطياف"};
+  const beerLambert = {title: "IUPAC · قانون بير–لامبرت", url: "https://doi.org/10.1351/goldbook.B00626"};
+  const analyticalSensitivity = {title: "IUPAC · الحساسية التحليلية وميل المعايرة", url: "https://goldbook.iupac.org/terms/view/S05606"};
+
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -15,7 +19,7 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
-          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution"],
+          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation"],
           "الكيمياء اللاعضوية 2": ["ionic-bonding"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
@@ -52,7 +56,7 @@
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
           "المعادلات التفاضلية": ["exponential-decay"],
-          "طرق الفصل": ["planar-chromatography"]
+          "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation"]
         },
         "diyala-chemistry": {
           "الكيمياء التحليلية": ["precipitation-gravimetry", "planar-chromatography"],
@@ -65,17 +69,50 @@
       3: {
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
+          "منهج البحث العلمي": ["spectral-sensitivity-control"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab"]
         }
       },
       4: {
         "baghdad-csw-2025-2026": {
-          "التحليل الآلي 1": ["spectral-calibration"]
+          "التحليل الآلي 1": ["spectral-calibration"],
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis"]
         }
       }
     },
     lessons: {
+      "spectral-sensitivity-foundation": {
+        title: "ملاحظة أثر تخفيف الصبغة على امتصاص الضوء",
+        outcomes: ["ملاحظة اتجاه تغيّر الامتصاصية عندما يصبح المحلول أقل تركيزًا."],
+        explanation: "في المطياف الاستكشافي، ثبّت الطول الموجي وطول المسار ثم انقل مؤشر تركيز الصبغة من 10 إلى 5 µmol/L لمحاكاة حالة التخفيف. قارن قراءتي الامتصاصية. تستطيع فتح المقارنة لعرض المعايير، لكن حساب الميل ليس مطلوبًا لهذه السنة.",
+        diagram: ["تركيز مرجعي", "تركيز أقل مع ثبات إعدادات المطياف", "مقارنة القراءتين"],
+        practice: sensitivityPractice, references: [beerLambert]
+      },
+      "spectral-sensitivity-separation": {
+        title: "الفرق بين فصل مكوّنات الخليط وقياس إشارة عيّنة",
+        outcomes: ["تمييز تغيّر قراءة المطياف عن فصل مادة من العيّنة."],
+        explanation: "في الفصل الورقي تنتقل مكوّنات الخليط إلى مواضع مختلفة. في هذا النشاط لا تُفصل الصبغة عند تغيير الطول الموجي: تُقاس المعايير نفسها بطول جديد. قارن قيم العمودين لصفّ واحد وتحقق أن التركيز بقي نفسه مع تغيّر الامتصاصية.",
+        diagram: ["المعيار نفسه", "قياسان ضوئيان", "تركيز ثابت وإشارتان مختلفتان"],
+        practice: sensitivityPractice,
+        references: [beerLambert, {title: "IUPAC · الفصل الكروماتوغرافي", url: "https://doi.org/10.1351/goldbook.C01075"}]
+      },
+      "spectral-sensitivity-control": {
+        title: "تصميم مقارنة عادلة في المطياف",
+        outcomes: ["تحديد المتغيّر الذي نبدّله والعوامل التي نثبتها عند مقارنة قراءتين."],
+        explanation: "اختر ثلاثة معايير، ثم قارنها عند طولين موجيين. ثبّت مجموعة التراكيز وطول المسار، وصفّر المذيب لكل حالة. أضف معيارًا بعد المقارنة ولاحظ أن النشاط يطلب إعادة القياس بدل الاحتفاظ بمقارنة غير متكافئة.",
+        diagram: ["ثبّت المعايير وطول المسار", "غيّر الطول الموجي وحده", "أعد القياس عند تغيّر مجموعة المعايير"],
+        practice: sensitivityPractice, references: [beerLambert, analyticalSensitivity]
+      },
+      "spectral-sensitivity-analysis": {
+        title: "اختيار الطول الموجي من ميل خط المعايرة",
+        outcomes: ["مقارنة الحساسية التحليلية من خطّي معايرة يستخدمان مجموعة المعايير نفسها."],
+        explanation: "قِس المعايير عند 525 nm ثم أعد قياسها عند طول بديل، وقارن الميلين بوحدة L/µmol. كرّر المقارنة لأكثر من طول. في نموذج الصبغة الواحدة يكون الميل أعلى عند القمة، لكن الميل وحده لا يثبت دقة قياس أو حد كشف أو انتقائية في عيّنة حقيقية.",
+        formula: "m = ΔA / Δc",
+        notation: "A امتصاصية بلا وحدة، وc تركيز بوحدة µmol/L؛ لذلك وحدة الميل L/µmol.",
+        diagram: ["ثلاثة معايير أو أكثر", "خطّان على المحاور نفسها", "قارن الميل واحفظ السلسلة"],
+        practice: sensitivityPractice, references: [beerLambert, analyticalSensitivity]
+      },
       "first-order-kinetics-lab": {
         title: "أثر الحرارة على سرعة التفاعل وزمن النصف",
         outcomes: ["مقارنة الزمن للوصول إلى نصف الكمية في وعاءين تحت إعدادات حرارية مختلفة."],

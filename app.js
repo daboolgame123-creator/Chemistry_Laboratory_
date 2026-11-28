@@ -133,7 +133,9 @@ document.addEventListener("click",function(event){
     showView(view);
     if (target.hasAttribute("data-open-calibration")) {
       $("#spectrumCalibration").open = true;
-      const heading = $("#spectrumCalibrationHeading");
+      const compare = target.hasAttribute("data-open-sensitivity");
+      if (compare) $("#spectrumSensitivity").open = true;
+      const heading = $(compare ? "#spectrumSensitivityHeading" : "#spectrumCalibrationHeading");
       requestAnimationFrame(() => {
         heading.focus({preventScroll:true});
         heading.scrollIntoView({block:"start", behavior:"instant"});
@@ -239,7 +241,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
+  const activityAttribute = lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
+    lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
   const practice = lesson.practice
     ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'"'+experimentAttribute+activityAttribute+'>'+escapeHtml(lesson.practice.label)+'</button>'
     : "";
@@ -1090,14 +1093,38 @@ function estimateSpectralConcentration(fit, absorbance) {
   return Number.isFinite(estimate) && estimate >= fit.min - tolerance && estimate <= fit.max + tolerance
     ? Math.min(fit.max, Math.max(fit.min, estimate)) : null;
 }
+function compareSpectralSensitivity(reference, alternate) {
+  const alternateConcentrations = new Set(alternate.map(({c}) => c));
+  if (reference.length !== alternate.length || !reference.every(({c}) => alternateConcentrations.has(c))) return null;
+  const original = fitSpectralCalibration(reference);
+  const comparison = fitSpectralCalibration(alternate);
+  if (!original || !comparison) return null;
+  const relative = 100 * (comparison.slope / original.slope);
+  return Number.isFinite(relative) && relative > 0 ? {original, comparison, relative} : null;
+}
 // END spectral calibration math
 
 const calibration = (function(){
   const settings = {wavelength: 525, length: 1};
   const choices = new Set(Array.from($("#calibrationStandard").options, option => Number(option.value)));
   const points = new Map();
-  let blank = null, unknown = null, estimate = null;
-  const measure = concentration => Number(spectralAbsorbance(settings.wavelength, concentration, settings.length).toFixed(4));
+  let blank = null, unknown = null, estimate = null, comparison = null;
+  const wavelengthPicker = $("#sensitivityWavelength");
+  const allowedWavelengths = new Set(Array.from(wavelengthPicker.options, option => Number(option.value)));
+  const measure = (concentration, wavelength = settings.wavelength) =>
+    Number(spectralAbsorbance(wavelength, concentration, settings.length).toFixed(4));
+  const standards = () => Array.from(points, ([c, a]) => ({c, a})).sort((a, b) => a.c - b.c);
+  const slopeUnit = "L/µmol";
+  function makeRow(values) {
+    const row = document.createElement("tr");
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.dir = "ltr";
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  }
   const announce = message => { $("#calibrationStatus").textContent = message; };
   const precision = value => value.toFixed(4);
   const formatEquation = ({slope, intercept}) =>
@@ -1137,6 +1164,20 @@ const calibration = (function(){
       ctx.arc(x(c), y(a), 5, 0, 2 * Math.PI);
       ctx.fill();
     }
+    if (comparison) {
+      const {comparison: line, alternate} = comparison;
+      ctx.save();
+      ctx.setLineDash([8, 5]);
+      ctx.strokeStyle = "#98490c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x(line.min), y(line.slope * line.min + line.intercept));
+      ctx.lineTo(x(line.max), y(line.slope * line.max + line.intercept));
+      ctx.stroke();
+      ctx.fillStyle = "#98490c";
+      for (const {c, a} of alternate) ctx.fillRect(x(c) - 4, y(a) - 4, 8, 8);
+      ctx.restore();
+    }
     if (estimate !== null) {
       const px = x(estimate), py = y(unknown);
       ctx.fillStyle = "#923b71";
@@ -1150,25 +1191,33 @@ const calibration = (function(){
   }
 
   function render() {
-    const standards = Array.from(points, ([c, a]) => ({c, a})).sort((a, b) => a.c - b.c);
-    const fit = fitSpectralCalibration(standards);
-    $("#calibrationRows").replaceChildren(...standards.map(({c, a}) => {
-      const row = document.createElement("tr");
-      for (const value of [c, precision(a)]) {
-        const cell = document.createElement("td");
-        cell.dir = "ltr";
-        cell.textContent = value;
-        row.append(cell);
-      }
-      return row;
-    }));
+    const readings = standards();
+    const fit = fitSpectralCalibration(readings);
+    $("#calibrationRows").replaceChildren(...readings.map(({c, a}) => makeRow([c, precision(a)])));
+    $("#measureSensitivity").disabled = !fit;
+    $("#sensitivityResult").hidden = !comparison;
+    const chartKey = $("#sensitivityChartKey");
+    chartKey.hidden = !comparison;
+    chartKey.textContent = comparison ? "الخط المتصل والدوائر: 525 nm. الخط المتقطع والمربعات: " + comparison.wavelength + " nm." : "";
+    if (comparison) {
+      const wavelength = comparison.wavelength + " nm";
+      $("#sensitivityMeasuredWavelength").textContent = wavelength;
+      $("#sensitivityTableWavelength").textContent = wavelength;
+      $("#sensitivityReferenceSlope").textContent = comparison.original.slope.toFixed(5) + " " + slopeUnit;
+      $("#sensitivityAlternateSlope").textContent = comparison.comparison.slope.toFixed(5) + " " + slopeUnit;
+      $("#sensitivityRatio").textContent = comparison.relative.toFixed(1) + "%";
+    }
+    $("#sensitivityRows").replaceChildren(...(comparison ? comparison.alternate.map(({c, a}) =>
+      makeRow([c, precision(points.get(c)), precision(a)])) : []));
+    $("#sensitivityStatus").textContent = comparison ? "اكتملت المقارنة على المعايير نفسها." :
+      fit ? "اختر طولًا موجيًا ثم أعد قياس مجموعة المعايير." : "أكمل ثلاثة معايير أولًا.";
     $("#calibrationBlank").disabled = blank !== null;
     $("#calibrationMeasureStandard").disabled = blank === null;
     $("#calibrationMeasureUnknown").disabled = !fit;
     $("#calibrationEquation").textContent = fit ? formatEquation(fit) : "—";
     $("#calibrationUnknownA").textContent = unknown === null ? "—" : precision(unknown);
     $("#calibrationEstimate").textContent = estimate === null ? "—" : estimate.toFixed(2) + " µmol/L";
-    draw(standards, fit);
+    draw(readings, fit);
     return fit;
   }
 
@@ -1186,7 +1235,7 @@ const calibration = (function(){
       return;
     }
     points.set(c, measure(c) - blank);
-    unknown = estimate = null;
+    unknown = estimate = comparison = null;
     const fit = render();
     announce(fit ? "الملاءمة جاهزة. قِس العيّنة أو أضف معيارًا آخر." : "سُجّل المعيار. تحتاج إلى ثلاث تراكيز مختلفة على الأقل.");
   });
@@ -1198,10 +1247,26 @@ const calibration = (function(){
     render();
     announce(estimate === null ? "قراءة العيّنة خارج مجال المعايير. وسّع المجال ثم أعد قياسها." : "اكتمل تقدير التركيز ضمن مجال المعايير.");
   });
+  wavelengthPicker.addEventListener("change", function(){
+    comparison = null;
+    render();
+  });
+  $("#measureSensitivity").addEventListener("click", function(){
+    const reference = standards();
+    const wavelength = Number(wavelengthPicker.value);
+    if (blank === null || !allowedWavelengths.has(wavelength) || reference.length < 3) return;
+    const alternateBlank = measure(0, wavelength);
+    const alternate = reference.map(({c}) => ({c, a: measure(c, wavelength) - alternateBlank}));
+    const result = compareSpectralSensitivity(reference, alternate);
+    comparison = result ? {...result, wavelength, alternate, alternateBlank} : null;
+    render();
+    if (!result) $("#sensitivityStatus").textContent = "تعذّر بناء خطّي معايرة قابلين للمقارنة.";
+  });
   $("#calibrationReset").addEventListener("click", function(){
     points.clear();
-    blank = unknown = estimate = null;
+    blank = unknown = estimate = comparison = null;
     $("#calibrationStandard").selectedIndex = 0;
+    wavelengthPicker.value = "570";
     render();
     announce("بدأت سلسلة جديدة. صفّر بالمذيب أولًا.");
   });
@@ -1221,7 +1286,15 @@ const calibration = (function(){
         reading("امتصاصية العيّنة U1", $("#calibrationUnknownA").textContent),
         reading("تركيز العيّنة المقدّر", $("#calibrationEstimate").textContent),
         reading("حالة السلسلة", estimate !== null ? "تقدير ضمن مجال المعايير" :
-            unknown !== null ? "خارج مجال المعايير؛ لم يُقدَّر التركيز" : "العيّنة لم تُقَس")
+            unknown !== null ? "خارج مجال المعايير؛ لم يُقدَّر التركيز" : "العيّنة لم تُقَس"),
+        ...(comparison ? [
+          reading("الطول الموجي للمقارنة", comparison.wavelength + " nm"),
+          reading("امتصاصية المذيب عند الطول الثاني", precision(comparison.alternateBlank)),
+          reading("ميل المعايرة الأصلية", comparison.original.slope.toFixed(5) + " " + slopeUnit),
+          reading("ميل المعايرة عند الطول الثاني", comparison.comparison.slope.toFixed(5) + " " + slopeUnit),
+          reading("الميل الثاني نسبةً إلى الميل الأصلي", comparison.relative.toFixed(1) + "%"),
+          ...comparison.alternate.map(({c, a}) => reading("المعيار عند الطول الثاني · " + c + " µmol/L", precision(a)))
+        ] : [])
       ];
     }
   };

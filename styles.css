@@ -440,3 +440,8 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .coordination-figure figcaption { margin-block-start: .5rem; font-size: .875rem; }
 #coordinationExperiment .lab-readouts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); }
 #coordinationChlorideControl[hidden] { display: none; }
+
+
+.spectrum-sensitivity { margin-block: 16px; padding: .75rem; border: 1px solid #c1d0d0; border-radius: 8px; }
+.spectrum-sensitivity .calibration-table { table-layout: fixed; }
+.spectrum-sensitivity .calibration-table th { overflow-wrap: anywhere; }
