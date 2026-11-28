@@ -193,6 +193,7 @@
               <option value="galvanic">الكيمياء الكهربائية · خلية جلفانية</option>
               <option value="spectroscopy">التحليل الطيفي · امتصاص الضوء</option>
               <option value="dilution">تحضير المحاليل · التخفيف بالماء</option>
+              <option value="qualitative">التحليل النوعي · مقارنة الترسيب</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -602,6 +603,38 @@
                   <p class="formula" dir="ltr">c₁V₁ = c₂V₂</p>
                   <p>الحجم <bdi>V₂</bdi> هو الحجم الكلي بعد التخفيف، وليس حجم الماء المضاف. يفترض النموذج امتزاجًا تامًا، وجمع الأحجام، وعدم تفاعل المذاب مع الماء أو فقدانه. تدرّج اللون توضيحي وليس قياسًا طيفيًا.</p>
                   <p><a href="https://openstax.org/books/chemistry-2e/pages/3-3-molarity" target="_blank" rel="noopener noreferrer">التخفيف والتركيز المولي في OpenStax</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="qualitativeExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">التعرّف على الأيونات بالترسيب</h2>
+                <p>اختبر العينة والعينات المرجعية، ثم قارن نمط ظهور الراسب. كل خانة تمثل جزءًا مستقلًا من العينة؛ لا تُضاف الكواشف إلى الوعاء نفسه.</p>
+                <div class="lab-settings">
+                  <label for="qualitativeSample"><span>العينة مجهولة الأيون</span><select id="qualitativeSample">
+                    <option value="a">العينة أ</option><option value="b">العينة ب</option><option value="c">العينة ج</option>
+                  </select></label>
+                </div>
+                <table class="lab-readings-table qualitative-matrix">
+                  <caption>ملاحظات الترسيب بعد اختبار كل خانة</caption>
+                  <thead><tr><th scope="col">العينة</th><th scope="col">كاشف <bdi>Ca²⁺</bdi></th><th scope="col">كاشف <bdi>Ag⁺</bdi></th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">الكلوريد <bdi>Cl⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-chloride-calcium" data-sample="chloride" data-reagent="calcium" aria-label="اختبر الكلوريد مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-chloride-calcium" data-observation-label="الكلوريد مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-chloride-silver" data-sample="chloride" data-reagent="silver" aria-label="اختبر الكلوريد مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-chloride-silver" data-observation-label="الكلوريد مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">الكربونات <bdi>CO₃²⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-carbonate-calcium" data-sample="carbonate" data-reagent="calcium" aria-label="اختبر الكربونات مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-carbonate-calcium" data-observation-label="الكربونات مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-carbonate-silver" data-sample="carbonate" data-reagent="silver" aria-label="اختبر الكربونات مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-carbonate-silver" data-observation-label="الكربونات مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">النترات <bdi>NO₃⁻</bdi></th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-nitrate-calcium" data-sample="nitrate" data-reagent="calcium" aria-label="اختبر النترات مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-nitrate-calcium" data-observation-label="النترات مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-nitrate-silver" data-sample="nitrate" data-reagent="silver" aria-label="اختبر النترات مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-nitrate-silver" data-observation-label="النترات مع كاشف الفضة">لم يُختبر</span></td></tr>
+                    <tr><th scope="row">العينة المجهولة</th><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-unknown-calcium" data-sample="unknown" data-reagent="calcium" aria-label="اختبر العينة المجهولة مع كاشف الكالسيوم">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-unknown-calcium" data-observation-label="العينة المجهولة مع كاشف الكالسيوم">لم يُختبر</span></td><td><button class="stage-tab" type="button" data-qualitative-well="qualitative-unknown-silver" data-sample="unknown" data-reagent="silver" aria-label="اختبر العينة المجهولة مع كاشف الفضة">اختبر</button><span class="qualitative-observation" role="status" id="qualitative-unknown-silver" data-observation-label="العينة المجهولة مع كاشف الفضة">لم يُختبر</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="lab-actions"><button class="stage-tab" type="button" id="resetQualitative">امسح الملاحظات</button></div>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>كيف تفسّر النمط؟</h2>
+                  <p>قارن نتيجتَي العينة بنتيجتَي كل مرجع، واكتب استدلالك في دفتر المختبر. غياب الراسب لا يثبت وحده هوية الأيون، وظهور راسب واحد لا يكفي دائمًا للتمييز.</p>
+                  <p>نموذج نوعي مثالي: يفترض أيونًا مرشحًا واحدًا من القائمة، دون تداخلات، وتُختار شروط افتراضية تسمح بظهور الأملاح قليلة الذوبان. لا يحسب التركيز أو كمية الراسب، ولا يقدّم وصفة مختبرية حقيقية.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/4-2-classifying-chemical-reactions" target="_blank" rel="noopener noreferrer">مرجع قواعد الذوبانية في OpenStax</a></p>
                 </article>
               </aside>
             </div>

@@ -13,7 +13,7 @@
           "السلامة الكيميائية": ["chemical-safety"]
         },
         "baghdad-csw-2025-2026": {
-          "الكيمياء التحليلية النوعية": ["qualitative-analysis"],
+          "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
           "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution"],
           "الكيمياء اللاعضوية 2": ["ionic-bonding"],
@@ -296,6 +296,14 @@
         notation: "كل حد يساوي عدد الأيونات مضروبًا في رقم شحنتها بوحدات الشحنة الأولية.",
         diagram: ["شحنات الأيونات", "موازنة مجموع الشحنات", "أبسط نسبة عددية صحيحة"],
         references: [{ title: "OpenStax Chemistry 2e · الروابط الأيونية (7.1)", url: referenceBook + "7-1-ionic-bonding" }]
+      },
+      "ion-precipitation-comparison": {
+        title: "الاستدلال من نمط الترسيب",
+        outcomes: ["مقارنة العينة المجهولة بمراجع معروفة باستخدام أكثر من كاشف."],
+        explanation: "قد تعطي أيونات مختلفة الملاحظة نفسها مع كاشف واحد. مقارنة نمط الملاحظات على أجزاء منفصلة تُضيّق الاحتمالات، ولا تثبت الهوية خارج المرشحات وشروط النموذج.",
+        diagram: ["عينات مرجعية", "نتائج كاشفين على أجزاء مستقلة", "مقارنة النمط وتوثيق الاستدلال"],
+        practice: { view: "lab", experiment: "qualitative", label: "افتح تجربة مقارنة ترسيب الأيونات" },
+        references: [{ title: "OpenStax Chemistry 2e · تفاعلات الترسيب (4.2)", url: referenceBook + "4-2-classifying-chemical-reactions" }]
       },
       "qualitative-analysis": {
         title: "التحليل النوعي وتكوّن الراسب",

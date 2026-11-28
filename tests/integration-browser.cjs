@@ -24,7 +24,8 @@ const experiments = [
   ["kinetics", "kinetics", "[data-kinetics-time='5']", "#kineticsTime", "المستهلك في الأول"],
   ["galvanic", "galvanic", "#cellBridge", "#cellVoltage", "جهد الخلية القياسي"],
   ["spectroscopy", "spectroscopy", "#spectrumBlank", "#spectrumAbsorbance", "نسبة الضوء الممتص"],
-  ["dilution", "dilution", "[data-dilution-water='25']", "#dilutionConcentration", "التركيز بعد التخفيف"]
+  ["dilution", "dilution", "[data-dilution-water='25']", "#dilutionConcentration", "التركيز بعد التخفيف"],
+  ["qualitative", "qualitative", "[data-qualitative-well='qualitative-unknown-calcium']", "#qualitative-unknown-calcium", null]
 ];
 const variants = [
   ["desktop", {viewport:{width:1280,height:900}}],
@@ -60,7 +61,7 @@ async function exercise(browser, name, settings) {
       assert.ok(sizes[1] <= sizes[0]+1, label+" horizontal overflow: "+sizes);
     };
     await page.goto(origin);
-    for (const [mode,,action] of experiments.filter(([mode]) => mode !== "dilution")) {
+    for (const [mode,,action] of experiments.filter(([mode]) => !["dilution","qualitative"].includes(mode))) {
       await select(mode);
       await act(mode === "titration" ? "[data-add-volume='1']" : action);
       await save("سجل الإصدار السابق "+mode);
@@ -195,6 +196,34 @@ async function exercise(browser, name, settings) {
     await act("#resetDilution");
     await fit("dilution");
     assert.deepEqual(await stored(),old);
+    if (name === "mobile") await act("#menuToggle");
+    await act('.nav-link[data-view-target="courses"]');
+    await act("#courseMap .course-link[data-course-group='0'][data-course-index='0']");
+    await act('#courseLessons [data-lab-experiment="qualitative"]');
+    assert.equal(await page.locator("#labExperiment").inputValue(),"qualitative");
+    const well = (sample, reagent) => "qualitative-"+sample+"-"+reagent;
+    const assay = (sample, reagent) => act("[data-qualitative-well='"+well(sample,reagent)+"']");
+    const result = (sample, reagent) => text("#"+well(sample,reagent));
+    assert.equal(await result("unknown","calcium"),"لم يُختبر");
+    await assay("unknown","calcium");
+    assert.equal(await result("unknown","calcium"),"ظهر راسب");
+    await assay("chloride","calcium");
+    assert.equal(await result("chloride","calcium"),"لم يظهر راسب");
+    await assay("chloride","silver");
+    assert.equal(await result("chloride","silver"),"ظهر راسب");
+    await page.locator("#qualitativeSample").selectOption("b");
+    assert.equal(await result("unknown","calcium"),"لم يُختبر");
+    assert.equal(await result("chloride","silver"),"ظهر راسب");
+    await assay("unknown","silver");
+    assert.equal(await result("unknown","silver"),"لم يظهر راسب");
+    await page.locator("#qualitativeSample").selectOption("c");
+    await assay("unknown","silver");
+    assert.equal(await result("unknown","silver"),"ظهر راسب");
+    await page.locator("#qualitativeSample").selectOption("a");
+    await act("#resetQualitative");
+    assert.equal(await result("chloride","silver"),"لم يُختبر");
+    await fit("qualitative matrix");
+    assert.deepEqual(await stored(),old);
     const changed = new Map();
     for (const [mode,panel,action,readout] of experiments) {
       await select(mode);
@@ -250,13 +279,18 @@ async function exercise(browser, name, settings) {
     assert.equal(await page.locator("#labUnknownPanel").isHidden(),true);
     assert.match(await text("#labEquivalence"),/12.500 mL/);
     const records = await stored();
-    assert.equal(records.length,18);
+    assert.equal(records.length,19);
+    const qualitative = records.find(record => record.experiment === "qualitative");
+    assert.equal(qualitative.readings.length,9);
+    assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الكالسيوم").value,"ظهر راسب");
+    assert.equal(qualitative.readings.find(r=>r.label==="العينة المجهولة مع كاشف الفضة").value,"لم يُختبر");
     assert.deepEqual(records.slice(experiments.length+1),old);
     assert.deepEqual(new Set(records.map(r=>r.experiment)),new Set(experiments.map(e=>e[0])));
     await page.reload();
     assert.deepEqual(await stored(),records);
-    assert.equal(await page.locator("#notebookEntries details").count(),18);
-    for (const [mode,,,,metric] of experiments) {
+    assert.equal(await page.locator("#notebookEntries details").count(),19);
+    assert.equal(await page.locator("#notebookChartExperiment option[value=qualitative]").count(),0);
+    for (const [mode,,,,metric] of experiments.filter(x=>x[4])) {
       await page.locator("#notebookChartExperiment").selectOption(mode);
       await page.locator("#notebookChartMetric").selectOption(metric);
       assert.equal(await page.locator("#notebookChart li").count(),mode==="titration" ? 3 : mode==="chromatography" ? 2 : 1,mode+" chart");
@@ -271,12 +305,12 @@ async function exercise(browser, name, settings) {
     await close();
     await act("#notebookEntries details:nth-child(2) summary");
     await act("#notebookEntries details:nth-child(2) .notebook-report-button");
-    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل dilution/);
+    assert.match(await page.locator("#notebookReportContent").innerText(), /قراءة التكامل qualitative/);
     const [download] = await Promise.all([page.waitForEvent("download"),act("#downloadNotebookReport")]);
     assert.match(download.suggestedFilename(), /^chemistry-lab-report-\d{4}-\d{2}-\d{2}\.txt$/);
     const bytes = readFileSync(await download.path());
     assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
-    assert.match(bytes.toString("utf8"), /قراءة التكامل dilution/);
+    assert.match(bytes.toString("utf8"), /قراءة التكامل qualitative/);
     await page.emulateMedia({media:"print"});
     assert.equal(await page.locator(".notebook-report-sheet").isVisible(),true);
     assert.equal(await page.locator(".notebook-report-actions").isVisible(),false);
@@ -286,7 +320,7 @@ async function exercise(browser, name, settings) {
     await close();
     await fit("notebook");
     assert.deepEqual(errors,[]);
-    console.log(name+": 9 interactions and retained states, unknown titration, 8 baseline records, 18 persisted records, charts, TXT/PDF, no overflow or page errors");
+    console.log(name+": 10 interactions and retained states, unknown titration, 8 baseline records, 19 persisted records, charts, TXT/PDF, no overflow or page errors");
   } finally {
     await context.close();
   }
