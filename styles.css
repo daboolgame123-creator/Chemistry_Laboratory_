@@ -582,3 +582,13 @@ body.warm-mode .sidebar { background: #392f2b; } body.warm-mode .hero-panel, bod
 .voltmeter-bench svg { display: block; inline-size: min(100%, 325px); background: #edf6f5; border: 1px solid #c7ddda; border-radius: 10px; margin-block: .7rem; font: 14px system-ui,sans-serif; }
 .voltmeter-bench .voltmeter-table { inline-size: 100%; max-inline-size: 580px; }
 .voltmeter-measuring :is(#cellVoltage,.cell-comparison,.default-meter-note) { display: none; }
+
+.kinetics-sampling { margin-block-start: 1rem; min-width: 0; }
+.kinetics-sampling summary { font-weight: 700; cursor: pointer; }
+.kinetics-sampling-active .kinetics-theory { display: none; }
+.kinetics-sampling-table { inline-size: 100%; max-inline-size: 570px; }
+.kinetics-sampling figure { margin: .75rem 0; }
+.kinetics-sampling svg { display: block; inline-size: min(100%, 430px); background: #eff6f5; border-radius: 9px; margin-block-end: .45rem; }
+.kinetics-sampling figcaption { font-size: .875rem; }
+
+#kineticsFitPlot { direction: ltr; }

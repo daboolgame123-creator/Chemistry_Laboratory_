@@ -20,6 +20,8 @@
   const opticsPractice={view:"lab",experiment:"spectroscopy",activity:"optics-bench",label:"افتح تشغيل المطياف"};
   const meterPractice={view:"lab",experiment:"galvanic",activity:"meter-bench",label:"افتح توصيل طرفَي الفولتميتر"};
   const meterReference={title:"OpenStax · جهود الأقطاب والخلايا",url:referenceBook+"17-3-electrode-and-cell-potentials"};
+  const kineticPractice={view:"lab",experiment:"kinetics",activity:"kinetics-sampling",label:"افتح قياس الحركية عبر الزمن"};
+  const kineticReference={title:"OpenStax · قوانين السرعة المتكاملة",url:referenceBook+"12-4-integrated-rate-laws"};
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -36,7 +38,7 @@
           "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation", "paper-measure-start", "meter-bench-start"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
-          "الرياضيات 1": ["linear-functions"],
+          "الرياضيات 1": ["linear-functions", "kinetics-sampling-start"],
           "علم الخلية": ["cell-structures"],
           "حاسوب 1": ["spreadsheet-average"],
           "علم الأرض 1": ["mineral-hardness"],
@@ -68,7 +70,7 @@
           "التحليل الوزني": ["precipitation-gravimetry", "burette-observe-measurements"],
           "الديناميكا الحرارية 1": ["heat-capacity", "meter-bench-electrodes"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
-          "المعادلات التفاضلية": ["exponential-decay"],
+          "المعادلات التفاضلية": ["exponential-decay", "kinetics-sampling-log"],
           "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation", "paper-measure-ratio", "optics-bench-reading"]
         },
         "diyala-chemistry": {
@@ -81,7 +83,7 @@
       },
       3: {
         "baghdad-csw-2025-2026": {
-          "الكيمياء الحركية": ["first-order-kinetics-lab"],
+          "الكيمياء الحركية": ["first-order-kinetics-lab", "kinetics-sampling-temperature"],
           "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition", "paper-measure-repeat", "optics-bench-control"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab", "meter-bench-reverse"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
@@ -90,11 +92,37 @@
       4: {
         "baghdad-csw-2025-2026": {
           "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint", "optics-bench-quantitative"],
-          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation", "meter-bench-controls"]
+          "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation", "meter-bench-controls", "kinetics-sampling-interpretation"]
         }
       }
     },
     lessons: {
+      "kinetics-sampling-start": {
+        title:"قراءة الزمن والمتبقي من جدول القياسات",
+        outcomes:["مقارنة ثلاث ملاحظات مرتبطة بالزمن من محاكاة واحدة."],
+        explanation:"ثبّت القراءة الأولى ثم قدّم الزمن واختر لحظتين إضافيتين. قارن المتبقي بين أزمنة مختلفة. الرقم الأول في كل صف هو زمن القياس وليست الكمية.",
+        diagram:["زمن البداية","قياسان لاحقان","رتّب القراءات"],practice:kineticPractice,references:[kineticReference]
+      },
+      "kinetics-sampling-log": {
+        title:"تحويل التناقص الأُسّي إلى خط",
+        outcomes:["تفسير ميل لوغاريتم كسر المتبقي في نموذج الرتبة الأولى."],
+        explanation:"اللوغاريتم الطبيعي لكسر المتبقي يجعل هذا النموذج خطيًا مع الزمن. اختر أزمنة مختلفة ولا تدخل النسبة المئوية بوصفها كسرًا عند الحساب.",
+        formula:"ln(f) = −kt",
+        notation:"f كسر المتبقي وt بالثواني؛ k بوحدة s⁻¹.",
+        diagram:["المتبقي ككسر","اللوغاريتم الطبيعي","ميل البيانات"],practice:kineticPractice,references:[kineticReference]
+      },
+      "kinetics-sampling-temperature": {
+        title:"قياس ثابت السرعة عند درجتي حرارة ثابتتين",
+        outcomes:["تقدير ثابت السرعة للوعاءين من نقاط يسجلها الطالب عند أزمنة متزامنة."],
+        explanation:"غيّر الحرارة بين التجارب لا أثناء السلسلة. ثبّت ثلاث قراءات أو أكثر عند أزمنة تختارها وقارن ثابتي السرعة المقدّرين. أعد المحاولة عند درجتين متماثلتين للتحقق من اتفاق النموذج.",
+        diagram:["حرارة ثابتة لكل وعاء","قياسات متزامنة","مقارنة الميلين"],practice:kineticPractice,references:[kineticReference]
+      },
+      "kinetics-sampling-interpretation": {
+        title:"فصل نقاط القياس عن نتائج الملاءمة",
+        outcomes:["توثيق الشروط والقراءات والميل دون اعتبار الملاءمة إثباتًا للرتبة."],
+        explanation:"سجّل مجموعة قصيرة واحفظها، ثم قارن نتيجة الملاءمة مع مجموعة تختار لها أزمنة أوسع. هذه قراءات محاكية مقرّبة من نموذج معلن، فلا تستخدم الخط وحده لتأكيد الرتبة أو دقة جهاز.",
+        diagram:["اختيار الأزمنة","حفظ النقاط والميل","تفسير محدود"],practice:kineticPractice,references:[kineticReference]
+      },
       "meter-bench-start": {
         title:"تمييز القطبين وطرفَي جهاز القياس",
         outcomes:["التعرف على طرفَي الفولتميتر وقراءة فرق الجهد بين قطبين."],
