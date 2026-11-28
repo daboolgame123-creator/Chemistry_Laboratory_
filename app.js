@@ -131,6 +131,14 @@ document.addEventListener("click",function(event){
     if (view === "courses") renderCourseMap();
     if (target.dataset.labExperiment) selectLabExperiment(target.dataset.labExperiment);
     showView(view);
+    if (target.hasAttribute("data-open-chrom-polarity")) {
+      $("#chromPolarity").open = true;
+      requestAnimationFrame(() => {
+        const heading = $("#chromPolarityHeading");
+        heading.focus({preventScroll:true});
+        heading.scrollIntoView({block:"start", behavior:"instant"});
+      });
+    }
     if (target.hasAttribute("data-open-calibration")) {
       $("#spectrumCalibration").open = true;
       const compare = target.hasAttribute("data-open-sensitivity");
@@ -241,7 +249,8 @@ function lessonMarkup(lesson) {
   const experimentAttribute = lesson.practice?.experiment
     ? ' data-lab-experiment="'+escapeHtml(lesson.practice.experiment)+'"'
     : "";
-  const activityAttribute = lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
+  const activityAttribute = lesson.practice?.activity === "chrom-polarity" ? " data-open-chrom-polarity" :
+    lesson.practice?.activity === "spectral-sensitivity" ? " data-open-calibration data-open-sensitivity" :
     lesson.practice?.activity === "spectral-calibration" ? " data-open-calibration" : "";
   const practice = lesson.practice
     ? '<button type="button" class="stage-tab" data-view-target="'+escapeHtml(lesson.practice.view)+'"'+experimentAttribute+activityAttribute+'>'+escapeHtml(lesson.practice.label)+'</button>'
@@ -704,6 +713,134 @@ chromAdvance.addEventListener("click", function(){
 });
 $("#resetChrom").addEventListener("click", resetChromatography);
 renderChromatography();
+
+// BEGIN chrom polarity math
+function chromPairComparison(reference, alternative, pair) {
+  const [first, second] = pair;
+  if (!Number.isInteger(first) || !Number.isInteger(second) || first >= second || first < 0 ||
+      !reference || !alternative || reference.length !== alternative.length || second >= reference.length) return null;
+  const difference = values => {
+    const [a,b] = [values[first],values[second]];
+    if (![a,b].every(v => Number.isInteger(v) && v >= 0 && v < 100)) return NaN;
+    return b - a;
+  };
+  const signedA = difference(reference), signedB = difference(alternative);
+  if (!Number.isFinite(signedA) || !Number.isFinite(signedB)) return null;
+  const gapA = Math.abs(signedA), gapB = Math.abs(signedB);
+  return {gapA,gapB,orderReversed:signedA*signedB<0,larger:gapA===gapB ? "=" : gapA>gapB ? "a" : "b"};
+}
+// END chrom polarity math
+
+const chromPolarity = (function(){
+  const pairPicker = $("#chromComparePair");
+  const save = $("#recordChromPhase");
+  const clear = $("#clearChromPhases");
+  const labels = {a:"الطور أ",b:"الطور ب"};
+  let snapshots = {}, matchedFront = null;
+  const rf = n => (n/100).toFixed(2);
+  const frontLabel = n => (n/10).toFixed(1) + " cm";
+  const dyeList = () => chromDyes.slice(0,chromSample.value==="duo" ? 2 : 3);
+
+  function resetPairs() {
+    const dyes = dyeList();
+    const options = [];
+    for (let i=0;i<dyes.length;i++) for (let j=i+1;j<dyes.length;j++) {
+      options.push(new Option(dyes[i].label+" / "+dyes[j].label,i+","+j));
+    }
+    pairPicker.replaceChildren(...options);
+  }
+  function currentPair() {
+    return pairPicker.value.split(",").map(Number);
+  }
+  function comparison() {
+    return chromPairComparison(snapshots.a,snapshots.b,currentPair());
+  }
+  function outcome(result) {
+    if (!result) return "";
+    const gap = result.larger==="=" ? "فرق عامل الإعاقة متساوٍ لهذا الزوج." :
+      "أكبر فرق بين مركزي البقعتين لهذا الزوج في "+labels[result.larger]+".";
+    return gap + (result.orderReversed ? " انعكس ترتيب البقعتين بين الطورين." : "");
+  }
+  function state() {
+    const front = Math.round(Number(chromDistance.value)*10);
+    if (!Object.hasOwn(labels,chromSolvent.value) || !Number.isFinite(front)) return "اختر إعدادًا صالحًا للمقارنة.";
+    if (snapshots.a && snapshots.b) return "اكتملت المقارنة. غيّر زوج البقع أو امسح المقارنة.";
+    if (snapshots[chromSolvent.value]) return "ثُبّت هذا الطور. اختر الطور الآخر من أعلى التجربة.";
+    if (front===0) return "حرّك الجبهة أولًا؛ عامل الإعاقة غير معرّف عند الصفر.";
+    if (matchedFront!==null && front!==matchedFront) return "اجعل مسافة الجبهة مساوية للمقارنة: "+frontLabel(matchedFront)+".";
+    return null;
+  }
+  function sync() {
+    const message = state();
+    save.disabled = message!==null;
+    clear.disabled = matchedFront===null;
+    const status = $("#chromPolarityStatus");
+    const text = message || "القراءة جاهزة للتثبيت.";
+    if (status.textContent!==text) status.textContent = text;
+  }
+  function render() {
+    sync();
+    $("#chromCompareFront").textContent = matchedFront === null ? "—" : frontLabel(matchedFront);
+    $("#chromCompareRows").replaceChildren(...dyeList().map((dye,i)=>{
+      const row = document.createElement("tr");
+      const label = document.createElement("th");
+      label.scope = "row";
+      label.textContent = dye.label;
+      row.append(label);
+      for (const phase of ["a","b"]) {
+        const cell = document.createElement("td");
+        cell.textContent = snapshots[phase] ? rf(snapshots[phase][i]) : "—";
+        cell.dir = "ltr";
+        row.append(cell);
+      }
+      return row;
+    }));
+    const result = comparison();
+    $("#chromGapA").textContent = result ? rf(result.gapA) : "—";
+    $("#chromGapB").textContent = result ? rf(result.gapB) : "—";
+    $("#chromCompareOutcome").textContent = outcome(result);
+  }
+  function reset() {
+    snapshots = {};
+    matchedFront = null;
+    render();
+  }
+  save.addEventListener("click", ()=>{
+    if (state()!==null) return;
+    matchedFront = Math.round(Number(chromDistance.value)*10);
+    const phase = chromSolvent.value;
+    snapshots[phase] = dyeList().map(dye=>Math.round(dye[phase]*100));
+    render();
+  });
+  clear.addEventListener("click",reset);
+  chromSample.addEventListener("change",()=>{resetPairs();reset();});
+  chromSolvent.addEventListener("change",sync);
+  chromDistance.addEventListener("input",sync);
+  chromAdvance.addEventListener("click",sync);
+  $("#resetChrom").addEventListener("click",sync);
+  pairPicker.addEventListener("change",render);
+  resetPairs();
+  render();
+  return {
+    notebookReadings() {
+      const result = comparison();
+      if (!result || !$("#chromPolarity").open) return [];
+      const reading = (label,value) => ({label,value});
+      const dyes = dyeList();
+      const [a,b] = currentPair();
+      return [
+        reading("جبهة مقارنة الفصل",frontLabel(matchedFront)),
+        ...dyes.map((dye,i)=>reading("عامل الإعاقة في الطورين · "+dye.label,
+          labels.a+" "+rf(snapshots.a[i])+" · "+labels.b+" "+rf(snapshots.b[i]))),
+        reading("زوج المقارنة",dyes[a].label+" / "+dyes[b].label),
+        reading("فرق عامل الإعاقة في الطور أ",rf(result.gapA)),
+        reading("فرق عامل الإعاقة في الطور ب",rf(result.gapB)),
+        reading("ملاحظة المقارنة",outcome(result))
+      ];
+    }
+  };
+})();
+
 
 const equilibriumInitialAmount = 6;
 const equilibriumLimit = 12;

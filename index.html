@@ -361,6 +361,31 @@
                 </article>
               </aside>
             </div>
+            <details id="chromPolarity" class="lab-workspace chrom-polarity">
+              <summary id="chromPolarityHeading">كيف تؤثر البنية وتفاعلات الطورين في الفصل؟</summary>
+              <p>تخيّل جزيئين على هيكل كربوني متماثل: في أحدهما مجموعة <bdi>–OH</bdi>، وفي الآخر مجموعة <bdi>–CH₃</bdi>. يمكن للأولى تكوين روابط هيدروجينية لا تكوّنها مجموعة الميثيل نفسها. لكن الحركة تعتمد على تفاعل الجزيء مع <strong>الطورين معًا</strong>. هذا مثال بنيوي مستقل: لا نعرف بنية الأصباغ الافتراضية، ولا يدل لونها أو ترتيبها على قطبيتها.</p>
+              <p>اختر خليطًا، وحرّك الجبهة ثم ثبّت القراءة. بدّل الطور المتحرك في التجربة أعلاه، وأعد تحريك الجبهة إلى <strong>المسافة نفسها</strong> ثم ثبّت القراءة الثانية. تغيير الخليط يبدأ مقارنة جديدة.</p>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="recordChromPhase" disabled>ثبّت قراءة الطور الحالي</button>
+                <button type="button" class="stage-tab" id="clearChromPhases" disabled>امسح المقارنة</button>
+              </div>
+              <p id="chromPolarityStatus" role="status"></p>
+              <p>جبهة المقارنة: <bdi id="chromCompareFront">—</bdi></p>
+              <table class="lab-readings-table chrom-polarity-table">
+                <caption>مُقارنة عامل الإعاقة <bdi>R<sub>F</sub></bdi></caption>
+                <thead><tr><th scope="col">البقعة</th><th scope="col">الطور أ</th><th scope="col">الطور ب</th></tr></thead>
+                <tbody id="chromCompareRows"></tbody>
+              </table>
+              <div class="lab-settings">
+                <label for="chromComparePair"><span>زوج البقع المراد مقارنته</span><select id="chromComparePair"></select></label>
+              </div>
+              <div class="lab-readouts">
+                <div><span>فرق <bdi>R<sub>F</sub></bdi> في الطور أ</span><strong id="chromGapA" dir="ltr">—</strong></div>
+                <div><span>فرق <bdi>R<sub>F</sub></bdi> في الطور ب</span><strong id="chromGapB" dir="ltr">—</strong></div>
+              </div>
+              <p id="chromCompareOutcome" aria-live="polite"></p>
+              <p>نقارن تباعد مركزي بقعتين لا جودة الفصل الكاملة. عرض البقعة غير محسوب؛ والطوران افتراضيان، ولا يُستخدم النموذج لاختيار مذيب فعلي. عند اكتمال القياسين، احفظ المقارنة من الدفتر وهذا القسم مفتوح.</p>
+            </details>
           </div>
           <div id="equilibriumExperiment" hidden>
             <div class="lab-layout">

@@ -368,12 +368,14 @@
     try {
       const mode = experiment.value;
       const calibrationReadings = mode === "spectroscopy" ? calibration.notebookReadings() : null;
+      const readings = calibrationReadings || captureReadings(mode);
+      if (mode === "chromatography") readings.push(...chromPolarity.notebookReadings());
       const record = {
         experiment: mode,
         title: calibrationReadings ? "معايرة المطياف وقياس عيّنة مجهولة" : experiment.selectedOptions[0].textContent.trim(),
         recordedAt: new Date().toISOString(),
         note: note.value.trim(),
-        readings: calibrationReadings || captureReadings(mode)
+        readings
       };
       const save = function(){
         const saved = readEntries();
