@@ -59,7 +59,8 @@
     spectroscopy: [
       ["الطول الموجي", "spectrumWavelengthValue"], ["تركيز الصبغة", "spectrumConcentrationValue"],
       ["طول المسار", "spectrumLength"], ["الامتصاصية", "spectrumAbsorbance"],
-      ["النفاذية", "spectrumTransmittance"]
+      ["النفاذية", "spectrumTransmittance"], ["نسبة الضوء الممتص", "spectrumAbsorbed"],
+      ["معامل الامتصاص المولي", "spectrumCoefficient"]
     ]
   };
 
@@ -74,7 +75,8 @@
     equilibrium: [["equilibriumAmountA", "mmol"], ["equilibriumAmountB", "mmol"], ["equilibriumForward", "mmol/s"], ["equilibriumReverse", "mmol/s"]],
     kinetics: [["kineticsRemainingA", "%"], ["kineticsRemainingB", "%"], ["kineticsRateA", "s⁻¹"], ["kineticsRateB", "s⁻¹"]],
     galvanic: [["cellVoltage", "V"]],
-    spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"]]
+    spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],
+      ["spectrumAbsorbed", "%"], ["spectrumCoefficient", "L·mol⁻¹·cm⁻¹"]]
   };
 
   function readField(id) {

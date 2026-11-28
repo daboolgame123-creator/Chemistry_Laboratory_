@@ -703,10 +703,24 @@ const spectralWidth = 30;
 const spectrumPeakCoefficient = 50000;
 const wavelengthColors = [[400, 275], [450, 225], [490, 190], [525, 130], [575, 55], [600, 28], [700, 0]];
 
-function spectralAbsorbance(wavelength, concentration, length) {
+function spectralCoefficient(wavelength) {
   const offset = (wavelength - spectrumPeak) / spectralWidth;
-  const coefficient = spectrumPeakCoefficient * Math.exp(-0.5 * offset * offset);
-  return coefficient * concentration / 1e6 * length;
+  return spectrumPeakCoefficient * Math.exp(-0.5 * offset * offset);
+}
+
+function spectralAbsorbance(wavelength, concentration, length) {
+  return spectralCoefficient(wavelength) * concentration / 1e6 * length;
+}
+
+// Retain nonzero readings in the far tails without scientific notation,
+// which also keeps the existing notebook's numeric chart parser compatible.
+function formatSpectralReading(value, digits, extraDigits, upperBound) {
+  const ordinary = value.toFixed(digits);
+  if ((value > 0 && Number(ordinary) === 0) ||
+      (upperBound !== undefined && value < upperBound && Number(ordinary) === upperBound)) {
+    return value.toFixed(extraDigits);
+  }
+  return ordinary;
 }
 
 function drawSpectrum(wavelength, concentration, length) {
@@ -733,7 +747,7 @@ function drawSpectrum(wavelength, concentration, length) {
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(x(400), y(spectralAbsorbance(400, concentration, length)));
-  for (let nm = 402; nm <= 700; nm += 2) {
+  for (let nm = 401; nm <= 700; nm += 1) {
     ctx.lineTo(x(nm), y(spectralAbsorbance(nm, concentration, length)));
   }
   ctx.stroke();
@@ -747,8 +761,10 @@ function renderSpectroscopy() {
   const wavelength = Number(spectrumWavelength.value);
   const concentration = Number(spectrumConcentration.value);
   const length = Number(spectrumLength.value);
+  const coefficient = spectralCoefficient(wavelength);
   const absorbance = spectralAbsorbance(wavelength, concentration, length);
   const transmittance = Math.pow(10, -absorbance);
+  const absorbed = -Math.expm1(-Math.LN10 * absorbance) || 0;
   const nextColor = wavelengthColors.findIndex(function(stop){return wavelength <= stop[0];});
   const [highWavelength, highHue] = wavelengthColors[nextColor];
   const [lowWavelength, lowHue] = wavelengthColors[Math.max(0, nextColor - 1)];
@@ -757,12 +773,16 @@ function renderSpectroscopy() {
 
   $("#spectrumWavelengthValue").textContent = wavelength + " nm";
   $("#spectrumConcentrationValue").textContent = concentration + " µmol/L";
-  $("#spectrumAbsorbance").textContent = absorbance.toFixed(3);
-  $("#spectrumTransmittance").textContent = (transmittance * 100).toFixed(1) + "%";
+  $("#spectrumAbsorbance").textContent = formatSpectralReading(absorbance, 4, 10);
+  $("#spectrumTransmittance").textContent = formatSpectralReading(transmittance * 100, 4, 8, 100) + "%";
+  $("#spectrumAbsorbed").textContent = formatSpectralReading(absorbed * 100, 4, 8, 100) + "%";
+  $("#spectrumCoefficient").textContent = formatSpectralReading(coefficient, 2, 6) + " L·mol⁻¹·cm⁻¹";
   const path = $("#spectrumPath");
   path.style.setProperty("--beam-color", "hsl(" + hue + " 90% 67%)");
   path.style.setProperty("--beam-output", transmittance);
   path.style.setProperty("--sample-tint", concentration / 25);
+  path.style.setProperty("--sample-width", (30 + length * 20) + "px");
+  $("#spectrumPathLabel").style.setProperty("--sample-width", (30 + length * 20) + "px");
   drawSpectrum(wavelength, concentration, length);
 }
 
