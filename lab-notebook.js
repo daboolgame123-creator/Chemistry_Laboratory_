@@ -264,8 +264,19 @@
   function renderReadings(record) {
     const readings = document.createElement("dl");
     record.readings.forEach(function(reading){
-      const value = element("dd", reading.value);
+      const value = element("dd", "");
       value.dir = "auto";
+      // Keep unit and sign beside the number in mixed Arabic reports, without altering saved or exported text.
+      const scientific = /[+−-]?\d+(?:\.\d+)? (?:µmol\/L|mmol\/L|mol\/L|nm|cm|mL|°C|s⁻¹|V)(?=$|[\s·,؛)])/gu;
+      let start = 0;
+      for (const match of reading.value.matchAll(scientific)) {
+        value.append(reading.value.slice(start,match.index));
+        const isolated = element("bdi",match[0]);
+        isolated.dir = "ltr";
+        value.append(isolated);
+        start = match.index + match[0].length;
+      }
+      value.append(reading.value.slice(start));
       readings.append(element("dt", reading.label), value);
     });
     return readings;
