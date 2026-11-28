@@ -65,6 +65,14 @@
       ["نصف تفاعل الاختزال", "cellCathodeReaction"]
     ],
     qualitative: [["رمز العينة المجهولة", "qualitativeSample"]],
+    calorimetry: [
+      ["كتلة الماء الساخن", "calHotMass"], ["كتلة الماء البارد", "calColdMass"],
+      ["حرارة الماء الساخن أولًا", "calHotTemp"], ["حرارة الماء البارد أولًا", "calColdTemp"],
+      ["السعة الحرارية للوعاء", "calVesselCapacity"], ["درجة حرارة الاتزان", "calFinalTemp"],
+      ["توقّع حرارة الاتزان", "calRecordedPrediction"], ["المرصود ناقص التوقّع", "calPredictionDelta"],
+      ["الحرارة إلى الماء الساخن", "calQHot"], ["الحرارة إلى الماء البارد", "calQCold"],
+      ["الحرارة إلى الوعاء", "calQVessel"], ["مجموع الحرارة الصافي", "calQTotal"]
+    ],
     gravimetry: [
       ["العيّنة", "gravSample"], ["حالة النقل الافتراضي", "gravTransfer"], ["مرحلة القياس", "gravStage"],
       ["كتلة الوعاء الفارغ", "gravTareMass"], ["الوعاء والراسب الرطب", "gravWetMass"],
@@ -100,6 +108,7 @@
       ["kineticsConsumedA", "%"], ["kineticsConsumedB", "%"], ["kineticsInstantaneousA", "%/s"], ["kineticsInstantaneousB", "%/s"],
       ["kineticsHalfLifeA", "s"], ["kineticsHalfLifeB", "s"]],
     galvanic: [["cellVoltage", "V"], ["cellStandardVoltage", "V"], ["cellLeftPotential", "V"], ["cellRightPotential", "V"]],
+    calorimetry: [["calFinalTemp", "°C"], ["calQHot", "J"], ["calQCold", "J"], ["calQVessel", "J"], ["calPredictionDelta", "°C"]],
     gravimetry: [["gravDryNet", "mg"], ["gravCalciumAmount", "mmol"], ["gravCalciumMass", "mg"]],
     dilution: [["dilutionConcentration", "mol/L"], ["dilutionVolume", "mL"], ["dilutionSolute", "mmol"]],
     spectroscopy: [["spectrumAbsorbance", ""], ["spectrumTransmittance", "%"],

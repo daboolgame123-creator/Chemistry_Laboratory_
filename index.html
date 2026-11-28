@@ -195,6 +195,7 @@
               <option value="dilution">تحضير المحاليل · التخفيف بالماء</option>
               <option value="qualitative">التحليل النوعي · مقارنة الترسيب</option>
               <option value="gravimetry">التحليل الوزني · ترسيب الكالسيوم ووزنه</option>
+              <option value="calorimetry">الديناميكا الحرارية · المسعر الافتراضي</option>
             </select>
           </label>
           <div id="titrationExperiment">
@@ -705,6 +706,53 @@
                   <p>في هذا النموذج يكون الراسب نقيًا، ويضيف البلل كتلةً لا تخص الراسب. الفقد أثناء النقل يخفض التقدير لأن جزءًا من الراسب لا يصل إلى الميزان. شروط النموذج وقيم الفقد افتراضية؛ لا يصف إجراءً مختبريًا حقيقيًا أو دقة جهاز فعلي.</p>
                   <p><a href="https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Analytical_Chemistry_2.1_by_David_Harvey/Analytical_Chemistry_Volume_I_%28Harvey%29/08%3A_Gravimetric_Methods/8.02%3A_Precipitation_Gravimetry" target="_blank" rel="noopener noreferrer">التحليل الوزني بالترسيب، David Harvey</a></p>
                   <p><a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener noreferrer">الأوزان الذرية المختصرة، CIAAW</a></p>
+                </article>
+              </aside>
+            </div>
+          </div>
+          <div id="calorimetryExperiment" hidden>
+            <div class="lab-layout">
+              <article class="lab-workspace">
+                <h2 class="lab-workspace-title">المسعر الافتراضي</h2>
+                <p>اضبط عينتَي الماء، ثم امزجهما وقارن حرارة الاتزان وانتقال الطاقة. جرّب العيّنتين نفسيهما مع وعاء مثالي ثم مع وعاء يمتص حرارة.</p>
+                <div class="lab-settings">
+                  <label for="calHotMass"><span>كتلة الماء الساخن</span><select id="calHotMass" dir="ltr"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option></select></label>
+                  <label for="calColdMass"><span>كتلة الماء البارد</span><select id="calColdMass" dir="ltr"><option value="50">50 g</option><option value="100" selected>100 g</option><option value="150">150 g</option></select></label>
+                  <label for="calHotTemp"><span>حرارة الماء الساخن أولًا</span><select id="calHotTemp" dir="ltr"><option value="50">50 °C</option><option value="60" selected>60 °C</option><option value="70">70 °C</option></select></label>
+                  <label for="calColdTemp"><span>حرارة الماء البارد أولًا</span><select id="calColdTemp" dir="ltr"><option value="10">10 °C</option><option value="20" selected>20 °C</option><option value="30">30 °C</option></select></label>
+                  <label for="calVesselCapacity"><span>السعة الحرارية للوعاء</span><select id="calVesselCapacity" dir="ltr"><option value="0">0 J/K</option><option value="100">100 J/K</option></select></label>
+                  <label for="calPrediction"><span>توقّع حرارة الاتزان (اختياري، °C)</span><input id="calPrediction" type="number" min="0" max="100" step="0.01" inputmode="decimal" dir="ltr"></label>
+                </div>
+                <div class="apparatus reaction-apparatus calorimetry-station" id="calStation" aria-hidden="true">
+                  <div class="calorimetry-cup"><div class="reactor-glass"><div class="reactor-fluid cal-fluid-cold"></div></div><span>بارد</span></div>
+                  <div class="calorimetry-cup"><div class="reactor-glass"><div class="reactor-fluid cal-fluid-hot"></div></div><span>ساخن</span></div>
+                  <div class="calorimetry-cup cal-mix"><div class="reactor-glass"><div class="reactor-fluid"></div></div><span>المزيج</span></div>
+                </div>
+                <div class="lab-actions">
+                  <button id="calMix" class="primary-button" type="button">امزج واقرأ درجة الاتزان</button>
+                  <button id="resetCalorimetry" class="stage-tab" type="button">ابدأ قياسًا جديدًا</button>
+                </div>
+                <p id="calStatus" role="status" tabindex="-1"></p>
+                <table class="lab-readings-table">
+                  <caption>قراءات الاتزان والطاقة</caption>
+                  <tbody>
+                    <tr><th scope="row">درجة حرارة الاتزان</th><td dir="ltr" id="calFinalTemp">—</td></tr>
+                    <tr><th scope="row">توقّع الطالب</th><td dir="ltr" id="calRecordedPrediction">—</td></tr>
+                    <tr><th scope="row">المرصود ناقص التوقّع</th><td dir="ltr" id="calPredictionDelta">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الماء الساخن</th><td dir="ltr" id="calQHot">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الماء البارد</th><td dir="ltr" id="calQCold">—</td></tr>
+                    <tr><th scope="row">الحرارة المنتقلة إلى الوعاء</th><td dir="ltr" id="calQVessel">—</td></tr>
+                    <tr><th scope="row">مجموع الحرارة الصافي</th><td dir="ltr" id="calQTotal">—</td></tr>
+                  </tbody>
+                </table>
+              </article>
+              <aside class="lab-side">
+                <article class="formula-card">
+                  <h2>ميزان الطاقة</h2>
+                  <p class="formula" dir="ltr">q = mcΔT · q<sub>hot</sub> + q<sub>cold</sub> + q<sub>vessel</sub> = 0</p>
+                  <p>السالب يعني أن الجزء يفقد حرارة، والموجب يعني أنه يكتسبها. يبدأ الوعاء عند درجة الماء البارد، ويُحسب ما يكتسبه بضرب سعته الحرارية في تغير حرارته. لا تُعدّ حرارة الوعاء فقدًا إلى الخارج.</p>
+                  <p>النموذج يعزل النظام عن المحيط، ويفترض ثبات السعة الحرارية النوعية للماء عند <bdi>4.184 J/(g·K)</bdi> وعدم التبخر. سعة الوعاء غير الصفرية قيمة افتراضية. القراءات وتقريبها تمثيل تعليمي لا دقة جهاز حقيقي.</p>
+                  <p><a href="https://openstax.org/books/chemistry-2e/pages/5-2-calorimetry" target="_blank" rel="noopener noreferrer">مرجع القياس الحراري في OpenStax</a></p>
                 </article>
               </aside>
             </div>
