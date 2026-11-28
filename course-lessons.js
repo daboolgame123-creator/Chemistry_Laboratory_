@@ -17,6 +17,7 @@
   const burettePractice = {view:"lab",experiment:"titration",activity:"titration-observe",label:"افتح المعايرة في وضع الرصد"};
   const titrationReference = {title:"OpenStax · المعايرة ونقطة النهاية",url:referenceBook+"14-7-acid-base-titrations"};
   const paperPractice={view:"lab",experiment:"chromatography",activity:"chrom-measure",label:"افتح قياس الورقة بالمسطرة"};
+  const opticsPractice={view:"lab",experiment:"spectroscopy",activity:"optics-bench",label:"افتح تشغيل المطياف"};
   global.CHEMISTRY_COURSE_CONTENT = {
     byYear: {
       1: {
@@ -29,7 +30,7 @@
         "baghdad-csw-2025-2026": {
           "الكيمياء التحليلية النوعية": ["qualitative-analysis", "ion-precipitation-comparison"],
           "الكيمياء اللاعضوية 1": ["atomic-structure"],
-          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation", "burette-observe-foundation"],
+          "الكيمياء التحليلية الحجمية": ["volumetric-analysis", "solution-dilution", "spectral-sensitivity-foundation", "burette-observe-foundation", "optics-bench-start"],
           "الكيمياء اللاعضوية 2": ["ionic-bonding", "chrom-polarity-foundation", "complex-formation-foundation", "paper-measure-start"],
           "السلامة والأمن الكيميائي": ["chemical-safety"],
           "الفيزياء العامة": ["density"],
@@ -66,7 +67,7 @@
           "الديناميكا الحرارية 1": ["heat-capacity"],
           "كيمياء العناصر الممثلة 1": ["representative-metals"],
           "المعادلات التفاضلية": ["exponential-decay"],
-          "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation", "paper-measure-ratio"]
+          "طرق الفصل": ["planar-chromatography", "spectral-sensitivity-separation", "paper-measure-ratio", "optics-bench-reading"]
         },
         "diyala-chemistry": {
           "الكيمياء التحليلية": ["precipitation-gravimetry", "planar-chromatography"],
@@ -79,19 +80,45 @@
       3: {
         "baghdad-csw-2025-2026": {
           "الكيمياء الحركية": ["first-order-kinetics-lab"],
-          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition", "paper-measure-repeat"],
+          "منهج البحث العلمي": ["spectral-sensitivity-control", "chrom-polarity-control", "burette-observe-repetition", "paper-measure-repeat", "optics-bench-control"],
           "الكيمياء الكهربائية": ["galvanic-polarity-lab"],
           "الكيمياء التناسقية 1": ["coordination-geometry-lab", "complex-formation-equilibrium"]
         }
       },
       4: {
         "baghdad-csw-2025-2026": {
-          "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint"],
+          "التحليل الآلي 1": ["spectral-calibration", "burette-observe-endpoint", "optics-bench-quantitative"],
           "التحليل الآلي 2": ["spectral-sensitivity-analysis", "chrom-polarity-analysis", "complex-formation-optical", "paper-measure-interpretation"]
         }
       }
     },
     lessons: {
+      "optics-bench-start": {
+        title:"تمييز محلول المرجع من العيّنة",
+        outcomes:["إجراء قياس مرجعي قبل قراءة العيّنة في المحاكاة."],
+        explanation:"ضع الكوفيت المرجعي، ثم بدّله بالعينة بعد تثبيت المرجع. قارن دور المرجع ودور العيّنة؛ المرجع ليس قياس تركيز العيّنة.",
+        diagram:["المرجع أولًا","استبدل الكوفيت","قياس العيّنة"],practice:opticsPractice,references:[beerLambert]
+      },
+      "optics-bench-reading": {
+        title:"قراءة الإشارة بعد خطوة الفصل",
+        outcomes:["تمييز الفصل المادي للمكوّنات من قراءة إشارة عينة مفردة."],
+        explanation:"لا يفصل المطياف مكوّنات العينة. بعد تثبيت المرجع، اقرأ ما نفذ من الضوء بالنسبة إليه. النموذج يحاكي صبغة واحدة فقط، ولا يحدد هوية عينة من قراءة واحدة.",
+        diagram:["ثبّت المرجع","قِس إشارة العيّنة","فسّر في حدود النموذج"],practice:opticsPractice,references:[beerLambert]
+      },
+      "optics-bench-control": {
+        title:"ضبط المرجع عند تغيير إعدادات المطياف",
+        outcomes:["تمييز أثر تغيير العيّنة عن تغيير إعداد الجهاز."],
+        explanation:"قِس عيّنة، ثم بدّل التركيز وقِس ثانية بالمرجع نفسه. غيّر الطول الموجي ولاحظ منع القياس حتى تثبيت مرجع مطابق. لا تجعل المقارنة تجمع إعدادين مختلفين.",
+        diagram:["مرجع مطابق","غيّر تركيز العينة وحده","أعد المرجع عند تغيير الجهاز"],practice:opticsPractice,references:[beerLambert]
+      },
+      "optics-bench-quantitative": {
+        title:"من النفاذية النسبية إلى الامتصاصية",
+        outcomes:["ربط نسبة الضوء النافذ إلى المرجع بالامتصاصية وتوثيق الإعداد."],
+        explanation:"بعد تثبيت المرجع وقياس العيّنة قارن النفاذية بالامتصاصية واحفظ الإعداد. استخدم T ككسر لا كنسبة مئوية عند حساب اللوغاريتم. لا يستنتج النشاط تركيزًا مجهولًا دون معايرة.",
+        formula:"A = −log₁₀(T)",
+        notation:"T نسبة الضوء النافذ إلى المرجع ككسر بلا وحدة.",
+        diagram:["المرجع","النفاذية","الامتصاصية"],practice:opticsPractice,references:[beerLambert]
+      },
       "paper-measure-start": {
         title:"تحديد خط البداية والجبهة ومركز البقعة",
         outcomes:["قراءة موضعين من خط بداية واحد على ورقة فصل افتراضية."],

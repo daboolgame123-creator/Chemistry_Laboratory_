@@ -694,7 +694,7 @@
                   <button class="stage-tab" type="button" id="spectrumBlank">صفّر تركيز العينة</button>
                   <button class="stage-tab" type="button" id="resetSpectrum">أعد التجربة</button>
                 </div>
-                <div class="lab-readouts" aria-live="polite">
+                <div class="lab-readouts optics-exploration" aria-live="polite">
                   <div><span>الامتصاصية</span><strong id="spectrumAbsorbance" dir="ltr"></strong></div>
                   <div><span>الضوء النافذ</span><strong id="spectrumTransmittance" dir="ltr"></strong></div>
                   <div><span>الضوء الممتص (نموذج مثالي)</span><strong id="spectrumAbsorbed" dir="ltr"></strong></div>
@@ -702,7 +702,7 @@
                 </div>
               </article>
               <aside class="lab-side">
-                <article class="observation-card">
+                <article class="observation-card optics-exploration">
                   <h2>طيف الامتصاص</h2>
                   <canvas id="spectrumChart" width="520" height="230" dir="ltr" role="img" aria-label="طيف امتصاص محاكى، والطول الموجي المحدد معلّم على المنحنى"></canvas>
                   <p>يمثل المحور الأفقي الطول الموجي بالنانو متر، والعمودي الامتصاصية دون وحدة. تمثّل النقطة القراءة الحالية. الصبغة افتراضية بطيف غاوسي؛ القمة عند <bdi>525 nm</bdi>، ومعامل الامتصاص عندها <bdi>50,000 L·mol⁻¹·cm⁻¹</bdi>، والانحراف المعياري للطيف <bdi>30 nm</bdi>. ليست هذه بيانات طيف مقاس لصبغة حقيقية.</p>
@@ -717,6 +717,28 @@
                 </article>
               </aside>
             </div>
+            <details id="opticsBench" class="lab-workspace optics-bench">
+              <summary id="opticsBenchHeading">شغّل المطياف: المرجع ثم العيّنة</summary>
+              <p>اضبط الطول الموجي وطول المسار من أدوات المطياف أعلاه. ضع كوفيت المذيب المرجعي وأغلق الحجرة وثبّت المرجع، ثم افتحها وبدّله بالعينة وأغلقها لقياسها.</p>
+              <div class="optics-instrument" aria-hidden="true"><div class="optics-lid"></div><div class="optics-window"><span id="opticsCupIcon"></span></div><div class="optics-base"></div></div>
+              <p>الحجرة: <strong id="opticsLidState">مفتوحة</strong> · المحتوى: <strong id="opticsCupState">فارغة</strong></p>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="opticsLid">أغلق الحجرة</button>
+                <button type="button" class="stage-tab" id="opticsBlankCup">ضع المرجع</button>
+                <button type="button" class="stage-tab" id="opticsSampleCup">ضع العيّنة</button>
+              </div>
+              <div class="lab-actions">
+                <button type="button" class="stage-tab" id="opticsSetReference" disabled>ثبّت قراءة المرجع</button>
+                <button type="button" class="primary-button" id="opticsMeasure" disabled>قِس العيّنة</button>
+              </div>
+              <p id="opticsStatus" role="status"></p>
+              <div class="lab-readouts">
+                <div><span>الإعداد المرجعي</span><strong id="opticsReferenceValue" dir="ltr">—</strong></div>
+                <div><span>الامتصاصية النسبية <bdi>A</bdi></span><strong id="opticsAbsorbance" dir="ltr">—</strong></div>
+                <div><span>الضوء النافذ نسبةً إلى المرجع</span><strong id="opticsTransmission" dir="ltr">—</strong></div>
+              </div>
+              <p>تغيير الطول الموجي أو المسار يتطلّب تثبيت مرجع جديد؛ تغيير تركيز العينة يتطلّب إعادة قياسها فقط. احفظ قراءة العيّنة في الدفتر وهذا القسم مفتوح. المرجع هنا مثالي، ولا نحاكي ضجيج الجهاز أو انحرافه أو ضوءًا شاردًا.</p>
+            </details>
             <details id="spectrumCalibration" class="lab-workspace spectrum-calibration">
               <summary id="spectrumCalibrationHeading">السنة الرابعة: تقدير تركيز عيّنة بمطياف الامتصاص</summary>
               <p>استخدم المطياف في ثلاث خطوات: صفّر بالمذيب، وقِس ثلاثة معايير مختلفة على الأقل، ثم قِس العيّنة المجهولة. تثبت المحاكاة إعدادات المعايرة عند <bdi>525 nm</bdi> و<bdi>1 cm</bdi> حتى تكون القراءات قابلة للمقارنة. المنزلقات أعلاه للتجربة الاستكشافية ولا تغيّر هذه الإعدادات.</p>
